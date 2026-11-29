@@ -1,0 +1,25 @@
+[Unit]
+Description=Eundem — streaming audio maison et file d'attente commune
+Documentation=https://github.com/pirrokin/Eundem
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=eundem
+Group=eundem
+EnvironmentFile=/etc/eundem/eundem.env
+WorkingDirectory=/opt/eundem/server
+ExecStart=/opt/node/bin/node --disable-warning=ExperimentalWarning /opt/eundem/server/index.mjs
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+# Durcissement raisonnable pour un CT LXC
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+ReadWritePaths=/var/lib/eundem /srv/musique
+
+[Install]
+WantedBy=multi-user.target
