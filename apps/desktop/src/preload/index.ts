@@ -10,6 +10,7 @@ import {
   type LaunchArgs,
   type MediaCommand,
   type NowPlayingInfo,
+  type SpeakerModeState,
   type UpdateStatus,
   type WindowState,
 } from '../shared/bridge';
@@ -130,6 +131,11 @@ const bridge: EundemBridge = {
   media: {
     onCommand: (cb: (cmd: MediaCommand) => void) => subscribe(IPC.mediaCommand, cb),
     setNowPlaying: (info: NowPlayingInfo) => ipcRenderer.send(IPC.mediaSetNowPlaying, info),
+  },
+
+  speaker: {
+    setState: (state: SpeakerModeState) => ipcRenderer.send(IPC.speakerSetState, state),
+    onToggleRequest: (cb: () => void) => subscribe<void>(IPC.speakerToggleRequest, () => cb()),
   },
 
   discovery: {

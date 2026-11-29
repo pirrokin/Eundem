@@ -33,6 +33,8 @@ export interface Services {
   keepAwake: KeepAwake;
   screenshots: ScreenshotService;
   tour: boolean;
+  /** État du Mode Enceinte annoncé par le renderer. */
+  setSpeakerState(state: { active: boolean; name: string | null }): void;
   /** Profil séparé (--profile) de cette instance : il a sa propre entrée de lancement au démarrage. */
   profile: string | null;
   relaunch(): void;
@@ -107,6 +109,14 @@ export function registerIpc(s: Services): void {
 
   // Découverte Chromecast
   listen(IPC.discoveryRefresh, () => s.discovery.refresh());
+  listen(IPC.speakerSetState, (raw) => {
+    if (typeof raw !== 'object' || raw === null) return;
+    const r = raw as { active?: unknown; name?: unknown };
+    s.setSpeakerState({
+      active: r.active === true,
+      name: typeof r.name === 'string' && r.name.trim() ? r.name.trim().slice(0, 100) : null,
+    });
+  });
 
   // Mises à jour
   handle(IPC.updaterCheck, (feedUrl) => s.updater.check(feedUrl));

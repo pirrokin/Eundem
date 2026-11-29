@@ -22,14 +22,8 @@ describe('rapport d’une enceinte Cast vue en mDNS', () => {
     expect(report).toEqual({ uuid: 'abc123', name: 'Enceinte Bureau', host: '192.168.1.12', port: 8009, model: 'JBL Link Music' });
   });
 
-  it('se rabat sur le nom du service et ignore un service incomplet', () => {
-    expect(toCastReport(service({ name: 'Salon', host: 'salon.local', port: 8009, txt: {} }))).toEqual({
-      uuid: 'Salon',
-      name: 'Salon',
-      host: 'salon.local',
-      port: 8009,
-      model: null,
-    });
+  it('ignore un service sans identifiant Cast (TXT « id ») ou incomplet : le serveur exige l’id de 32 chiffres', () => {
+    expect(toCastReport(service({ name: 'Salon', host: 'salon.local', port: 8009, txt: {} }))).toBeNull();
     expect(toCastReport(service({ name: 'Sans port', host: 'x.local', txt: {} }))).toBeNull();
   });
 });

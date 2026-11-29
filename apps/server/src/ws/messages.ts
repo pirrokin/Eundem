@@ -87,8 +87,12 @@ export function parseClientMessage(raw: unknown): ClientMessage {
         app: app as HelloMessage['app'],
         appVersion: str(m.appVersion ?? '', "Version de l'appli", 40, true),
         adminToken: strOrNull(m.adminToken, 'Jeton admin', 512),
+        context: m.context === 'local' ? 'local' : 'salon',
       };
     }
+    case 'context':
+      if (m.context !== 'local' && m.context !== 'salon') fail("Contexte d'écoute inconnu.");
+      return { t: 'context', context: m.context };
     case 'ping':
       return { t: 'ping', id: num(m.id, 'Identifiant de ping'), clientTime: num(m.clientTime, 'Heure client') };
     case 'cmd':

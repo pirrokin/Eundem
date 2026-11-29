@@ -2,10 +2,10 @@
  * Icône de la zone de notification : clic = afficher la fenêtre ; menu français
  * (morceau en cours, Afficher, Lecture/Pause, Suivant, Précédent, Quitter).
  * « Quitter » passe par actions.quit(), qui demande confirmation sur le PC qui joue le Salon (quit.ts).
- * La case « Mode Enceinte » attend un canal dédié dans bridge.ts (groupe `speaker`, proposé dans le rapport).
+ * La case « Mode Enceinte » reflète l'état envoyé par le renderer (bridge.speaker.setState) et lui demande de basculer.
  */
 import { Menu, Tray, nativeImage, type MenuItemConstructorOptions } from 'electron';
-import type { MediaCommand, NowPlayingInfo } from '../shared/bridge';
+import type { MediaCommand, NowPlayingInfo, SpeakerModeState } from '../shared/bridge';
 import { createLogger } from './log';
 import { resourcePath } from './paths';
 
@@ -17,6 +17,8 @@ export interface TrayActions {
   show(): void;
   command(cmd: MediaCommand): void;
   quit(): void;
+  /** Demande au renderer de basculer le Mode Enceinte. */
+  toggleSpeaker(): void;
 }
 
 function truncate(text: string, max: number): string {
@@ -31,6 +33,7 @@ export function describeTrack(info: NowPlayingInfo | null): string | null {
 export class TrayController {
   private tray: Tray | null = null;
   private nowPlaying: NowPlayingInfo | null = null;
+  private speaker: SpeakerModeState = { active: false, name: null };
 
   constructor(private readonly actions: TrayActions) {}
 
@@ -56,6 +59,11 @@ export class TrayController {
 
   setNowPlaying(info: NowPlayingInfo): void {
     this.nowPlaying = info;
+    this.refresh();
+  }
+
+  setSpeaker(state: SpeakerModeState): void {
+    this.speaker = state;
     this.refresh();
   }
 
@@ -95,6 +103,13 @@ export class TrayController {
       { label: info?.playing ? 'Pause' : 'Lecture', click: () => this.actions.command('toggle') },
       { label: 'Suivant', enabled: info?.canNext ?? true, click: () => this.actions.command('next') },
       { label: 'Précédent', enabled: info?.canPrevious ?? true, click: () => this.actions.command('previous') },
+      { type: 'separator' },
+      {
+        label: this.speaker.active && this.speaker.name ? `Mode Enceinte (${truncate(this.speaker.name, 40)})` : 'Mode Enceinte',
+        type: 'checkbox',
+        checked: this.speaker.active,
+        click: () => this.actions.toggleSpeaker(),
+      },
       { type: 'separator' },
       { label: 'Quitter', click: () => this.actions.quit() },
     );

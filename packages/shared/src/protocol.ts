@@ -13,6 +13,7 @@
 import type { Profile, ProfileRef, ScanStatus, LibraryStats, Track, ID } from './domain.js';
 import type {
   ClientPlatform,
+  ListenContext,
   OutputDevice,
   PlaybackStatus,
   SessionCommand,
@@ -38,6 +39,14 @@ export interface HelloMessage {
   appVersion: string;
   /** Jeton admin (POST /api/admin/unlock) : donne les droits « admins » dans le Salon. */
   adminToken: string | null;
+  /** Contexte d'écoute au moment de la connexion (défaut « salon »). Ensuite : message `context`. */
+  context?: ListenContext;
+}
+
+/** L'appareil change de contexte (Écoute perso ↔ Salon) : sert à la présence et au seuil du vote pour passer. */
+export interface ContextMessage {
+  t: 'context';
+  context: ListenContext;
 }
 
 export interface PingMessage {
@@ -131,6 +140,7 @@ export type ClientMessage =
   | PingMessage
   | CommandMessage
   | SetProfileMessage
+  | ContextMessage
   | OutputRegisterMessage
   | OutputUnregisterMessage
   | OutputStatusMessage

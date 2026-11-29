@@ -134,9 +134,15 @@ async function start(quit: QuitState): Promise<Services> {
   }
   const launch: LaunchArgs = { screenshotTour: tour, serverUrl: args.serverUrl, startedHidden: args.hidden && !tour };
   const bridgeArgument = `--eundem-bridge=${encodeURIComponent(JSON.stringify({ appVersion: app.getVersion(), launch }))}`;
-  // Mode Enceinte (en attendant un canal dédié dans bridge.ts) : le renderer demande l'anti-veille quand ce PC joue le Salon.
+  // Mode Enceinte : état annoncé par le renderer (bridge.speaker.setState) ; l'anti-veille sert de repli.
   const keepAwake = new KeepAwake(() => media.refreshShortcuts());
-  const speakerActive = (): boolean => keepAwake.active;
+  let speakerState: { active: boolean; name: string | null } = { active: false, name: null };
+  const speakerActive = (): boolean => speakerState.active || keepAwake.active;
+  const setSpeakerState = (state: { active: boolean; name: string | null }): void => {
+    speakerState = state;
+    tray?.setSpeaker(state);
+    media.refreshShortcuts();
+  };
 
   let selftestDone = false;
   const sendMedia = (cmd: MediaCommand): void => mainWindow.send(IPC.mediaCommand, cmd);
@@ -152,7 +158,14 @@ async function start(quit: QuitState): Promise<Services> {
   const requestQuit = (): void => {
     quitGuard.request().catch((err: unknown) => log.error('confirmation de sortie impossible', err));
   };
-  const tray = tour ? null : new TrayController({ show: () => mainWindow.show(), command: sendMedia, quit: requestQuit });
+  const tray = tour
+    ? null
+    : new TrayController({
+        show: () => mainWindow.show(),
+        command: sendMedia,
+        quit: requestQuit,
+        toggleSpeaker: () => mainWindow.send(IPC.speakerToggleRequest),
+      });
 
   const mainWindow: MainWindowController = new MainWindowController({
     settings,
@@ -177,6 +190,7 @@ async function start(quit: QuitState): Promise<Services> {
     onShow: () => media.apply(),
     onPageReset: () => {
       keepAwake.set(false);
+      setSpeakerState({ active: false, name: null });
       media.setNowPlaying(IDLE_NOW_PLAYING);
       tray?.setNowPlaying(IDLE_NOW_PLAYING);
     },
@@ -229,6 +243,7 @@ async function start(quit: QuitState): Promise<Services> {
     screenshots,
     tour,
     profile,
+    setSpeakerState,
     relaunch: () => {
       app.relaunch({ args: process.argv.slice(1).filter((arg) => arg !== '--hidden') });
       app.quit();

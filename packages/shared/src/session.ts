@@ -150,6 +150,9 @@ export const DEFAULT_SESSION_SETTINGS: SessionSettings = {
 
 export type ClientPlatform = 'windows' | 'mac' | 'linux' | 'web' | 'mobile' | 'agent';
 
+/** Contexte d'écoute d'un appareil : écoute perso (privée) ou Salon (file commune). */
+export type ListenContext = 'local' | 'salon';
+
 export interface Listener {
   clientId: ID;
   profile: ProfileRef | null;
@@ -158,6 +161,11 @@ export interface Listener {
   connectedAt: number;
   /** Cet appareil est la sortie active (il joue le son). */
   isOutput: boolean;
+  /**
+   * Contexte de l'appareil : « salon » = il suit le Salon (compte parmi « à l'écoute dans le Salon » et pour le vote),
+   * « local » = en écoute perso (affiché « en ligne ailleurs », sans détail de ce qu'il écoute).
+   */
+  context: ListenContext;
 }
 
 /* -------------------------------------------------------------- État */

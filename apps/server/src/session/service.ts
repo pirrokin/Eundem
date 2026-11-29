@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
 import type {
   ClientPlatform,
   Listener,
+  ListenContext,
   ProfileRef,
   ServerMessage,
   SessionCommand,
@@ -47,9 +48,11 @@ export interface PresenceInfo {
   connectedAt: number;
   /** Sortie enregistrée par cette connexion (output.register). */
   outputId: string | null;
+  /** Écoute perso ou Salon (défaut « salon »). */
+  context?: ListenContext;
 }
 
-export type PresencePatch = Partial<Pick<PresenceInfo, 'profile' | 'deviceName' | 'platform' | 'outputId'>>;
+export type PresencePatch = Partial<Pick<PresenceInfo, 'profile' | 'deviceName' | 'platform' | 'outputId' | 'context'>>;
 
 export function newId(): string {
   return randomBytes(9).toString('base64url');
@@ -320,6 +323,7 @@ export class SessionRuntime implements SessionService {
       platform: p.platform,
       connectedAt: p.connectedAt,
       isOutput: p.outputId !== null && p.outputId === outputId,
+      context: p.context ?? 'salon',
     }));
   }
 
@@ -392,7 +396,12 @@ export class SessionRuntime implements SessionService {
   }
 
   private audienceChanged(): void {
-    const ids = [...this.presence.values()].map((p) => p.profile?.id).filter((id): id is string => !!id);
+    // « À l'écoute dans le Salon » : profils identifiés en contexte Salon ; la sortie (hôte enceinte) n'est pas comptée.
+    const outputId = this.engine.activeOutputId;
+    const ids = [...this.presence.values()]
+      .filter((p) => (p.context ?? 'salon') === 'salon' && !(p.outputId !== null && p.outputId === outputId))
+      .map((p) => p.profile?.id)
+      .filter((id): id is string => !!id);
     const r = this.engine.setAudience(ids);
     this.handle(r.changed ? r : this.engine.viewChanged());
   }

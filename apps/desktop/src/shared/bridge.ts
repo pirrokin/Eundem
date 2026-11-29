@@ -21,6 +21,15 @@ export interface WindowState {
   maximized: boolean;
   fullScreen: boolean;
   focused: boolean;
+  /** Fenêtre visible (ni cachée dans la zone de notification, ni réduite) : sinon mettre les animations en pause. */
+  visible: boolean;
+}
+
+/** État du Mode Enceinte communiqué au processus principal (case de la zone de notification, confirmation à la sortie). */
+export interface SpeakerModeState {
+  active: boolean;
+  /** Nom de la sortie, ex. « Hisense (PC du salon) ». */
+  name: string | null;
 }
 
 export interface UpdateStatus {
@@ -55,7 +64,10 @@ export interface EundemBridge {
     onStateChange(cb: (state: WindowState) => void): () => void;
   };
 
-  /** Réglages persistants côté main (userData/settings.json). Le renderer y range ses préférences (serveur, profil, thème…). */
+  /**
+   * Réglages persistants côté main (userData/settings.json). Le renderer y range ses préférences (serveur, profil, thème…).
+   * Le processus principal y tient aussi ses clés (`app.closeToTray`, toujours présente : valeur effective de « fermer = réduire »).
+   */
   settings: {
     getAll(): Promise<Record<string, unknown>>;
     set(key: string, value: unknown): Promise<void>;
@@ -82,6 +94,14 @@ export interface EundemBridge {
     onCommand(cb: (cmd: MediaCommand) => void): () => void;
     /** Met à jour boutons de miniature, infobulle de l'icône et titre de fenêtre. */
     setNowPlaying(info: NowPlayingInfo): void;
+  };
+
+  /** Mode Enceinte : le renderer en est la source de vérité ; le processus principal l'affiche et peut demander à basculer. */
+  speaker: {
+    /** À appeler à chaque changement (activation, désactivation, renommage de la sortie). */
+    setState(state: SpeakerModeState): void;
+    /** La case « Mode Enceinte » du menu de la zone de notification a été cliquée : le renderer doit basculer le mode. */
+    onToggleRequest(cb: () => void): () => void;
   };
 
   discovery: {
@@ -138,6 +158,8 @@ export const IPC = {
   modsChanged: 'eu:mods:changed',
   mediaCommand: 'eu:media:command',
   mediaSetNowPlaying: 'eu:media:set-now-playing',
+  speakerSetState: 'eu:speaker:set-state',
+  speakerToggleRequest: 'eu:speaker:toggle-request',
   discoveryCast: 'eu:discovery:cast',
   discoveryRefresh: 'eu:discovery:refresh',
   updaterCheck: 'eu:updater:check',

@@ -310,6 +310,10 @@ export class Gateway {
         }
         return;
       }
+      case 'context': {
+        this.runtime.presenceUpdate(conn.id, { context: msg.context });
+        return;
+      }
       case 'profile': {
         conn.profile = this.lookupProfile(msg.profileId);
         conn.adminToken = msg.adminToken;
@@ -393,9 +397,15 @@ export class Gateway {
         platform: conn.platform,
         connectedAt: conn.connectedAt,
         outputId: conn.outputId,
+        context: msg.context ?? 'salon',
       });
     } else {
-      this.runtime.presenceUpdate(conn.id, { profile: ref, deviceName: conn.deviceName, platform: conn.platform });
+      this.runtime.presenceUpdate(conn.id, {
+        profile: ref,
+        deviceName: conn.deviceName,
+        platform: conn.platform,
+        context: msg.context ?? 'salon',
+      });
     }
     const welcome: WelcomeMessage = {
       t: 'welcome',

@@ -44,11 +44,11 @@ function mdnsEmitter(bonjour: Bonjour): EventEmitter | null {
 export function toCastReport(service: Service): CastDeviceReport | null {
   const host = service.addresses?.find((address) => IPV4.test(address)) ?? service.referer?.address ?? service.host;
   if (!host || !service.port) return null;
-  const uuid = txtValue(service, 'id') ?? service.name;
+  const uuid = txtValue(service, 'id');
   if (!uuid) return null;
   return {
     uuid,
-    name: txtValue(service, 'fn') ?? service.name ?? 'Enceinte Cast',
+    name: txtValue(service, 'fn') ?? 'Enceinte Cast',
     host,
     port: service.port,
     model: txtValue(service, 'md'),
