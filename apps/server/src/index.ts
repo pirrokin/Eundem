@@ -1,7 +1,7 @@
 /**
  * Serveur Eundem — assemblage des modules. (Écrit par l'orchestrateur ; les modules vivent dans library/ et session/.)
  */
-import Fastify from 'fastify';
+import Fastify, { LogController } from 'fastify';
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
 import websocket from '@fastify/websocket';
@@ -34,7 +34,8 @@ export async function createServer(config = loadConfig()) {
     },
     bodyLimit: 4 * 1024 * 1024,
     trustProxy: true,
-    disableRequestLogging: !config.isDev,
+    // Pas une ligne de journal par requête en production (flux audio, pochettes…).
+    logController: new LogController({ disableRequestLogging: !config.isDev }),
   });
 
   const db = openDatabase(config.dataDir);
