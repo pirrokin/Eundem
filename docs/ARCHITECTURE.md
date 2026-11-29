@@ -95,6 +95,14 @@ Tables indicatives (libre d'affiner) :
   un montage CIFS, d'où le scan périodique), après chaque envoi, et sur demande. Progression : `bus.emit('scan.progress')`
   (≤ 4 fois/s), fin : `bus.emit('library.changed', { reason: 'scan', stats })`.
 - Au premier démarrage sans zone : créer celles de `config.bootstrapZones`.
+- **Garde-fou NAS démonté** (un montage CIFS absent ressemble à un dossier vide) :
+  - fichier témoin caché `.eundem-zone` (jeton aléatoire, aussi gardé dans `kv['library.zoneMarkers']`), jamais écrit dans
+    un dossier vide ; zone avec pistes dont le témoin manque → statut `missing`, envois refusés (503), aucun nettoyage ;
+  - plafond : si plus de 20 pistes **et** plus de 50 % d'une zone disparaissent, rien n'est supprimé (explication dans
+    `lastScanError`) sauf scan demandé explicitement par un admin (`POST /api/zones/:id/scan`, `POST /api/library/scan`) ;
+  - seules `ENOENT`/`ENOTDIR` signifient « absent » : une erreur d'E/S passagère protège le fichier ; l'index est lu avant le
+    parcours et seules les pistes antérieures au début du scan peuvent être supprimées (pas de course avec un envoi) ;
+  - sortie de l'état `missing` : un admin réenregistre le chemin de la zone (réécrit le témoin).
 
 ### 3.3 Zones de stockage
 - CRUD admin. Validation : chemin absolu, dossier existant et lisible, pas d'imbrication avec une autre zone.
@@ -179,6 +187,13 @@ Règles (les permissions sont celles de `SessionSettings.permissions` ; un acteu
   « L'enceinte « Hisense (PC du salon) » est déconnectée », « … est de retour », « Léa a rejoint le Salon », « Léa a quitté le Salon »,
   « Léa vote pour passer (2/3) », « Léa a activé la file équitable ». Acteur inconnu → « Quelqu'un ».
 - **Réactions** : `react` → diffusion `reaction` + événement ; 1 réaction / 1,5 s / connexion ; emoji ≤ 8 caractères sans espace.
+- **Erreurs de sortie** : `output.status` en `error` avec `errorKind: 'track'` (ou absent) → le morceau est passé après un court
+  délai, pause après 3 morceaux illisibles d'affilée ; `errorKind: 'output'` (enceinte déconnectée `sink-lost`, lecteur absent)
+  → le Salon se met en pause **sans rien passer**.
+- **Limites** : file à venir ≤ 2000 entrées ; `repeat: 'all'` reboucle sur les morceaux de la boucle en cours (copies conservées,
+  pas seulement les 50 derniers de l'historique).
+- **Présence** : chaque connexion annonce son contexte (`hello.context`, puis message `context`) ; « à l'écoute dans le Salon »
+  et le seuil du vote ne comptent que les profils distincts en contexte `salon`, hors sortie active.
 
 ### 4.2 Passerelle WebSocket (`/api/ws`)
 - Implémente `packages/shared/src/protocol.ts` : `hello` → `welcome` ; `ping` → `pong` ; `cmd` → `ack` ; diffusion `session`
@@ -188,6 +203,10 @@ Règles (les permissions sont celles de `SessionSettings.permissions` ; un acteu
   sa dernière connexion), et si c'était la sortie active : `outputState: 'offline'`, lecture en pause, événement. Retour de la
   même sortie (même `deviceId`) dans les 60 s → reprise automatique si elle jouait.
 - `POST /api/session/command`, `GET /api/session`, `GET /api/session/events` (REST de repli) ; acteur = `auth.actorFrom(req)`.
+- **Origines** (`src/ws/origin.ts`, sans mot de passe sur le LAN) : acceptées = sans en-tête Origin (appli installée en
+  `fetch`, agent, scripts), `file://` (WebSocket de l'appli installée), même hôte (version web servie par le serveur ou via
+  Caddy), localhost (dev), `publicUrl` et `EUNDEM_ALLOWED_ORIGINS`. Le CORS suit cette liste (flux et pochettes : `*`) et un
+  garde refuse toute écriture (méthodes autres que GET/HEAD/OPTIONS) venue d'une autre origine, même sans préflight.
 
 ### 4.3 Sorties
 Abstraction commune : le moteur publie un **état désiré** (`OutputSyncMessage` sans le `t`) ; chaque pilote le réconcilie et
@@ -207,7 +226,8 @@ remonte statut / fin / erreur.
   - Découverte : enceintes connues dans `kv['outputs.cast']` ; ajout manuel par IP ; `POST /api/devices/scan` = balayage TCP du
     port 8009 sur les /24 des interfaces locales **et** de `publicUrl` (le conteneur est derrière un NAT : le LAN 192.168.1.0/24
     n'est pas « local »), 64 connexions en parallèle, 400 ms de délai, identification via `http://ip:8008/setup/eureka_info?params=name,device_info`
-    (`name`, `ssdp_udn`, `device_info.model_name`) ; fusion des `devices.report` envoyés par les clients (mDNS).
+    (`name`, `ssdp_udn`, `device_info.model_name`) ; fusion des `devices.report` envoyés par les clients (mDNS) — seulement
+    avec l'identifiant Cast de 32 chiffres hexadécimaux, 32 enceintes au plus, le nom choisi par l'utilisateur n'est jamais écrasé.
 - `GET/POST/DELETE /api/devices*` selon le contrat.
 
 ### 4.4 Tests attendus
@@ -224,15 +244,19 @@ Fichiers : `apps/desktop/src/main/**`, `apps/desktop/src/preload/**`, `apps/desk
 - Instance unique (une 2e ouverture ramène la fenêtre). Liens externes → navigateur. Navigation hors appli interdite.
 - Zone de notification : Afficher, Lecture/Pause, Suivant, Précédent, ☐ Mode Enceinte, Quitter. Option « fermer = réduire ».
 - Boutons de miniature de la barre des tâches (précédent / lecture-pause / suivant) + titre de fenêtre « Titre — Artiste ».
-- Touches multimédia : `globalShortcut` (MediaPlayPause/NextTrack/PreviousTrack/Stop) relayées au renderer
-  (`media.onCommand`) ; désactiver `HardwareMediaKeyHandling` de Chromium pour éviter les doublons.
+- Touches multimédia : `HardwareMediaKeyHandling` de Chromium reste actif (contrôles média Windows / SMTC) ; en plus,
+  `globalShortcut` (MediaPlayPause/NextTrack/PreviousTrack/Stop) relayé au renderer (`media.onCommand`), seulement tant
+  qu'Eundem a quelque chose à piloter.
+- Mode Enceinte : le renderer annonce son état (`bridge.speaker.setState`) ; la zone de notification affiche une case
+  « Mode Enceinte » (`speaker.onToggleRequest`) et quitter l'hôte demande confirmation (« Quitter coupera la musique du Salon »).
 - Réglages JSON atomiques dans `userData/settings.json`.
 - Mods : dossier `userData/mods` (créé au besoin, exemples de `mods-examples/` copiés au 1er lancement, désactivés),
   surveillance récursive (anti-rebond 250 ms), validation des manifestes (`MOD_ID_PATTERN`), lecture CSS/JS/aperçu,
   activation mémorisée (`mods.enabled`), `saveTheme`, installation depuis un dossier ou un `.zip` (Expand-Archive PowerShell),
   suppression vers la corbeille.
-- Mises à jour : `electron-updater`, fournisseur `generic` réglé à l'exécution sur `<serveur>/updates/`, sans
-  téléchargement automatique (l'interface propose). Actif seulement si `app.isPackaged`.
+- Mises à jour : `electron-updater`, fournisseur `generic` réglé à l'exécution sur `<serveur>/updates/` (adresses du
+  réseau local ou Tailscale uniquement), sans téléchargement automatique, avec confirmations natives avant de télécharger et
+  avant d'installer, jamais d'installation à la fermeture. Actif seulement si `app.isPackaged`.
 - Découverte Chromecast : `bonjour-service` (`_googlecast._tcp`) → `discovery.onCastDevices`.
 - `setKeepAwake` : `powerSaveBlocker` (`prevent-app-suspension`). `setOpenAtLogin` : démarrage avec `--hidden` (fenêtre cachée).
 - Visite pour captures : `--screenshot-tour [--screenshot-dir=…] [--server=…]` → fenêtre 1440×900, `screenshots.capture`
