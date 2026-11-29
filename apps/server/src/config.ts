@@ -30,6 +30,8 @@ export interface AppConfig {
   browseRoots: string[];
   logLevel: string;
   isDev: boolean;
+  /** Origines web supplémentaires autorisées (EUNDEM_ALLOWED_ORIGINS, séparées par des virgules). */
+  allowedOrigins: string[];
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -108,5 +110,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     browseRoots,
     logLevel: env.EUNDEM_LOG_LEVEL ?? (isDev ? 'debug' : 'info'),
     isDev,
+    allowedOrigins: (env.EUNDEM_ALLOWED_ORIGINS ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
   };
 }

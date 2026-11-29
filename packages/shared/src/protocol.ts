@@ -74,7 +74,10 @@ export interface OutputUnregisterMessage {
 /** Rapport de la sortie active : à chaque changement d'état et toutes les 2 s pendant la lecture. */
 export interface OutputStatusMessage {
   t: 'output.status';
-  /** Dernier `seq` de output.sync appliqué. */
+  /**
+   * Dernier `seq` de output.sync appliqué. Pour `state: 'error'`, c'est le seq du dernier sync REÇU (l'état qui n'a pas
+   * pu être appliqué), sinon le serveur ignorerait le rapport comme périmé.
+   */
   seq: number;
   entryId: ID | null;
   state: PlaybackStatus;
@@ -83,6 +86,12 @@ export interface OutputStatusMessage {
   volume: number;
   muted: boolean;
   error: string | null;
+  /**
+   * Nature de l'erreur (si `state: 'error'`) : 'track' = ce morceau est illisible (le serveur passe au suivant) ;
+   * 'output' = la sortie elle-même est en panne (lecteur absent, enceinte déconnectée avec `error: 'sink-lost'`) :
+   * le serveur NE passe PAS les morceaux, il met le Salon en pause. Absent = 'track'.
+   */
+  errorKind?: 'track' | 'output' | null;
 }
 
 /**
@@ -91,6 +100,7 @@ export interface OutputStatusMessage {
  */
 export interface OutputEndedMessage {
   t: 'output.ended';
+  /** seq du dernier output.sync reçu ; un ended antérieur à un changement d'entrée ou à un seek est ignoré (la sortie le renverra). */
   seq: number;
   entryId: ID;
   startedNext: ID | null;
@@ -103,7 +113,7 @@ export interface DevicesReportMessage {
 }
 
 export interface CastDeviceReport {
-  /** Identifiant Cast (TXT « id » du service _googlecast._tcp). */
+  /** Identifiant Cast : les 32 chiffres hexadécimaux du TXT « id » de _googlecast._tcp (sinon le rapport est ignoré). */
   uuid: string;
   name: string;
   host: string;
@@ -140,7 +150,7 @@ export interface WelcomeMessage {
   profile: Profile | null;
   session: SessionState;
   devices: OutputDevice[];
-  /** 50 derniers événements du Salon, du plus ancien au plus récent. */
+  /** 50 derniers événements du Salon, du plus ancien au plus récent (ceux encore en attente arrivent juste après en `event`). */
   events: SessionEvent[];
   libraryStats: LibraryStats;
 }

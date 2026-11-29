@@ -208,6 +208,7 @@ export function testConfig(over: Partial<AppConfig> = {}): AppConfig {
     browseRoots: [],
     logLevel: 'silent',
     isDev: false,
+    allowedOrigins: [],
     ...over,
   };
 }

@@ -9,6 +9,7 @@ Type=simple
 User=eundem
 Group=eundem
 EnvironmentFile=/etc/eundem/eundem.env
+Environment=UV_THREADPOOL_SIZE=16
 WorkingDirectory=/opt/eundem/server
 ExecStart=/opt/node/bin/node --disable-warning=ExperimentalWarning /opt/eundem/server/index.mjs
 Restart=always

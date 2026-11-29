@@ -239,7 +239,7 @@ describe('passerelle WebSocket /api/ws', () => {
     expect(ackIdx).toBeLessThan(sessIdx);
     const seen = await b.take((m) => m.t === 'session' && m.state.current?.track.id === 't1', 'session chez B');
     expect(seen.state.queue.map((e: Msg) => e.track.id)).toEqual(['t2']);
-    expect((await b.take((m) => m.t === 'event' && m.event.type === 'added', 'événement')).event.text).toBe('Léa a ajouté 2 titres');
+    expect((await b.take((m) => m.t === 'event' && m.event.type === 'added', 'événement')).event.text).toBe('Léa a ajouté 2 morceaux');
 
     a.send({ t: 'cmd', id: 'c2', cmd: { type: 'enqueue', trackIds: ['inconnu'], position: 'last' } });
     expect(await a.take((m) => m.t === 'ack' && m.id === 'c2')).toMatchObject({ ok: false, error: { code: 'not_found' } });
@@ -391,7 +391,7 @@ describe('passerelle WebSocket /api/ws', () => {
     expect(res.statusCode).toBe(200);
 
     res = await inject({ method: 'GET', url: '/api/session/events' });
-    expect(res.json().map((e: Msg) => e.text)).toEqual(['Max a ajouté 2 titres', "Quelqu'un a vidé la file"]);
+    expect(res.json().map((e: Msg) => e.text)).toEqual(['Max a ajouté 2 morceaux', "Quelqu'un a vidé la file"]);
     res = await inject({ method: 'GET', url: '/api/devices' });
     expect(res.json()).toEqual([]);
     res = await inject({ method: 'DELETE', url: '/api/devices/cast:abc' });

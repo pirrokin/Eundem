@@ -126,6 +126,7 @@ export function parseClientMessage(raw: unknown): ClientMessage {
         volume: num(m.volume ?? 1, 'Volume'),
         muted: m.muted === undefined ? false : bool(m.muted, 'Muet'),
         error: strOrNull(m.error, 'Erreur', 500),
+        errorKind: m.errorKind === 'output' ? 'output' : m.errorKind === 'track' ? 'track' : null,
       };
       return status;
     }

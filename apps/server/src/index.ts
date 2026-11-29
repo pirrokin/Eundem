@@ -9,6 +9,7 @@ import { loadConfig } from './config.js';
 import { openDatabase } from './db/database.js';
 import { createBus } from './bus.js';
 import { isEundemError } from './errors.js';
+import { isAllowedOrigin } from './ws/origin.js';
 import type { AppContext } from './context.js';
 import {
   createAuthService,
@@ -45,7 +46,21 @@ export async function createServer(config = loadConfig()) {
   ctx.outputs = createOutputService(ctx);
   ctx.session = createSessionService(ctx);
 
-  await app.register(cors, { origin: true, credentials: false, exposedHeaders: ['Content-Range', 'Accept-Ranges'] });
+  // Pas de mot de passe sur le réseau local : on n'accepte que l'appli (file://, sans Origin), la version web servie
+  // par le serveur (même hôte), le dev local et les origines configurées. Flux et pochettes posent eux-mêmes « * ».
+  const trustedOrigins = () => [config.publicUrl, ...config.allowedOrigins];
+  await app.register(cors, {
+    origin: (origin, cb) => cb(null, !origin || isAllowedOrigin(origin, undefined, trustedOrigins())),
+    credentials: false,
+    exposedHeaders: ['Content-Range', 'Accept-Ranges'],
+  });
+  // Garde anti-CSRF : une page web hostile peut envoyer un POST « simple » (formulaire) sans préflight.
+  app.addHook('onRequest', async (req, reply) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return;
+    if (!isAllowedOrigin(req.headers.origin, req.headers.host, trustedOrigins())) {
+      return reply.status(403).send({ error: { code: 'forbidden', message: 'Origine non autorisée.' } });
+    }
+  });
   await app.register(websocket, { options: { maxPayload: 1024 * 1024 } });
   await app.register(multipart, { limits: { fileSize: 2 * 1024 * 1024 * 1024, files: 500 } });
 
@@ -63,7 +78,7 @@ export async function createServer(config = loadConfig()) {
   });
 
   await registerLibraryRoutes(app, ctx);
-  await registerSessionRoutes(app, ctx);
+  await registerSessionRoutes(app, ctx, { allowedOrigins: config.allowedOrigins });
   await registerWebRoutes(app, ctx);
 
   return { app, ctx };

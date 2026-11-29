@@ -53,6 +53,7 @@ export function testConfig(dir: string, overrides: Partial<AppConfig> = {}): App
     browseRoots: [dir],
     logLevel: 'silent',
     isDev: true,
+    allowedOrigins: [],
     ...overrides,
   };
 }

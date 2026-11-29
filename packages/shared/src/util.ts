@@ -41,10 +41,13 @@ export function clamp(v: number, min: number, max: number): number {
 
 /** Clé de tri/recherche : minuscules, sans accents, articles initiaux ignorés (« The », « Le », « La », « Les », « L' »). */
 export function sortKey(s: string): string {
-  return s
+  const base = s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/^(the|le|la|les|l')\s*/i, '')
+    .replace(/[‘’‛ʼ`´]/g, "'")
+    .replace(/\s+/g, ' ')
     .trim();
+  // « Les Rita Mitsouko » → « rita mitsouko », « L'Impératrice » → « imperatrice », mais « Lady Gaga » reste « lady gaga ».
+  return base.replace(/^(?:(?:the|les|le|la)\s+|l'\s*)/, '') || base;
 }

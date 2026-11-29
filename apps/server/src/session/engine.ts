@@ -87,6 +87,8 @@ export interface OutputReportInput {
   volume: number;
   muted: boolean;
   error: string | null;
+  /** 'output' : la sortie est en panne (enceinte déconnectée, lecteur absent) : pause, jamais de saut. */
+  errorKind?: 'track' | 'output' | null;
 }
 
 export interface OutputEndedInput {
@@ -157,10 +159,10 @@ function noChange(): EngineResult {
 
 const PERMISSION_MESSAGES: Record<keyof SessionPermissions, string> = {
   playback: 'Seuls les admins peuvent contrôler la lecture du Salon.',
-  playNow: 'Seuls les admins peuvent lancer un titre immédiatement.',
-  enqueue: 'Seuls les admins peuvent ajouter des titres à la file.',
+  playNow: 'Seuls les admins peuvent lancer un morceau immédiatement.',
+  enqueue: 'Seuls les admins peuvent ajouter des morceaux à la file.',
   reorder: 'Seuls les admins peuvent réordonner la file.',
-  remove: 'Seuls les admins peuvent retirer des titres de la file.',
+  remove: 'Seuls les admins peuvent retirer des morceaux de la file.',
   clear: 'Seuls les admins peuvent vider la file.',
   output: "Seuls les admins peuvent changer d'enceinte.",
 };
@@ -181,7 +183,7 @@ function quote(title: string): string {
 }
 
 function titles(n: number): string {
-  return `${n} titres`;
+  return `${n} morceaux`;
 }
 
 /* ------------------------------------------------------------------ Utilitaires */
@@ -622,7 +624,7 @@ export class SessionEngine {
 
   private cmdPlayNow(actor: Actor, trackIds: ID[], startIndex: number, context: QueueContext | null): EngineResult {
     this.requireWho(actor, 'playNow');
-    if (!Array.isArray(trackIds) || trackIds.length === 0) throw badRequest('Aucun titre à lire.');
+    if (!Array.isArray(trackIds) || trackIds.length === 0) throw badRequest('Aucun morceau à lire.');
     const start = Number.isInteger(startIndex) ? startIndex : 0;
     if (start < 0 || start >= trackIds.length) throw badRequest('Index de départ invalide.');
     const tracks = this.resolveTracks(trackIds.slice(start));
@@ -638,19 +640,19 @@ export class SessionEngine {
       const text =
         rest.length === 0
           ? `${name} a lancé ${quote(first!.track.title)}`
-          : `${name} a lancé ${quote(first!.track.title)} et ${rest.length === 1 ? '1 autre titre' : `${rest.length} autres titres`}`;
+          : `${name} a lancé ${quote(first!.track.title)} et ${rest.length === 1 ? '1 autre morceau' : `${rest.length} autres morceaux`}`;
       this.emit('playNow', actor.profile, text, { trackIds: tracks.map((t) => t.id) });
     });
   }
 
   private cmdRemove(actor: Actor, entryIds: ID[]): EngineResult {
-    if (!Array.isArray(entryIds) || entryIds.length === 0) throw badRequest('Aucun titre à retirer.');
+    if (!Array.isArray(entryIds) || entryIds.length === 0) throw badRequest('Aucun morceau à retirer.');
     const ids = new Set(entryIds);
     if (this.current && ids.has(this.current.id)) {
-      throw badRequest('Le titre en cours ne se retire pas : passe-le.');
+      throw badRequest('Le morceau en cours ne se retire pas : passe-le.');
     }
     const targets = this.queue.filter((e) => ids.has(e.id));
-    if (targets.length === 0) throw notFound("Ces titres ne sont plus dans la file.");
+    if (targets.length === 0) throw notFound("Ces morceaux ne sont plus dans la file.");
     this.requireOwn(actor, 'remove', targets);
     return this.tx(() => {
       this.queue = this.queue.filter((e) => !ids.has(e.id));
@@ -667,8 +669,8 @@ export class SessionEngine {
   private cmdMove(actor: Actor, entryId: ID, toIndex: number): EngineResult {
     const from = this.queue.findIndex((e) => e.id === entryId);
     if (from < 0) {
-      if (this.current?.id === entryId) throw badRequest('Le titre en cours ne se déplace pas.');
-      throw notFound("Ce titre n'est plus dans la file.");
+      if (this.current?.id === entryId) throw badRequest('Le morceau en cours ne se déplace pas.');
+      throw notFound("Ce morceau n'est plus dans la file.");
     }
     const entry = this.queue[from]!;
     this.requireOwn(actor, 'reorder', [entry]);
@@ -698,7 +700,7 @@ export class SessionEngine {
   private cmdJump(actor: Actor, entryId: ID): EngineResult {
     this.requireWho(actor, 'playNow');
     const idx = this.queue.findIndex((e) => e.id === entryId);
-    if (idx < 0) throw notFound("Ce titre n'est plus dans la file.");
+    if (idx < 0) throw notFound("Ce morceau n'est plus dans la file.");
     return this.tx(() => {
       const [entry] = this.queue.splice(idx, 1);
       this.leaveCurrent('skip');
@@ -759,7 +761,7 @@ export class SessionEngine {
           next.repeat === 'all'
             ? `${name} a activé la répétition de la file`
             : next.repeat === 'one'
-              ? `${name} a activé la répétition du titre`
+              ? `${name} a activé la répétition du morceau`
               : `${name} a désactivé la répétition`,
         );
       }
@@ -1007,7 +1009,16 @@ export class SessionEngine {
       this.anchorPos = Math.round(dur > 0 ? Math.min(pos, dur) : pos);
       this.anchorAt = this.deps.now();
       // Morceau illisible (format non pris en charge par la sortie…) : le service passera au suivant après un délai.
-      if (this.status() === 'error' && before !== 'error') this.fx!.errorSkip = { entryId: curId };
+      // Panne de la sortie elle-même (enceinte déconnectée, lecteur absent) : pause, on ne passe rien.
+      if (report.state === 'error' && report.errorKind === 'output') {
+        if (this.playing) {
+          this.playing = false;
+          this.resumeDeadline = null;
+          this.markPlayback();
+        }
+      } else if (this.status() === 'error' && before !== 'error') {
+        this.fx!.errorSkip = { entryId: curId };
+      }
       if (before !== this.status() || beforeError !== this.observed.error || beforeDuration !== dur) {
         this.fx!.view = true;
       } else {
@@ -1030,7 +1041,7 @@ export class SessionEngine {
         this.playing = false;
         this.resumeDeadline = null;
         this.markPlayback();
-        this.emit('paused', null, `Lecture mise en pause : ${MAX_CONSECUTIVE_ERRORS} titres illisibles d'affilée`, {
+        this.emit('paused', null, `Lecture mise en pause : ${MAX_CONSECUTIVE_ERRORS} morceaux illisibles d'affilée`, {
           trackIds: [cur.track.id],
         });
         this.touch();
@@ -1269,15 +1280,15 @@ export class SessionEngine {
     const room = Math.max(0, MAX_QUEUE_LENGTH - this.queue.length);
     throw badRequest(
       room === 0
-        ? `La file est pleine (${max} titres au maximum).`
-        : `La file est presque pleine : encore ${room.toLocaleString('fr-FR')} ${room > 1 ? 'titres possibles' : 'titre possible'} (${max} au maximum).`,
+        ? `La file est pleine (${max} morceaux au maximum).`
+        : `La file est presque pleine : encore ${room.toLocaleString('fr-FR')} ${room > 1 ? 'morceaux possibles' : 'morceau possible'} (${max} au maximum).`,
     );
   }
 
   private resolveTracks(trackIds: ID[]): Track[] {
-    if (!Array.isArray(trackIds) || trackIds.length === 0) throw badRequest('Aucun titre indiqué.');
+    if (!Array.isArray(trackIds) || trackIds.length === 0) throw badRequest('Aucun morceau indiqué.');
     if (trackIds.length > MAX_TRACKS_PER_COMMAND) {
-      throw badRequest(`Trop de titres d'un coup (${MAX_TRACKS_PER_COMMAND} au maximum).`);
+      throw badRequest(`Trop de morceaux d'un coup (${MAX_TRACKS_PER_COMMAND} au maximum).`);
     }
     const tracks = this.deps.getTracks(trackIds);
     if (tracks.length === 0) throw notFound(trackIds.length === 1 ? 'Titre introuvable.' : 'Titres introuvables.');

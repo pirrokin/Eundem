@@ -352,6 +352,7 @@ export class Gateway {
           volume: msg.volume,
           muted: msg.muted,
           error: msg.error,
+          errorKind: msg.errorKind ?? null,
         });
         return;
       }

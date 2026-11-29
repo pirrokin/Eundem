@@ -86,11 +86,11 @@ describe('moteur du Salon — file', () => {
     expect(r.sync).toBe(true);
 
     r = t.enqueue(LEA, ['t2', 't3']);
-    expect(r.events[0]!.text).toBe('Léa a ajouté 2 titres');
+    expect(r.events[0]!.text).toBe('Léa a ajouté 2 morceaux');
     r = t.enqueue(MAX, ['t4'], 'next');
     expect(r.events[0]!.text).toBe('Max a mis « Titre t4 » juste après');
     r = t.enqueue(MAX, ['t5', 't6'], 'next');
-    expect(r.events[0]!.text).toBe('Max a mis 2 titres juste après');
+    expect(r.events[0]!.text).toBe('Max a mis 2 morceaux juste après');
     expect(ids(t.state().queue)).toEqual(['t5', 't6', 't4', 't2', 't3']);
     // Jamais d'interruption du morceau en cours.
     expect(t.state().current?.track.id).toBe('t1');
@@ -164,7 +164,7 @@ describe('moteur du Salon — file', () => {
     const t = withOutput(setup());
     t.enqueue(LEA, ['t1', 't2']);
     const r = t.cmd(MAX, { type: 'playNow', trackIds: ['t5', 't6', 't7', 't8'], startIndex: 1 });
-    expect(r.events[0]!.text).toBe('Max a lancé « Titre t6 » et 2 autres titres');
+    expect(r.events[0]!.text).toBe('Max a lancé « Titre t6 » et 2 autres morceaux');
     expect(t.state().current?.track.id).toBe('t6');
     expect(ids(t.state().queue)).toEqual(['t7', 't8', 't2']);
     expect(ids(t.state().history)).toEqual(['t1']);
@@ -540,7 +540,7 @@ describe('moteur du Salon — permissions, vote, réglages', () => {
     const t = withOutput(setup());
     const texts = (c: SessionCommand) => t.cmd(LEA_ADMIN, c).events.map((e) => e.text);
     expect(texts({ type: 'settings', patch: { repeat: 'all' } })).toEqual(['Léa a activé la répétition de la file']);
-    expect(texts({ type: 'settings', patch: { repeat: 'one' } })).toEqual(['Léa a activé la répétition du titre']);
+    expect(texts({ type: 'settings', patch: { repeat: 'one' } })).toEqual(['Léa a activé la répétition du morceau']);
     expect(texts({ type: 'settings', patch: { repeat: 'off', autoplay: false } })).toEqual([
       'Léa a désactivé la répétition',
       'Léa a désactivé la lecture automatique',
@@ -695,7 +695,7 @@ describe('moteur du Salon — limites et morceaux illisibles', () => {
     t.cmd(LEA_ADMIN, { type: 'remove', entryIds: [q[0]!.id, q[1]!.id] });
     expect(error(() => t.enqueue(MAX, ['t4', 't5', 't6']))).toMatchObject({
       code: 'bad_request',
-      message: expect.stringMatching(/encore 2 titres possibles/),
+      message: expect.stringMatching(/encore 2 morceaux possibles/),
     });
     expect(error(() => t.cmd(MAX, { type: 'playNow', trackIds: ['t4', 't5', 't6', 't7'] }))).toMatchObject({ code: 'bad_request' });
     t.cmd(MAX, { type: 'playNow', trackIds: ['t4', 't5', 't6'] }); // 2 titres de plus en file : juste ce qu'il faut
@@ -756,7 +756,7 @@ describe('moteur du Salon — limites et morceaux illisibles', () => {
     fail(); // t2 → t3
     fail(); // t3 → t4
     const r = fail(); // 3e d'affilée : pause
-    expect(r.events.map((e) => e.text)).toEqual([`Lecture mise en pause : ${MAX_CONSECUTIVE_ERRORS} titres illisibles d'affilée`]);
+    expect(r.events.map((e) => e.text)).toEqual([`Lecture mise en pause : ${MAX_CONSECUTIVE_ERRORS} morceaux illisibles d'affilée`]);
     expect(t.state().current?.track.id).toBe('t4');
     expect(t.state().playback.status).toBe('paused');
   });

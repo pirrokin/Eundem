@@ -41,6 +41,7 @@ async function main() {
     browseRoots: [music],
     logLevel: 'warn',
     isDev: true,
+    allowedOrigins: [],
   };
   const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 4 * 1024 * 1024 });
   const db = openDatabase(tmp, ':memory:');

@@ -20,6 +20,8 @@ export interface OutputReport {
   volume: number;
   muted: boolean;
   error: string | null;
+  /** 'output' : panne de la sortie (pas de saut automatique) ; 'track' ou null : morceau illisible. */
+  errorKind?: 'track' | 'output' | null;
 }
 
 export interface OutputEndedReport {
