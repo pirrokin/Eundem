@@ -9,9 +9,16 @@ files:
   - package.json
   - "!**/*.map"
 extraResources:
+  # Icônes de la zone de notification et des boutons de miniature (process.resourcesPath/resources).
   - from: resources
     to: resources
     filter: ["**/*"]
+  # Exemples de thèmes et de mods, copiés dans %APPDATA%/Eundem/mods au premier lancement.
+  - from: ../../mods-examples
+    to: resources/mods-examples
+    filter: ["**/*"]
+# Seules les langues utiles de Chromium sont embarquées (installeur plus léger).
+electronLanguages: [fr, en-US]
 npmRebuild: false
 win:
   target:

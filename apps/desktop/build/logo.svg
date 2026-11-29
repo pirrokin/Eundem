@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Eundem</title>
+  <!--
+    Logo d'Eundem (« le même ») : un « e » dont le cœur émet deux ondes sonores.
+    Tout part du même centre (420, 512) : la même musique, partagée.
+    Source des icônes : scripts/generate-icons.mjs (variante simplifiée pour ≤ 32 px : logo-small.svg).
+  -->
+  <defs>
+    <linearGradient id="eu-bg" x1="112" y1="64" x2="912" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff3d6e"/>
+      <stop offset="0.52" stop-color="#a445ff"/>
+      <stop offset="1" stop-color="#4f7bff"/>
+    </linearGradient>
+    <radialGradient id="eu-glow" cx="296" cy="176" r="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="eu-shade" x1="0" y1="520" x2="0" y2="992" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#160a45" stop-opacity="0"/>
+      <stop offset="1" stop-color="#160a45" stop-opacity="0.24"/>
+    </linearGradient>
+    <filter id="eu-shadow" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="12" result="blur"/>
+      <feFlood flood-color="#2a0a66" flood-opacity="0.34"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#eu-bg)"/>
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#eu-glow)"/>
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#eu-shade)"/>
+  <rect x="33.5" y="33.5" width="957" height="957" rx="214.5" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="3"/>
+
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" filter="url(#eu-shadow)">
+    <!-- « e » : barre horizontale puis anneau ouvert (centre 420,512 ; rayon 160 ; ouverture à 48°) -->
+    <path d="M260 512H580A160 160 0 1 0 527.06 630.9" stroke-width="84"/>
+    <!-- ondes : arcs concentriques de ±40° -->
+    <path d="M634.49 332.02A280 280 0 0 1 634.49 691.98" stroke-width="64" stroke-opacity="0.92"/>
+    <path d="M714.16 265.17A384 384 0 0 1 714.16 758.83" stroke-width="54" stroke-opacity="0.6"/>
+  </g>
+</svg>

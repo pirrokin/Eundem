@@ -1,10 +1,14 @@
 import type { Migration } from '../database.js';
 
-/** Tables éventuelles du module session (sorties connues, etc.). L'état du Salon peut aussi vivre dans `kv`. */
+/**
+ * Module session : aucune table dédiée. Tout vit dans `kv` :
+ *  - kv['session.state'] : état du Salon (file, morceau en cours, position, réglages, sortie) — reprise en pause ;
+ *  - kv['outputs.cast']  : enceintes Chromecast connues (identifiant, nom, adresse, port, modèle).
+ */
 export const m003Session: Migration = {
   version: 3,
   name: 'session',
   up() {
-    // À implémenter par le module session si nécessaire.
+    // Rien à créer (voir ci-dessus).
   },
 };

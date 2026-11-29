@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Eundem (petites tailles)</title>
+  <!-- Variante de logo.svg lisible de 16 à 32 px : tuile pleine, traits épais, une seule onde, sans ombre. -->
+  <defs>
+    <linearGradient id="eu-bg" x1="80" y1="32" x2="944" y2="992" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff3d6e"/>
+      <stop offset="0.52" stop-color="#a445ff"/>
+      <stop offset="1" stop-color="#4f7bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#eu-bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M236 512H604A184 184 0 1 0 538.27 652.95" stroke-width="128"/>
+    <path d="M699.4 260.4A376 376 0 0 1 699.4 763.6" stroke-width="104"/>
+  </g>
+</svg>

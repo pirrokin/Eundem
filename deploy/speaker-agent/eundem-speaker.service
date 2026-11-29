@@ -1,0 +1,40 @@
+# Eundem — agent enceinte (lecteur sans écran, mpv) : service systemd d'exemple.
+# Installation détaillée : apps/speaker-agent/README.md
+#
+#   sudo install -m 0644 eundem-speaker.service /etc/systemd/system/eundem-speaker.service
+#   sudo install -m 0644 eundem-speaker.env /etc/default/eundem-speaker     # puis l'adapter
+#   sudo systemctl daemon-reload && sudo systemctl enable --now eundem-speaker
+#   journalctl -u eundem-speaker -f
+#
+# Prérequis : utilisateur dédié « eundem-speaker » (groupe audio) et, pour le Bluetooth via PipeWire, une session
+# PipeWire permanente pour cet utilisateur : sudo loginctl enable-linger eundem-speaker
+# (l'agent renseigne lui-même XDG_RUNTIME_DIR=/run/user/<uid> pour mpv, même si cette session démarre après lui).
+
+[Unit]
+Description=Eundem - agent enceinte (sortie du Salon via mpv)
+# time-sync.target : seulement ordonné après (systemd.special(7) : un service consommateur ne doit pas la tirer).
+# Elle n'attend la synchro NTP que si systemd-time-wait-sync est activé ; l'agent n'en a pas besoin (horloge monotone).
+After=network-online.target time-sync.target sound.target bluetooth.target
+Wants=network-online.target
+# Ne jamais renoncer à redémarrer (serveur ou mpv momentanément absents).
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=eundem-speaker
+# EUNDEM_SERVER (obligatoire), EUNDEM_SPEAKER_NAME, EUNDEM_AUDIO_DEVICE, EUNDEM_MPV, EUNDEM_VERBOSE
+EnvironmentFile=-/etc/default/eundem-speaker
+ExecStart=/usr/bin/env node /opt/eundem-speaker/agent.mjs
+Restart=always
+RestartSec=5
+# Code 2 = configuration invalide (ex. EUNDEM_SERVER absent) : inutile de relancer en boucle.
+RestartPreventExitStatus=2
+TimeoutStopSec=10
+SyslogIdentifier=eundem-speaker
+# Durcissement léger. Pas de ProtectHome : /run/user/<uid> (sockets PipeWire) doit rester accessible.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
