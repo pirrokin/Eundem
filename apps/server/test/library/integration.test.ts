@@ -62,9 +62,21 @@ describe.skipIf(!HAS_FFMPEG)('serveur complet (createServer)', () => {
     const missing = await server.app.inject({ method: 'GET', url: '/api/tracks/inconnu' });
     expect(missing.statusCode).toBe(404);
     expect(missing.json()).toEqual({ error: { code: 'not_found', message: 'Morceau introuvable.' } });
-    const info = await server.app.inject({ method: 'GET', url: '/api/info', headers: { origin: 'http://telephone.local' } });
-    expect(info.statusCode).toBe(200);
-    expect(info.headers['access-control-allow-origin']).toBe('http://telephone.local');
+    // CORS restreint : le dev local est autorisé, une origine inconnue ne reçoit pas d'autorisation…
+    const dev = await server.app.inject({ method: 'GET', url: '/api/info', headers: { origin: 'http://localhost:5173' } });
+    expect(dev.statusCode).toBe(200);
+    expect(dev.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    const foreign = await server.app.inject({ method: 'GET', url: '/api/info', headers: { origin: 'http://site-hostile.example' } });
+    expect(foreign.statusCode).toBe(200);
+    expect(foreign.headers['access-control-allow-origin']).toBeUndefined();
+    // …et ses écritures sont refusées même sans préflight (garde anti-CSRF).
+    const csrf = await server.app.inject({
+      method: 'POST',
+      url: '/api/playlists',
+      headers: { origin: 'http://site-hostile.example', 'content-type': 'application/json' },
+      payload: { name: 'Piège' },
+    });
+    expect(csrf.statusCode).toBe(403);
   });
 
   it('repli SPA pour les pages de l’appli, et cohabitation avec le module session', async () => {
