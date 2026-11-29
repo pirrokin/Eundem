@@ -1,0 +1,27 @@
+{
+  "name": "eundem",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eundem — streaming audio maison, file d'attente commune pour l'enceinte du salon",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:server": "npm run dev -w @eundem/server",
+    "dev:desktop": "npm run dev -w @eundem/desktop",
+    "build": "npm run build -w @eundem/server && npm run build -w @eundem/desktop && npm run build:web -w @eundem/desktop",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "demo:library": "node scripts/demo/generate-demo-library.mjs",
+    "dist:win": "npm run dist -w @eundem/desktop"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@eundem/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serveur Eundem : bibliothèque, flux audio, Salon (file commune) et sorties",
+  "type": "module",
+  "main": "dist/index.mjs",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "node --disable-warning=ExperimentalWarning dist/index.mjs",
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cors": "11.4.3",
+    "@fastify/multipart": "10.1.9",
+    "@fastify/static": "11.0.0",
+    "@fastify/websocket": "11.3.7",
+    "fastify": "5.12.8",
+    "music-metadata": "13.0.3",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@eundem/shared": "0.1.0",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
+  }
+}

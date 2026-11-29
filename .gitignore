@@ -1,0 +1,31 @@
+node_modules/
+dist/
+dist-web/
+out/
+release/
+coverage/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# Données locales de dev / démo (jamais commitées)
+.demo/
+.data/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+credentials*
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

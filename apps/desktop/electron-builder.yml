@@ -1,0 +1,36 @@
+appId: app.eundem.desktop
+productName: Eundem
+copyright: Copyright © 2026 Eundem
+directories:
+  buildResources: build
+  output: release/${version}
+files:
+  - out/**
+  - package.json
+  - "!**/*.map"
+extraResources:
+  - from: resources
+    to: resources
+    filter: ["**/*"]
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: Eundem-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Eundem
+  uninstallDisplayName: Eundem
+  deleteAppDataOnUninstall: false
+  installerLanguages: [fr_FR]
+  language: "1036"
+# Mises à jour servies par le serveur Eundem (le feed réel est fixé à l'exécution d'après l'adresse du serveur).
+publish:
+  provider: generic
+  url: http://192.168.1.67:4747/updates/
