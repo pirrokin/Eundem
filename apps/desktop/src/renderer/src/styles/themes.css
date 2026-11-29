@@ -1,0 +1,362 @@
+/*
+ * Les 5 thèmes intégrés — valeurs EXACTES des tableaux de DESIGN §2.2 et §2.5.
+ * `:root` seul porte Verre (défaut et base des thèmes de mods) ; `[data-theme-scope="…"]` sert aux aperçus.
+ * Rayons de composants exprimés « valeur du tableau ÷ k du thème × --eu-radius-k » : exacts au réglage par défaut,
+ * proportionnels quand l'éditeur change « Rayons ».
+ */
+@layer eu.themes {
+  /* ================================================================== Verre (défaut) */
+  :root,
+  :root[data-theme='verre'],
+  [data-theme-scope='verre'] {
+    color-scheme: dark;
+    --eu-bg: #0b0d12;
+    --eu-bg-elevated: #1b1d24;
+    --eu-tint-rgb: 255 255 255;
+    --eu-fill-a1: 0.04;
+    --eu-fill-a2: 0.07;
+    --eu-fill-a3: 0.11;
+    --eu-fill-a4: 0.16;
+    --eu-border: rgb(255 255 255 / 0.1);
+    --eu-border-strong: rgb(255 255 255 / 0.18);
+    --eu-text-1: #ffffff;
+    --eu-text-2: rgb(255 255 255 / 0.78);
+    --eu-text-3: rgb(255 255 255 / 0.64);
+    --eu-text-4: rgb(255 255 255 / 0.4);
+    --eu-glass-rgb: 22 24 31;
+    --eu-overlay-rgb: 30 32 40;
+    --eu-glass: 0.75;
+    --eu-accent: #8fa8ff;
+    --eu-accent-text: #b3c3ff;
+    --eu-accent-contrast: #0b0d12;
+    --eu-accent-soft: color-mix(in srgb, var(--eu-accent) 18%, transparent);
+    --eu-btn-primary-bg: #f2f2f4;
+    --eu-btn-primary-fg: #0b0d12;
+    --eu-salon: #b49cff;
+    --eu-salon-contrast: #14092e;
+    --eu-salon-soft: rgb(180 156 255 / 0.16);
+    --eu-danger: #ff8a8a;
+    --eu-warning: #ffc857;
+    --eu-warning-contrast: #1d1300;
+    --eu-success: #4cd987;
+    --eu-focus: #ffffff;
+    --eu-focus-halo: rgb(0 0 0 / 0.55);
+    --eu-scrim: rgb(0 0 0 / 0.5);
+    --eu-art-tint: transparent;
+    --eu-art-tint-amount: 0%;
+    --eu-art-dim: 0.35;
+    --eu-art-blur: 64px;
+    --eu-radius-k: 1;
+    --eu-font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --eu-display-weight: 800;
+    --eu-label-tracking: 0.08em;
+    --eu-slider-fill: var(--eu-text-1);
+    --eu-btn-radius: calc(10px / 1 * var(--eu-radius-k));
+    --eu-chip-radius: calc(10px / 1 * var(--eu-radius-k));
+    --eu-cover-radius: calc(8px / 1 * var(--eu-radius-k));
+    --eu-hero-cover-radius: calc(12px / 1 * var(--eu-radius-k));
+    --eu-island-radius: calc(16px / 1 * var(--eu-radius-k));
+    --eu-menu-radius: calc(12px / 1 * var(--eu-radius-k));
+    /* Valeurs neutres tant qu'aucune pochette n'est connue */
+    --eu-art-dominant: #1b1d24;
+    --eu-art-vibrant: #8fa8ff;
+    --eu-art-muted: #262a36;
+    --eu-art-dark: #101219;
+    --eu-art-light: #e8eaf2;
+  }
+
+  /* ========================================================================= Pomme */
+  :root[data-theme='pomme'],
+  [data-theme-scope='pomme'] {
+    color-scheme: light;
+    --eu-bg: #f5f5f7;
+    --eu-bg-elevated: #ffffff;
+    --eu-tint-rgb: 0 0 0;
+    --eu-fill-a1: 0.04;
+    --eu-fill-a2: 0.06;
+    --eu-fill-a3: 0.09;
+    --eu-fill-a4: 0.12;
+    --eu-border: rgb(0 0 0 / 0.08);
+    --eu-border-strong: rgb(0 0 0 / 0.16);
+    --eu-text-1: #1d1d1f;
+    --eu-text-2: #48484c;
+    --eu-text-3: #5c5c61;
+    --eu-text-4: #8e8e93;
+    --eu-glass-rgb: 250 250 252;
+    --eu-overlay-rgb: 252 252 253;
+    --eu-glass: 0.6;
+    --eu-accent: #d70f2c;
+    --eu-accent-text: #c40d2a;
+    --eu-accent-contrast: #ffffff;
+    --eu-accent-soft: rgb(215 15 44 / 0.1);
+    --eu-btn-primary-bg: #d70f2c;
+    --eu-btn-primary-fg: #ffffff;
+    --eu-salon: #6d28d9;
+    --eu-salon-contrast: #ffffff;
+    --eu-salon-soft: rgb(109 40 217 / 0.1);
+    --eu-danger: #c10013;
+    --eu-warning: #8f4700;
+    --eu-warning-contrast: #ffffff;
+    --eu-success: #146c33;
+    --eu-focus: #0062c4;
+    --eu-focus-halo: rgb(255 255 255 / 0.9);
+    --eu-scrim: rgb(0 0 0 / 0.25);
+    --eu-art-tint: #ffffff;
+    --eu-art-tint-amount: 86%;
+    --eu-art-dim: 0;
+    --eu-art-blur: 90px;
+    --eu-radius-k: 0.85;
+    --eu-font-display: 'Inter', system-ui, sans-serif;
+    --eu-display-weight: 700;
+    --eu-label-tracking: 0.06em;
+    --eu-slider-fill: var(--eu-accent);
+    --eu-btn-radius: calc(8px / 0.85 * var(--eu-radius-k));
+    --eu-chip-radius: 999px;
+    --eu-cover-radius: calc(6px / 0.85 * var(--eu-radius-k));
+    --eu-hero-cover-radius: calc(10px / 0.85 * var(--eu-radius-k));
+    --eu-island-radius: calc(12px / 0.85 * var(--eu-radius-k));
+    --eu-menu-radius: calc(10px / 0.85 * var(--eu-radius-k));
+    --eu-art-dominant: #e9e9ee;
+    --eu-art-vibrant: #f4c7cf;
+    --eu-art-muted: #ececf1;
+    --eu-art-dark: #c9c9d1;
+    --eu-art-light: #ffffff;
+  }
+
+  /* ====================================================================== Émeraude */
+  :root[data-theme='emeraude'],
+  [data-theme-scope='emeraude'] {
+    color-scheme: dark;
+    --eu-bg: #07110d;
+    --eu-bg-elevated: #13201a;
+    --eu-tint-rgb: 225 255 238;
+    --eu-fill-a1: 0.04;
+    --eu-fill-a2: 0.07;
+    --eu-fill-a3: 0.11;
+    --eu-fill-a4: 0.16;
+    --eu-border: rgb(225 255 238 / 0.1);
+    --eu-border-strong: rgb(225 255 238 / 0.18);
+    --eu-text-1: #effaf4;
+    --eu-text-2: rgb(239 250 244 / 0.78);
+    --eu-text-3: rgb(239 250 244 / 0.64);
+    --eu-text-4: rgb(239 250 244 / 0.4);
+    --eu-glass-rgb: 12 26 20;
+    --eu-overlay-rgb: 18 34 27;
+    --eu-glass: 0.7;
+    --eu-accent: #3ddc97;
+    --eu-accent-text: #5ee3a8;
+    --eu-accent-contrast: #04140c;
+    --eu-accent-soft: rgb(61 220 151 / 0.16);
+    --eu-btn-primary-bg: #3ddc97;
+    --eu-btn-primary-fg: #04140c;
+    --eu-salon: #b49cff;
+    --eu-salon-contrast: #14092e;
+    --eu-salon-soft: rgb(180 156 255 / 0.16);
+    --eu-danger: #ff8a8a;
+    --eu-warning: #ffc857;
+    --eu-warning-contrast: #1d1300;
+    --eu-success: #4cd987;
+    --eu-focus: #ffffff;
+    --eu-focus-halo: rgb(0 0 0 / 0.55);
+    --eu-scrim: rgb(0 0 0 / 0.5);
+    --eu-art-tint: #0f3b2a;
+    --eu-art-tint-amount: 35%;
+    --eu-art-dim: 0.4;
+    --eu-art-blur: 64px;
+    --eu-radius-k: 1;
+    --eu-font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --eu-display-weight: 700;
+    --eu-label-tracking: 0.08em;
+    --eu-slider-fill: var(--eu-text-1);
+    --eu-btn-radius: calc(10px / 1 * var(--eu-radius-k));
+    --eu-chip-radius: calc(10px / 1 * var(--eu-radius-k));
+    --eu-cover-radius: calc(8px / 1 * var(--eu-radius-k));
+    --eu-hero-cover-radius: calc(12px / 1 * var(--eu-radius-k));
+    --eu-island-radius: calc(16px / 1 * var(--eu-radius-k));
+    --eu-menu-radius: calc(12px / 1 * var(--eu-radius-k));
+    --eu-art-dominant: #0f3d27;
+    --eu-art-vibrant: #3ddc97;
+    --eu-art-muted: #12271d;
+    --eu-art-dark: #07110d;
+    --eu-art-light: #d9f7e8;
+  }
+
+  /* ========================================================================== OLED */
+  :root[data-theme='oled'],
+  [data-theme-scope='oled'] {
+    color-scheme: dark;
+    --eu-bg: #000000;
+    --eu-bg-elevated: #0e0e0e;
+    --eu-tint-rgb: 255 255 255;
+    --eu-fill-a1: 0.06;
+    --eu-fill-a2: 0.09;
+    --eu-fill-a3: 0.13;
+    --eu-fill-a4: 0.18;
+    --eu-border: #1f1f1f;
+    --eu-border-strong: #333333;
+    --eu-text-1: #ffffff;
+    --eu-text-2: #c7c7c7;
+    --eu-text-3: #a3a3a3;
+    --eu-text-4: #6b6b6b;
+    --eu-glass-rgb: 0 0 0;
+    --eu-overlay-rgb: 14 14 14;
+    --eu-glass: 0;
+    --eu-accent: #ff5c93;
+    --eu-accent-text: #ff8fb4;
+    --eu-accent-contrast: #000000;
+    --eu-accent-soft: rgb(255 92 147 / 0.18);
+    --eu-btn-primary-bg: #ffffff;
+    --eu-btn-primary-fg: #000000;
+    --eu-salon: #b49cff;
+    --eu-salon-contrast: #000000;
+    --eu-salon-soft: rgb(180 156 255 / 0.18);
+    --eu-danger: #ff6b6b;
+    --eu-warning: #ffc857;
+    --eu-warning-contrast: #1d1300;
+    --eu-success: #4cd987;
+    --eu-focus: #ffffff;
+    --eu-focus-halo: rgb(0 0 0 / 0.7);
+    --eu-scrim: rgb(0 0 0 / 0.7);
+    --eu-art-tint: transparent;
+    --eu-art-tint-amount: 0%;
+    --eu-art-dim: 0.45;
+    --eu-art-blur: 48px;
+    --eu-radius-k: 0.75;
+    --eu-font-display: 'Inter', system-ui, sans-serif;
+    --eu-display-weight: 700;
+    --eu-label-tracking: 0.08em;
+    --eu-slider-fill: var(--eu-text-1);
+    --eu-btn-radius: calc(8px / 0.75 * var(--eu-radius-k));
+    --eu-chip-radius: calc(6px / 0.75 * var(--eu-radius-k));
+    --eu-cover-radius: calc(4px / 0.75 * var(--eu-radius-k));
+    --eu-hero-cover-radius: calc(6px / 0.75 * var(--eu-radius-k));
+    --eu-island-radius: calc(12px / 0.75 * var(--eu-radius-k));
+    --eu-menu-radius: calc(10px / 0.75 * var(--eu-radius-k));
+    /* Aucune ombre (remplacée par une bordure forte). Ombre vide plutôt que « none » : dans une liste d'ombres, « none »
+       invaliderait tout le box-shadow (contour Salon de la barre de lecture, liseré du mini-lecteur). */
+    --eu-shadow-1: 0 0 #0000;
+    --eu-shadow-2: 0 0 #0000;
+    --eu-shadow-3: 0 0 #0000;
+    --eu-shadow-4: 0 0 #0000;
+    --eu-shadow-art: 0 0 #0000;
+    --eu-highlight: inset 0 0 0 0 transparent;
+    --eu-island-border: 1px solid var(--eu-border-strong);
+    --eu-overlay-border: 1px solid var(--eu-border-strong);
+    --eu-art-dominant: #000000;
+    --eu-art-vibrant: #ff5c93;
+    --eu-art-muted: #0e0e0e;
+    --eu-art-dark: #000000;
+    --eu-art-light: #ffffff;
+  }
+
+  /* ====================================================================== Nocturne */
+  :root[data-theme='nocturne'],
+  [data-theme-scope='nocturne'] {
+    color-scheme: dark;
+    --eu-bg: #0a0a0c;
+    --eu-bg-elevated: #151518;
+    --eu-tint-rgb: 253 252 247;
+    --eu-fill-a1: 0.04;
+    --eu-fill-a2: 0.06;
+    --eu-fill-a3: 0.09;
+    --eu-fill-a4: 0.13;
+    --eu-border: rgb(253 252 247 / 0.09);
+    --eu-border-strong: rgb(253 252 247 / 0.16);
+    --eu-text-1: #fdfcf7;
+    --eu-text-2: rgb(253 252 247 / 0.78);
+    --eu-text-3: rgb(253 252 247 / 0.64);
+    --eu-text-4: rgb(253 252 247 / 0.4);
+    --eu-glass-rgb: 17 17 20;
+    --eu-overlay-rgb: 21 21 24;
+    --eu-glass: 0.4;
+    --eu-accent: #ff7a45;
+    --eu-accent-text: #ffa47f;
+    --eu-accent-contrast: #0a0a0c;
+    --eu-accent-soft: rgb(255 122 69 / 0.16);
+    --eu-btn-primary-bg: #fdfcf7;
+    --eu-btn-primary-fg: #0a0a0c;
+    --eu-salon: #c4b2ff;
+    --eu-salon-contrast: #0a0a0c;
+    --eu-salon-soft: rgb(196 178 255 / 0.14);
+    --eu-danger: #ff7a6b;
+    --eu-warning: #ffd27a;
+    --eu-warning-contrast: #1d1300;
+    --eu-success: #7ee2a8;
+    --eu-focus: #fdfcf7;
+    --eu-focus-halo: rgb(0 0 0 / 0.55);
+    --eu-scrim: rgb(10 10 12 / 0.6);
+    --eu-art-tint: transparent;
+    --eu-art-tint-amount: 0%;
+    --eu-art-dim: 0.4;
+    --eu-art-blur: 72px;
+    --eu-radius-k: 1.2;
+    --eu-font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --eu-display-weight: 800;
+    --eu-label-tracking: 0.25em;
+    --eu-slider-fill: var(--eu-accent);
+    --eu-btn-radius: 999px;
+    --eu-chip-radius: 999px;
+    --eu-cover-radius: calc(10px / 1.2 * var(--eu-radius-k));
+    --eu-hero-cover-radius: calc(14px / 1.2 * var(--eu-radius-k));
+    --eu-island-radius: calc(20px / 1.2 * var(--eu-radius-k));
+    --eu-menu-radius: calc(14px / 1.2 * var(--eu-radius-k));
+    --eu-art-dominant: #151518;
+    --eu-art-vibrant: #ff7a45;
+    --eu-art-muted: #1c1c20;
+    --eu-art-dark: #0a0a0c;
+    --eu-art-light: #fdfcf7;
+  }
+
+  /* Nocturne : boutons secondaires en contour 1 px pilule, titres à -0.02em, étiquettes 11 px 700 tracking .25em */
+  :root[data-theme='nocturne'] .eu-btn[data-variant='glass'],
+  [data-theme-scope='nocturne'] .eu-btn[data-variant='glass'] {
+    background: transparent;
+    border-color: var(--eu-border-strong);
+  }
+  :root[data-theme='nocturne'] :is(.eu-page-title, .eu-hero__title, .eu-section-title) {
+    letter-spacing: -0.02em;
+  }
+  :root[data-theme='nocturne'] .eu-backdrop__decor {
+    display: block;
+  }
+  :root[data-theme='nocturne'] .eu-backdrop__decor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 45% at 50% -8%, color-mix(in oklab, var(--eu-accent) 32%, transparent), transparent 72%);
+    filter: blur(40px);
+  }
+  :root[data-theme='nocturne'] .eu-backdrop__decor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(253 252 247 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(253 252 247 / 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(180deg, #000, transparent 65%);
+    filter: none;
+  }
+
+  /* Nocturne : l'accent braise est réservé au halo, à l'égaliseur et à la progression (DESIGN §2.2). Ailleurs, les
+     états actifs restent en crème (la forme porte l'état : fond de l'item actif, point sous l'icône d'une bascule). */
+  :root[data-theme='nocturne']
+    :is(
+      .eu-nav-item[aria-current='page'] .eu-nav-item__icon,
+      .eu-icon-btn[aria-pressed='true'],
+      .eu-tabbar__item[aria-current='page']:not([data-tone='salon']),
+      .eu-menu__item[data-default] .eu-menu__icon,
+      .eu-hero__subtitle,
+      .eu-section-header__link
+    ),
+  :root[data-theme='nocturne'] .eu-app:not([data-context='salon']) .eu-toast__action {
+    color: var(--eu-text-1);
+  }
+  /* L'item Salon en contexte Salon garde son icône violette */
+  :root[data-theme='nocturne'] .eu-app[data-context='salon'] .eu-nav-item[data-tone='salon'] .eu-nav-item__icon {
+    color: var(--eu-salon);
+  }
+
+  /* Pomme : item de navigation actif en --eu-fill-3 avec icône rouge (règle par défaut), lavis de pochette */
+  /* OLED : îlots et surcouches sans ombre, bordure forte (--eu-island-border, --eu-overlay-border) */
+}

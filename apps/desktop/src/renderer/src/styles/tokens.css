@@ -1,0 +1,186 @@
+/*
+ * Tokens communs (DESIGN §2.1, §2.4, §2.5, §3, §11.4). Les couleurs propres à chaque thème sont dans themes.css.
+ * `[data-theme-scope]` redéclare les dérivés pour les aperçus de thème (cartes de Réglages › Apparence).
+ */
+@layer eu.tokens {
+  :root,
+  [data-theme-scope] {
+    /* Espacements */
+    --eu-space-1: 4px;
+    --eu-space-2: 8px;
+    --eu-space-3: 12px;
+    --eu-space-4: 16px;
+    --eu-space-5: 20px;
+    --eu-space-6: 24px;
+    --eu-space-8: 32px;
+    --eu-space-10: 40px;
+    --eu-space-12: 48px;
+    --eu-space-16: 64px;
+
+    /* Rayons (× --eu-radius-k, 0 à 1,5) */
+    --eu-radius-k: 1;
+    --eu-r-xs: calc(4px * var(--eu-radius-k));
+    --eu-r-sm: calc(8px * var(--eu-radius-k));
+    --eu-r-md: calc(12px * var(--eu-radius-k));
+    --eu-r-lg: calc(16px * var(--eu-radius-k));
+    --eu-r-xl: calc(24px * var(--eu-radius-k));
+    --eu-r-pill: 999px;
+    --eu-window-radius: 8px;
+
+    /* Mouvement */
+    --eu-dur-press: 90ms;
+    --eu-dur-fast: 150ms;
+    --eu-dur-base: 240ms;
+    --eu-dur-slow: 400ms;
+    --eu-dur-color: 900ms;
+    --eu-dur-loop: 2000ms;
+    --eu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --eu-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+    --eu-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --eu-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Couches */
+    --eu-z-sidebar: 10;
+    --eu-z-player: 20;
+    --eu-z-panel: 30;
+    --eu-z-dropzone: 40;
+    --eu-z-menu: 50;
+    --eu-z-toast: 60;
+    --eu-z-dialog: 70;
+    --eu-z-window-controls: 80;
+
+    /* Typographie (DESIGN §3) */
+    --eu-font-text: 'Inter', 'Segoe UI Variable Text', system-ui, sans-serif;
+    --eu-font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --eu-font-mono: 'Cascadia Mono', Consolas, monospace;
+    --eu-display-weight: 800;
+    --eu-label-tracking: 0.08em;
+    --eu-type-label: 700 11px/14px var(--eu-font-text);
+    --eu-type-caption: 500 12px/16px var(--eu-font-text);
+    --eu-type-meta: 400 13px/18px var(--eu-font-text);
+    --eu-type-body: 400 14px/20px var(--eu-font-text);
+    --eu-type-row: 500 14px/20px var(--eu-font-text);
+    --eu-type-strong: 600 14px/20px var(--eu-font-text);
+    --eu-type-dialog: 700 18px/24px var(--eu-font-display);
+    --eu-type-heading: 700 20px/26px var(--eu-font-display);
+    --eu-type-page: var(--eu-display-weight) 30px/36px var(--eu-font-display);
+    --eu-type-hero: var(--eu-display-weight) clamp(28px, 1.6vw + 14px, 44px) / 1.1 var(--eu-font-display);
+    --eu-type-display: var(--eu-display-weight) clamp(40px, 4vw, 64px) / 1 var(--eu-font-display);
+    --eu-type-lyrics: 700 clamp(28px, 2.2vw + 10px, 48px) / 1.25 var(--eu-font-display);
+    --eu-type-lyrics-bg: 500 0.6em/1.3 var(--eu-font-display);
+    --eu-track-label: var(--eu-label-tracking);
+    --eu-track-dialog: -0.01em;
+    --eu-track-heading: -0.01em;
+    --eu-track-page: -0.02em;
+    --eu-track-hero: -0.02em;
+    --eu-track-display: -0.03em;
+    --eu-track-lyrics: -0.01em;
+
+    /* Gabarit (DESIGN §4) */
+    --eu-gutter: 8px;
+    --eu-titlebar-h: 48px;
+    --eu-sidebar-w: 240px;
+    --eu-rail-w: 72px;
+    --eu-player-h: 72px;
+    --eu-player-top-h: 56px;
+    --eu-panel-w: 340px;
+
+    /* Densité confortable (défaut) */
+    --eu-row-h: 44px;
+    --eu-row-h-art: 56px;
+    --eu-thumb: 40px;
+    --eu-control-h: 34px;
+    --eu-nav-item-h: 36px;
+    --eu-page-pad-x: 32px;
+    --eu-grid-gap: 24px;
+    --eu-card-min: 176px;
+    --eu-section-gap: 44px;
+
+    /* Dérivés communs (DESIGN §2.2, §2.4) */
+    --eu-fill-1: rgb(var(--eu-tint-rgb) / var(--eu-fill-a1));
+    --eu-fill-2: rgb(var(--eu-tint-rgb) / var(--eu-fill-a2));
+    --eu-fill-3: rgb(var(--eu-tint-rgb) / var(--eu-fill-a3));
+    --eu-fill-4: rgb(var(--eu-tint-rgb) / var(--eu-fill-a4));
+    --eu-chrome-bg: rgb(var(--eu-glass-rgb) / calc(1 - var(--eu-glass) * 0.55));
+    --eu-panel-bg: rgb(var(--eu-glass-rgb) / calc(1 - var(--eu-glass) * 0.7));
+    --eu-overlay-bg: rgb(var(--eu-overlay-rgb) / calc(1 - var(--eu-glass) * 0.3));
+    --eu-blur-chrome: calc(var(--eu-glass) * 40px);
+    --eu-blur-overlay: calc(16px + var(--eu-glass) * 24px);
+    --eu-saturate: calc(1 + var(--eu-glass) * 0.6);
+    --eu-accent-soft: color-mix(in srgb, var(--eu-accent) 18%, transparent);
+    --eu-slider-fill: var(--eu-text-1);
+    --eu-art-tint: transparent;
+    --eu-art-tint-amount: 0%;
+    --eu-bg-image: none;
+    --eu-progress: 0;
+
+    /* Ombres et reflet (sombre) */
+    --eu-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --eu-shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+    --eu-shadow-2: 0 8px 24px -8px rgb(0 0 0 / 0.45);
+    --eu-shadow-3: 0 18px 48px -12px rgb(0 0 0 / 0.55);
+    --eu-shadow-4: 0 32px 80px -16px rgb(0 0 0 / 0.65);
+    --eu-shadow-art: 0 24px 64px -16px color-mix(in oklab, var(--eu-art-dark) 80%, #000);
+    --eu-island-border: 1px solid var(--eu-border);
+    /* Bordure des surcouches (menus, dialogues, toasts, popovers, info-bulles) ; OLED : --eu-border-strong */
+    --eu-overlay-border: 1px solid var(--eu-border);
+  }
+
+  :root[data-color-scheme='light'],
+  [data-theme-scope][data-color-scheme='light'] {
+    --eu-highlight: inset 0 1px 0 rgb(255 255 255 / 0.8);
+    --eu-shadow-1: 0 1px 2px rgb(0 0 0 / 0.08);
+    --eu-shadow-2: 0 6px 20px -8px rgb(0 0 0 / 0.14);
+    --eu-shadow-3: 0 18px 48px -12px rgb(0 0 0 / 0.18);
+    --eu-shadow-4: 0 32px 80px -16px rgb(0 0 0 / 0.22);
+    --eu-shadow-art: 0 24px 64px -16px color-mix(in oklab, var(--eu-art-dark) 35%, rgb(0 0 0 / 0.25));
+  }
+
+  /* Densité compacte (DESIGN §2.5) */
+  :root[data-density='compact'] {
+    --eu-row-h: 36px;
+    --eu-row-h-art: 48px;
+    --eu-thumb: 32px;
+    --eu-control-h: 30px;
+    --eu-nav-item-h: 32px;
+    --eu-page-pad-x: 24px;
+    --eu-grid-gap: 16px;
+    --eu-card-min: 152px;
+    --eu-section-gap: 32px;
+  }
+
+  /* ≥ 1440 px : cartes plus grandes (+16 px) */
+  @media (min-width: 1440px) {
+    :root {
+      --eu-card-min: 192px;
+    }
+    :root[data-density='compact'] {
+      --eu-card-min: 168px;
+    }
+  }
+
+  /* Fenêtre agrandie : plus de coins arrondis */
+  :root[data-window='maximized'],
+  :root[data-window='fullscreen'] {
+    --eu-window-radius: 0px;
+  }
+
+  /* Verre coupé : aucun backdrop-filter, surfaces opaques (DESIGN §2.4) */
+  :root[data-glass='off'] {
+    --eu-blur-chrome: 0px;
+    --eu-blur-overlay: 0px;
+    --eu-chrome-bg: rgb(var(--eu-glass-rgb));
+    --eu-panel-bg: rgb(var(--eu-glass-rgb));
+    --eu-overlay-bg: rgb(var(--eu-overlay-rgb));
+  }
+
+  /* Mobile (< 720 px) */
+  :root[data-viewport='mobile'] {
+    --eu-page-pad-x: 16px;
+    --eu-row-h: 56px;
+    --eu-row-h-art: 56px;
+    --eu-card-min: 140px;
+    --eu-grid-gap: 16px;
+    --eu-section-gap: 32px;
+  }
+}

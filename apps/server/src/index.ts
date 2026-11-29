@@ -52,6 +52,7 @@ export async function createServer(config = loadConfig()) {
   await app.register(cors, {
     origin: (origin, cb) => cb(null, !origin || isAllowedOrigin(origin, undefined, trustedOrigins())),
     credentials: false,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     exposedHeaders: ['Content-Range', 'Accept-Ranges'],
   });
   // Garde anti-CSRF : une page web hostile peut envoyer un POST « simple » (formulaire) sans préflight.

@@ -1,0 +1,403 @@
+/*
+ * Accueil, première configuration et « Qui écoute ? » (DESIGN §6.16) : plein écran sur le fond du thème, carte centrale
+ * de 520 px en verre, points d'étape de 6 px, bande haute draggable de 48 px, grille d'avatars, pavé de code admin.
+ */
+@layer eu.views {
+  .eu-onboarding {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden auto;
+    padding: 64px 16px 32px;
+    color: var(--eu-text-1);
+  }
+  .eu-onboarding__top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 20px;
+  }
+  :root[data-platform='electron'] .eu-onboarding__top {
+    padding-right: calc(var(--eu-gutter) + 128px + 12px);
+  }
+
+  /* Carte centrale (verre sur le fond) */
+  .eu-onboarding__card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(520px, 100%);
+    padding: 32px;
+    border: var(--eu-island-border);
+    border-radius: var(--eu-r-xl);
+    background: var(--eu-panel-bg);
+    backdrop-filter: blur(var(--eu-blur-chrome)) saturate(var(--eu-saturate));
+    box-shadow: var(--eu-highlight), var(--eu-shadow-3);
+    animation: eu-rise-in var(--eu-dur-slow) var(--eu-ease) both;
+  }
+  .eu-onboarding__card[data-wide] {
+    width: min(760px, 100%);
+    padding: 40px 32px 32px;
+  }
+  :root[data-glass='off'] .eu-onboarding__card {
+    backdrop-filter: none;
+    background: var(--eu-bg-elevated);
+  }
+
+  .eu-onboarding__dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 28px;
+  }
+  .eu-onboarding__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--eu-fill-4);
+    transition:
+      background-color var(--eu-dur-base) var(--eu-ease),
+      transform var(--eu-dur-base) var(--eu-ease);
+  }
+  .eu-onboarding__dot[data-done] {
+    background: var(--eu-text-3);
+  }
+  .eu-onboarding__dot[data-active] {
+    background: var(--eu-text-1);
+    transform: scale(1.15);
+  }
+
+  .eu-onboarding__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .eu-onboarding__icon {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--eu-fill-2);
+    color: var(--eu-text-2);
+  }
+  .eu-onboarding__icon[data-tone='warning'] {
+    background: color-mix(in srgb, var(--eu-warning) 16%, transparent);
+    color: var(--eu-warning);
+  }
+  .eu-onboarding__title {
+    font: var(--eu-display-weight) 26px/32px var(--eu-font-display);
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .eu-onboarding__text {
+    color: var(--eu-text-2);
+    font: var(--eu-type-body);
+    text-align: center;
+  }
+  .eu-onboarding__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .eu-onboarding__pin-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .eu-onboarding__pins {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* « Ce PC et l'enceinte » : deux cartes de choix */
+  .eu-onboarding__choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .eu-choice-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 20px;
+    border: 1px solid var(--eu-border);
+    border-radius: var(--eu-r-lg);
+    background: var(--eu-fill-1);
+    color: var(--eu-text-1);
+    text-align: left;
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      border-color var(--eu-dur-fast) var(--eu-ease),
+      transform var(--eu-dur-press) var(--eu-ease);
+  }
+  .eu-choice-card:hover {
+    border-color: var(--eu-border-strong);
+    background: var(--eu-fill-2);
+  }
+  .eu-choice-card:active {
+    transform: scale(0.98);
+  }
+  .eu-choice-card > svg {
+    color: var(--eu-text-2);
+  }
+  .eu-choice-card[data-tone='salon'] > svg {
+    color: var(--eu-salon);
+  }
+  .eu-choice-card[data-tone='salon']:hover {
+    border-color: color-mix(in srgb, var(--eu-salon) 50%, transparent);
+    background: var(--eu-salon-soft);
+  }
+  .eu-choice-card__title {
+    font: var(--eu-type-strong);
+    font-size: 15px;
+  }
+  .eu-choice-card__text {
+    color: var(--eu-text-2);
+    font: var(--eu-type-meta);
+  }
+
+  /* Formulaire de profil (prénom, couleur, emoji) */
+  .eu-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .eu-profile-form__preview {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* « Qui écoute ? » : avatars 96 en grille centrée (gap 32) */
+  .eu-profile-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+  .eu-profile-picker__title {
+    font-size: 32px;
+    line-height: 38px;
+  }
+  .eu-profile-picker__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .eu-profile-picker__cell {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+  .eu-profile-picker__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 136px;
+    padding: 6px;
+    border-radius: var(--eu-r-lg);
+    color: var(--eu-text-2);
+    transition: color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-profile-picker__item > .eu-avatar,
+  .eu-profile-picker__add {
+    transition:
+      transform var(--eu-dur-fast) var(--eu-ease),
+      box-shadow var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-profile-picker__item:hover {
+    color: var(--eu-text-1);
+  }
+  .eu-profile-picker__item:hover > .eu-avatar,
+  .eu-profile-picker__item:hover .eu-profile-picker__add {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 3px var(--eu-border-strong);
+  }
+  .eu-profile-picker__item:active > .eu-avatar {
+    transform: scale(0.98);
+  }
+  /* Focus : anneau autour de l'avatar (lisible sur n'importe quel fond) */
+  .eu-profile-picker__item:focus-visible {
+    outline: none;
+    box-shadow: none;
+    color: var(--eu-text-1);
+  }
+  .eu-profile-picker__item:focus-visible > .eu-avatar,
+  .eu-profile-picker__item:focus-visible .eu-profile-picker__add {
+    box-shadow:
+      0 0 0 3px var(--eu-focus),
+      0 0 0 7px var(--eu-focus-halo);
+  }
+  .eu-profile-picker__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    overflow: hidden;
+    font: 600 15px/20px var(--eu-font-text);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-profile-picker__item[data-kind='add'] .eu-profile-picker__name {
+    white-space: normal;
+    text-align: center;
+  }
+  .eu-profile-picker__lock {
+    flex: none;
+    color: var(--eu-text-3);
+  }
+  .eu-profile-picker__add {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border: 2px dashed var(--eu-border-strong);
+    border-radius: 50%;
+    color: var(--eu-text-3);
+  }
+
+  /* Pavé de code admin : points 12 px, touches rondes de 64 px (3×4), secousse en cas d'erreur */
+  .eu-pin-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    color: var(--eu-text-1);
+    outline: none;
+  }
+  .eu-pin-pad__dots {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 20px;
+  }
+  .eu-pin-pad__dots[data-shake] {
+    animation: eu-shake 300ms var(--eu-ease);
+  }
+  @keyframes eu-shake {
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+  .eu-pin-pad__dot {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--eu-text-3);
+    border-radius: 50%;
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      border-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-pin-pad__dot[data-filled] {
+    border-color: var(--eu-text-1);
+    background: var(--eu-text-1);
+  }
+  /* Annonce « 3 chiffres saisis » pour les lecteurs d'écran (les points sont décoratifs) : hors écran */
+  .eu-pin-pad__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .eu-pin-pad__error {
+    min-height: 20px;
+    color: var(--eu-danger);
+    font: var(--eu-type-meta);
+    text-align: center;
+  }
+  .eu-pin-pad__keys {
+    display: grid;
+    grid-template-columns: repeat(3, 64px);
+    gap: 14px 20px;
+    margin-bottom: 8px;
+  }
+  .eu-pin-pad__key {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+    font: 500 24px/1 var(--eu-font-display);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      transform var(--eu-dur-press) var(--eu-ease);
+  }
+  .eu-pin-pad__key:hover {
+    background: var(--eu-fill-3);
+  }
+  .eu-pin-pad__key:active {
+    background: var(--eu-fill-4);
+    transform: scale(0.97);
+  }
+  .eu-pin-pad__key:is([data-kind='text'], [data-kind='icon']) {
+    background: transparent;
+    color: var(--eu-text-2);
+  }
+  .eu-pin-pad__key[data-kind='text'] {
+    font: 600 13px/1 var(--eu-font-text);
+  }
+  .eu-pin-pad__key:is([data-kind='text'], [data-kind='icon']):hover {
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+  }
+
+  /* Mobile : arrivée directe sur « Qui écoute ? », avatars 72 en grille de 3 */
+  :root[data-viewport='mobile'] .eu-onboarding {
+    padding: 56px 12px 24px;
+  }
+  :root[data-viewport='mobile'] .eu-onboarding__card {
+    padding: 24px 16px;
+  }
+  :root[data-viewport='mobile'] .eu-onboarding__card[data-wide] {
+    padding: 28px 12px 24px;
+  }
+  :root[data-viewport='mobile'] .eu-onboarding__choices {
+    grid-template-columns: 1fr;
+  }
+  :root[data-viewport='mobile'] .eu-profile-picker__title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+  :root[data-viewport='mobile'] .eu-profile-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 8px;
+    width: 100%;
+  }
+  :root[data-viewport='mobile'] .eu-profile-picker__item {
+    width: 100%;
+  }
+  :root[data-viewport='mobile'] .eu-profile-picker__add {
+    width: 72px;
+    height: 72px;
+  }
+}

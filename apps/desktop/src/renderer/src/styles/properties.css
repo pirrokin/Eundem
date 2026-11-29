@@ -1,0 +1,58 @@
+/*
+ * Variables runtime enregistrées (@property, syntax <color>) pour les fondus de 900 ms (DESIGN §2.3, §9) :
+ * couleurs de la pochette en cours et accent dynamique.
+ */
+@property --eu-art-dominant {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1b1d24;
+}
+
+@property --eu-art-vibrant {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8fa8ff;
+}
+
+@property --eu-art-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a2d38;
+}
+
+@property --eu-art-dark {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #11131a;
+}
+
+@property --eu-art-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8eaf2;
+}
+
+@property --eu-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8fa8ff;
+}
+
+@property --eu-accent-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b3c3ff;
+}
+
+@property --eu-vote-ratio {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Anneau en pointillés de la zone de dépôt qui tourne (DESIGN §9, 6 s linéaire) */
+@property --eu-ring-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}

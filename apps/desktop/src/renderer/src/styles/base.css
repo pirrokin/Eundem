@@ -1,0 +1,218 @@
+@layer eu.base {
+  :root {
+    background: var(--eu-bg);
+    color: var(--eu-text-1);
+    font: var(--eu-type-body);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    accent-color: var(--eu-accent);
+    /* Fondu de 900 ms des couleurs de pochette et de l'accent (variables @property) */
+    transition:
+      --eu-art-dominant var(--eu-dur-color) var(--eu-ease-inout),
+      --eu-art-vibrant var(--eu-dur-color) var(--eu-ease-inout),
+      --eu-art-muted var(--eu-dur-color) var(--eu-ease-inout),
+      --eu-art-dark var(--eu-dur-color) var(--eu-ease-inout),
+      --eu-art-light var(--eu-dur-color) var(--eu-ease-inout),
+      --eu-accent var(--eu-dur-color) var(--eu-ease-inout),
+      --eu-accent-text var(--eu-dur-color) var(--eu-ease-inout);
+  }
+
+  body {
+    overflow: hidden;
+    background: var(--eu-bg);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  /* Texte sélectionnable : champs de saisie (une vue qui affiche un texte à copier, ex. un chemin, pose user-select: text
+     sur son propre bloc sémantique : pas de classe utilitaire, DESIGN §11.1) */
+  input,
+  textarea,
+  [contenteditable='true'] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--eu-accent) 40%, transparent);
+    color: var(--eu-text-1);
+  }
+
+  /* Focus toujours visible, lisible sur n'importe quelle pochette (DESIGN §5.1) */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--eu-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--eu-focus-halo);
+  }
+
+  /* Barres de défilement fines */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--eu-fill-3) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--eu-fill-3);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--eu-fill-4);
+  }
+
+  /* Zones de drag de la fenêtre sans bordure (DESIGN §4) */
+  .eu-titlebar,
+  .eu-sidebar__header,
+  .eu-fullscreen__top,
+  .eu-onboarding__top,
+  .eu-kiosk__top {
+    -webkit-app-region: drag;
+  }
+  :is(.eu-titlebar, .eu-sidebar__header, .eu-fullscreen__top, .eu-onboarding__top, .eu-kiosk)
+    :is(button, a, input, select, textarea, [role='button'], [role='slider'], [tabindex], .eu-window-controls, .eu-context-pill) {
+    -webkit-app-region: no-drag;
+  }
+  .eu-window-controls {
+    -webkit-app-region: no-drag;
+  }
+
+  /* Lien d'évitement */
+  .eu-skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: var(--eu-r-sm);
+    background: var(--eu-btn-primary-bg);
+    color: var(--eu-btn-primary-fg);
+    font: var(--eu-type-strong);
+  }
+  .eu-skip-link:focus-visible {
+    top: 12px;
+  }
+
+  /* Images clés communes (la rotation de chargement est appliquée par l'état, ex. .eu-btn[data-loading]) */
+  @keyframes eu-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes eu-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes eu-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes eu-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes eu-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  .eu-boot {
+    position: fixed;
+    inset: 0;
+    background: var(--eu-bg);
+  }
+
+  .eu-crash {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 16px;
+    padding: 32px;
+    text-align: center;
+    background: var(--eu-bg);
+    color: var(--eu-text-1);
+  }
+  .eu-crash p {
+    color: var(--eu-text-2);
+    max-width: 520px;
+  }
+
+  /* Mouvement réduit (DESIGN §9) : plus de translation > 4 px, d'échelle, de dérive ni de reflet ; fondus ≤ 120 ms */
+  :root[data-motion='reduced'] *,
+  :root[data-motion='reduced'] *::before,
+  :root[data-motion='reduced'] *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.1s !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Fenêtre masquée : animations en pause (le Mode Enceinte continue de jouer) */
+  :root[data-window='hidden'] *,
+  :root[data-window='hidden'] *::before,
+  :root[data-window='hidden'] *::after {
+    animation-play-state: paused !important;
+  }
+
+  /* Contraste forcé (DESIGN §12.1) */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+      box-shadow: none;
+    }
+    .eu-sidebar,
+    .eu-player-bar,
+    .eu-side-panel,
+    .eu-menu,
+    .eu-toast,
+    .eu-dialog {
+      border: 1px solid CanvasText;
+      backdrop-filter: none;
+      background: Canvas;
+    }
+  }
+}

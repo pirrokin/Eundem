@@ -268,6 +268,8 @@ export class SessionEngine {
   private skipVotes: string[] = [];
   private audience: string[] = [];
   private observed: Observed | null = null;
+  /** Panne signalée par la sortie elle-même (errorKind 'output', ex. « sink-lost ») : affichée à tous, Salon en pause. */
+  private outputFault: string | null = null;
   private statusSeqMin = 0;
   private endedSeqMin = 0;
   private resumeDeadline: number | null = null;
@@ -365,7 +367,7 @@ export class SessionEngine {
         durationMs: this.durationMs(),
         volume: this.volume,
         muted: this.muted,
-        error: this.status() === 'error' ? (this.observed?.error ?? 'Erreur de lecture.') : null,
+        error: this.status() === 'error' ? (this.observed?.error ?? 'Erreur de lecture.') : this.outputFault,
       },
       outputId: this.outputId,
       outputState: this.outputState,
@@ -816,6 +818,7 @@ export class SessionEngine {
       this.outputId = outputId;
       this.outputState = outputId ? 'connecting' : 'none';
       this.observed = null;
+      this.outputFault = null;
       this.resumeDeadline = null;
       this.consecutiveErrors = 0;
       if (!outputId) this.playing = false;
@@ -923,6 +926,7 @@ export class SessionEngine {
 
   /** État de connexion de la sortie active (remonté par les pilotes). */
   setOutputState(state: OutputState, opts: { silent?: boolean; resume?: boolean } = {}): EngineResult {
+    if (state !== 'ready') this.outputFault = null;
     const target: OutputState = this.outputId === null ? 'none' : state;
     if (target === this.outputState) return noChange();
     return this.tx(() => {
@@ -1016,8 +1020,17 @@ export class SessionEngine {
           this.resumeDeadline = null;
           this.markPlayback();
         }
-      } else if (this.status() === 'error' && before !== 'error') {
-        this.fx!.errorSkip = { entryId: curId };
+        const fault = report.error ?? 'Sortie en panne.';
+        if (this.outputFault !== fault) {
+          this.outputFault = fault;
+          this.fx!.view = true;
+        }
+      } else {
+        if (this.outputFault !== null && report.state !== 'error') {
+          this.outputFault = null;
+          this.fx!.view = true;
+        }
+        if (this.status() === 'error' && before !== 'error') this.fx!.errorSkip = { entryId: curId };
       }
       if (before !== this.status() || beforeError !== this.observed.error || beforeDuration !== dur) {
         this.fx!.view = true;

@@ -5,6 +5,11 @@
 // (l'URL passe par --url= : Electron intercepte les arguments positionnels de type file://)
 //  --storage : localStorage injecté puis rechargement (ex. profil choisi en version web).
 //  --before  : JavaScript exécuté après chargement (ex. "location.hash='#/salon'"), suivi d'une nouvelle attente.
+//  --desktop : rendu « appli Windows » : faux window.eundem préchargé (fake-bridge.cjs) ; --storage remplit alors les
+//              réglages du pont (préfixe « eundem. » facultatif) et --server=<url> fixe le serveur (défaut localhost:4747).
+//  Transitions et animations CSS sont neutralisées (la fenêtre cachée ne rend qu'environ 2 images/s et ne fait pas
+//  avancer les animations lancées après le chargement : sans cela on capture des états intermédiaires, ex. un menu ou un
+//  toast encore à opacité 0) ; --transitions les conserve.
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true';
 const { app, BrowserWindow } = require('electron');
 const fs = require('node:fs');
@@ -25,6 +30,18 @@ const [w, h] = opt('size', '1440x900').split('x').map(Number);
 const wait = Number(opt('wait', '2500'));
 const storage = opt('storage', '');
 const before = opt('before', '');
+const desktop = argv.includes('--desktop');
+const keepTransitions = argv.includes('--transitions');
+const NO_TRANSITIONS =
+  '*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; }';
+const fakeBridge = desktop
+  ? Buffer.from(
+      JSON.stringify({
+        server: opt('server', 'http://localhost:4747'),
+        settings: Object.fromEntries(Object.entries(storage ? JSON.parse(storage) : {}).map(([k, v]) => [k.replace(/^eundem\./, ''), v])),
+      }),
+    ).toString('base64')
+  : '';
 app.commandLine.appendSwitch('force-device-scale-factor', opt('scale', '1'));
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -38,7 +55,15 @@ app.whenReady().then(async () => {
     show: false,
     paintWhenInitiallyHidden: true,
     backgroundColor: '#0b0b10',
-    webPreferences: { backgroundThrottling: false },
+    webPreferences: desktop
+      ? {
+          backgroundThrottling: false,
+          preload: path.join(__dirname, 'fake-bridge.cjs'),
+          contextIsolation: false,
+          sandbox: false,
+          additionalArguments: [`--eu-fake=${fakeBridge}`],
+        }
+      : { backgroundThrottling: false },
   });
   win.webContents.on('console-message', (e) => {
     const level = String(e.level ?? '');
@@ -46,13 +71,14 @@ app.whenReady().then(async () => {
   });
   try {
     await win.loadURL(url);
-    if (storage) {
+    if (storage && !desktop) {
       const entries = JSON.parse(storage);
       await win.webContents.executeJavaScript(
         `(() => { const e = ${JSON.stringify(entries)}; for (const [k, v] of Object.entries(e)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); })()`,
       );
       await win.loadURL(url);
     }
+    if (!keepTransitions) await win.webContents.insertCSS(NO_TRANSITIONS);
     await sleep(wait);
     if (before) {
       await win.webContents.executeJavaScript(before);

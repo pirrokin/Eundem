@@ -1,0 +1,266 @@
+/* Boutons (DESIGN §5.2) et états communs (§5.1). */
+@layer eu.components {
+  /* ------------------------------------------------------------------------ .eu-btn */
+  .eu-btn {
+    --_bg: var(--eu-fill-2);
+    --_fg: var(--eu-text-1);
+    --_bd: var(--eu-border);
+    --_hover: var(--eu-fill-3);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--eu-control-h);
+    padding: 0 14px;
+    border: 1px solid var(--_bd);
+    border-radius: var(--eu-btn-radius);
+    background: var(--_bg);
+    color: var(--_fg);
+    font: var(--eu-type-strong);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      border-color var(--eu-dur-fast) var(--eu-ease),
+      color var(--eu-dur-fast) var(--eu-ease),
+      transform var(--eu-dur-press) var(--eu-ease),
+      opacity var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-btn:hover {
+    background: var(--_hover);
+  }
+  .eu-btn:active:not([aria-disabled='true']) {
+    transform: scale(0.97);
+  }
+  .eu-btn[data-size='sm'] {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .eu-btn[data-size='lg'] {
+    height: 44px;
+    padding: 0 20px;
+    gap: 10px;
+  }
+  .eu-btn__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eu-btn[data-variant='primary'] {
+    --_bg: var(--eu-btn-primary-bg);
+    --_fg: var(--eu-btn-primary-fg);
+    --_bd: transparent;
+    --_hover: color-mix(in oklab, var(--eu-btn-primary-bg) 92%, var(--eu-btn-primary-fg));
+  }
+  .eu-btn[data-variant='salon'] {
+    --_bg: var(--eu-salon);
+    --_fg: var(--eu-salon-contrast);
+    --_bd: transparent;
+    --_hover: color-mix(in oklab, var(--eu-salon) 90%, #fff);
+  }
+  .eu-btn[data-variant='glass'] {
+    --_bg: var(--eu-fill-2);
+    --_bd: var(--eu-border);
+    --_hover: var(--eu-fill-3);
+  }
+  .eu-btn[data-variant='ghost'] {
+    --_bg: transparent;
+    --_bd: transparent;
+    --_hover: var(--eu-fill-2);
+  }
+  .eu-btn[data-variant='accent'] {
+    --_bg: var(--eu-accent);
+    --_fg: var(--eu-accent-contrast);
+    --_bd: transparent;
+    --_hover: color-mix(in oklab, var(--eu-accent) 90%, #fff);
+  }
+  .eu-btn[data-variant='danger'] {
+    --_bg: transparent;
+    --_fg: var(--eu-danger);
+    --_bd: var(--eu-border-strong);
+    --_hover: color-mix(in srgb, var(--eu-danger) 14%, transparent);
+  }
+  .eu-dialog .eu-btn[data-variant='danger'] {
+    --_bg: var(--eu-danger);
+    --_fg: #ffffff;
+    --_bd: transparent;
+    --_hover: color-mix(in oklab, var(--eu-danger) 88%, #000);
+  }
+  :root[data-color-scheme='dark'] .eu-dialog .eu-btn[data-variant='danger'] {
+    --_fg: #1a0606;
+  }
+
+  /* États communs : désactivé (raison en info-bulle), chargement */
+  :is(.eu-btn, .eu-icon-btn, .eu-play-btn, .eu-chip, .eu-switch, .eu-nav-item, .eu-segmented__item)[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  :is(.eu-btn, .eu-icon-btn)[aria-disabled='true']:hover {
+    background: var(--_bg, transparent);
+  }
+  .eu-btn[data-loading] {
+    cursor: progress;
+  }
+  /* Chargement (DESIGN §5.1) : LoaderCircle à la place de l'icône, rotation de 800 ms linéaire */
+  .eu-btn[data-loading] > svg:first-child {
+    animation: eu-spin 800ms linear infinite;
+  }
+
+  /* -------------------------------------------------------------------- .eu-icon-btn */
+  .eu-icon-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: var(--eu-r-sm);
+    color: var(--eu-text-2);
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      color var(--eu-dur-fast) var(--eu-ease),
+      transform var(--eu-dur-press) var(--eu-ease);
+  }
+  .eu-icon-btn[data-size='24'] {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--eu-r-xs);
+  }
+  .eu-icon-btn[data-size='28'] {
+    width: 28px;
+    height: 28px;
+  }
+  .eu-icon-btn[data-size='36'] {
+    width: 36px;
+    height: 36px;
+  }
+  .eu-icon-btn[data-size='40'] {
+    width: 40px;
+    height: 40px;
+  }
+  .eu-icon-btn[data-shape='circle'] {
+    border-radius: 50%;
+  }
+  .eu-icon-btn:hover:not([aria-disabled='true']) {
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+  }
+  .eu-icon-btn:active:not([aria-disabled='true']) {
+    background: var(--eu-fill-4);
+    transform: scale(0.97);
+  }
+  /* Bascule : icône accent + point de 4 px sous l'icône (forme + couleur) */
+  .eu-icon-btn[aria-pressed='true'] {
+    color: var(--eu-accent-text);
+  }
+  .eu-icon-btn[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .eu-icon-btn__badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -48%);
+    font: 700 8px/1 var(--eu-font-text);
+    pointer-events: none;
+  }
+
+  /* --------------------------------------------------------------------- .eu-play-btn */
+  .eu-play-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--eu-btn-primary-bg);
+    color: var(--eu-btn-primary-fg);
+    box-shadow: var(--eu-shadow-1);
+    transition:
+      transform var(--eu-dur-fast) var(--eu-ease),
+      background-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-play-btn[data-size='32'] {
+    width: 32px;
+    height: 32px;
+  }
+  .eu-play-btn[data-size='44'] {
+    width: 44px;
+    height: 44px;
+  }
+  .eu-play-btn[data-size='56'] {
+    width: 56px;
+    height: 56px;
+  }
+  .eu-play-btn[data-size='64'] {
+    width: 64px;
+    height: 64px;
+  }
+  .eu-play-btn:hover:not([aria-disabled='true']) {
+    transform: scale(1.04);
+  }
+  .eu-play-btn:active:not([aria-disabled='true']) {
+    transform: scale(0.97);
+  }
+  .eu-play-btn__play {
+    margin-left: 2px;
+  }
+  /* Chargement : arc de 2 px en rotation autour */
+  .eu-play-btn:is([data-state='buffering'], [data-state='loading'])::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--eu-btn-primary-bg);
+    border-right-color: var(--eu-btn-primary-bg);
+    animation: eu-spin 900ms linear infinite;
+  }
+
+  /* -------------------------------------------------------------------- .eu-split-btn */
+  .eu-split-btn {
+    display: inline-flex;
+    align-items: stretch;
+  }
+  .eu-split-btn__main {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .eu-split-btn__toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    margin-left: 1px;
+    border-top-right-radius: var(--eu-btn-radius);
+    border-bottom-right-radius: var(--eu-btn-radius);
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+    transition: background-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-split-btn[data-size='lg'] .eu-split-btn__toggle {
+    width: 36px;
+  }
+  .eu-split-btn[data-variant='salon'] .eu-split-btn__toggle {
+    background: var(--eu-salon);
+    color: var(--eu-salon-contrast);
+  }
+  .eu-split-btn[data-variant='primary'] .eu-split-btn__toggle {
+    background: var(--eu-btn-primary-bg);
+    color: var(--eu-btn-primary-fg);
+  }
+  .eu-split-btn__toggle:hover {
+    filter: brightness(1.08);
+  }
+}

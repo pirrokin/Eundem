@@ -1,0 +1,257 @@
+/* Contexte, présence et composants du Salon (DESIGN §5.5, §5.11). */
+@layer eu.components {
+  /* ------------------------------------------------------------- Point « en direct » */
+  .eu-live-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--eu-salon);
+  }
+  .eu-live-dot[data-live] {
+    animation: eu-pulse 1600ms var(--eu-ease-inout) infinite;
+  }
+  :root[data-motion='reduced'] .eu-live-dot {
+    animation: none;
+  }
+
+  /* --------------------------------------------------------- Pastille de contexte */
+  .eu-context-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    min-width: 0;
+    max-width: 360px;
+    padding: 0 12px 0 6px;
+    border: 1px solid var(--eu-border);
+    border-radius: 999px;
+    background: var(--eu-fill-1);
+    color: var(--eu-text-1);
+    white-space: nowrap;
+    transition: background-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-context-pill:hover {
+    background: var(--eu-fill-2);
+  }
+  .eu-context-pill__icon {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--eu-fill-3);
+    color: var(--eu-text-1);
+  }
+  .eu-context-pill__label {
+    flex-shrink: 0;
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+  }
+  /* Seul le détail (sortie ou raison de l'alerte) se tronque quand la place manque */
+  .eu-context-pill__detail {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--eu-text-2);
+    font: 600 13px/18px var(--eu-font-text);
+    text-overflow: ellipsis;
+  }
+  .eu-context-pill > :is(.eu-live-dot, .eu-avatar-stack) {
+    flex-shrink: 0;
+  }
+  .eu-context-pill .eu-avatar-stack {
+    margin-left: 2px;
+  }
+  .eu-context-pill[data-context='salon'] {
+    border-color: color-mix(in srgb, var(--eu-salon) 50%, transparent);
+    background: var(--eu-salon-soft);
+  }
+  .eu-context-pill[data-context='salon'] .eu-context-pill__icon {
+    background: var(--eu-salon);
+    color: var(--eu-salon-contrast);
+  }
+  .eu-context-pill[data-context='salon'] .eu-context-pill__label {
+    color: var(--eu-salon);
+  }
+  .eu-context-pill[data-alert] {
+    border-color: color-mix(in srgb, var(--eu-warning) 45%, transparent);
+    background: color-mix(in srgb, var(--eu-warning) 16%, transparent);
+  }
+  .eu-context-pill[data-alert] .eu-context-pill__icon {
+    background: var(--eu-warning);
+    color: var(--eu-warning-contrast);
+  }
+  .eu-context-pill[data-alert] .eu-context-pill__label {
+    color: var(--eu-warning);
+  }
+  /* « SALON · Hôte hors ligne » : le séparateur appartient à la raison (jamais suspendu sans elle) */
+  .eu-context-pill[data-alert] .eu-context-pill__label + .eu-context-pill__detail::before {
+    content: '·';
+    margin-right: 8px;
+    color: var(--eu-warning);
+    font: var(--eu-type-label);
+  }
+  .eu-context-pill[data-compact] {
+    padding-right: 10px;
+  }
+
+  /* ------------------------------------------------------------- Vote pour passer */
+  .eu-vote-skip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+    font: var(--eu-type-strong);
+    font-size: 13px;
+    --eu-vote-ratio: 0;
+  }
+  .eu-vote-skip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(var(--eu-salon) calc(var(--eu-vote-ratio) * 360deg), transparent 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    transition: --eu-vote-ratio 300ms var(--eu-ease);
+  }
+  .eu-vote-skip:hover {
+    background: var(--eu-fill-3);
+  }
+  .eu-vote-skip[aria-pressed='true'] {
+    background: var(--eu-salon-soft);
+    color: var(--eu-salon);
+  }
+  .eu-vote-skip__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --------------------------------------------------------------------- Réactions */
+  .eu-reactions {
+    display: flex;
+    gap: 8px;
+  }
+  .eu-reaction {
+    position: absolute;
+    pointer-events: none;
+    font-size: 28px;
+    animation: eu-reaction 1400ms var(--eu-ease) forwards;
+  }
+  @keyframes eu-reaction {
+    0% {
+      opacity: 0;
+      transform: translateY(0) scale(0.8);
+    }
+    15% {
+      opacity: 1;
+      transform: translateY(-20px) scale(1.2);
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-140px) scale(1);
+    }
+  }
+
+  /* ------------------------------------------------------------- Bannière de l'hôte */
+  .eu-host-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin: 0 8px 4px;
+    padding: 0 12px;
+    border-radius: var(--eu-r-sm);
+    background: var(--eu-salon-soft);
+    color: var(--eu-text-1);
+    font: var(--eu-type-caption);
+  }
+  .eu-host-banner strong {
+    color: var(--eu-salon);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+  }
+  .eu-host-banner > svg {
+    color: var(--eu-salon);
+    flex-shrink: 0;
+  }
+  .eu-host-banner__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-host-banner__dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--eu-success);
+  }
+  .eu-host-banner[data-status='connecting'] .eu-host-banner__dot {
+    background: var(--eu-text-4);
+    animation: eu-pulse 1600ms infinite;
+  }
+  .eu-host-banner[data-status='sink-lost'] {
+    background: color-mix(in srgb, var(--eu-warning) 16%, transparent);
+  }
+  .eu-host-banner[data-status='sink-lost'] .eu-host-banner__dot {
+    background: var(--eu-warning);
+  }
+  .eu-sidebar[data-mode='rail'] .eu-host-banner {
+    justify-content: center;
+    margin: 0 12px 4px;
+    padding: 0;
+    position: relative;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-host-banner__dot {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+  }
+
+  /* --------------------------------------------------------------- Bouton de sortie */
+  .eu-output-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    max-width: 160px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+    font: 600 13px/18px var(--eu-font-text);
+    transition: background-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-output-btn:hover {
+    background: var(--eu-fill-3);
+  }
+  .eu-output-btn > svg {
+    flex-shrink: 0;
+  }
+  .eu-output-btn__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-output-btn[data-context='salon'] {
+    background: var(--eu-salon-soft);
+    color: var(--eu-salon);
+  }
+  .eu-output-btn[data-context='salon']:hover {
+    background: color-mix(in srgb, var(--eu-salon) 24%, transparent);
+  }
+}

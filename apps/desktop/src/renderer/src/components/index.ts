@@ -1,0 +1,27 @@
+/** Composants partagés (voir UI-GUIDE.md pour les props et l'usage). */
+export { Button, IconButton, PlayButton, SplitButton } from './Button';
+export type { ButtonProps, IconButtonProps, PlayButtonProps, SplitButtonProps } from './Button';
+export { Chip, Kbd, SearchField, Segmented, Select, Switch } from './Field';
+export type { ChipProps, SearchFieldProps, SegmentedOption, SegmentedProps, SelectOption, SelectProps, SwitchProps } from './Field';
+export { Slider } from './Slider';
+export type { SliderProps } from './Slider';
+export { Avatar, AvatarStack } from './Avatar';
+export type { AvatarProps, AvatarSize, AvatarStackProps } from './Avatar';
+export { Cover, CoverMosaic, GeneratedCover } from './Cover';
+export type { CoverProps, CoverRadius, GeneratedCoverKind } from './Cover';
+export { Banner, EmptyState, Equalizer, Skeleton, SkeletonCards, SkeletonRows } from './Feedback';
+export { QrCode } from './QrCode';
+export { MenuHost, openMenuFromButton, useContextMenu } from './Menu';
+export { Dialog, DialogHost } from './Dialog';
+export { ToastStack } from './Toasts';
+export { TooltipHost } from './Tooltip';
+export { TrackList, albumRows } from './TrackList';
+export type { TrackColumn, TrackListProps, TrackRow, TrackSortState } from './TrackList';
+export { Card, CardGrid } from './Card';
+export type { CardGridProps, CardProps } from './Card';
+export { Hero, ListPanel, PageHeader, SectionHeader } from './Hero';
+export type { HeroProps } from './Hero';
+export { ContextPill } from './ContextPill';
+export { NavItem } from './NavItem';
+export type { NavItemProps } from './NavItem';
+export { iconByName } from './icons';

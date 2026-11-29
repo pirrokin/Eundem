@@ -1,0 +1,1699 @@
+/*
+ * Coque de l'appli (DESIGN §4, §5.4–§5.6, §5.10, §6.0, §8.2) : gabarit à îlots, fond, liseré Salon, barre latérale,
+ * barre de titre, colonne de contenu, contrôles de fenêtre, panneau droit, barre de lecture (bas ou « LCD » en haut),
+ * zone de dépôt, coque mobile < 720 px. Les états viennent des attributs posés par layout/AppShell.tsx :
+ *   .eu-app[data-shell="desktop|mobile"][data-rail][data-player-top][data-panel-pushed][data-context]…
+ * Variables internes (préfixe --_, non publiques) : --_sb (largeur effective de la barre latérale), --_tb (hauteur de la
+ * barre de titre), --_content-left, --_player-space (réservé en bas), --_main-bottom.
+ * Variables publiques ajoutées pour les vues : --eu-content-top (haut utile sous la barre de titre, pour les éléments
+ * collants) et --eu-chrome-bottom (hauteur occupée en bas par le lecteur / les onglets, pour les éléments flottants).
+ */
+@layer eu.components {
+  /* =========================================================================== Racine */
+  .eu-app {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--eu-text-1);
+  }
+
+  .eu-app[data-shell='desktop'] {
+    --_sb: var(--eu-sidebar-w);
+    --_tb: var(--eu-titlebar-h);
+    --_content-left: calc(var(--_sb) + var(--eu-gutter) * 2);
+    --_player-space: calc(var(--eu-player-h) + var(--eu-gutter) * 2);
+    --_main-bottom: calc(var(--eu-player-h) + 32px);
+    --eu-content-top: calc(var(--_tb) + var(--eu-gutter));
+    --eu-chrome-bottom: calc(var(--eu-player-h) + var(--eu-gutter));
+  }
+  .eu-app[data-shell='desktop'][data-rail] {
+    --_sb: var(--eu-rail-w);
+  }
+  .eu-app[data-shell='desktop'][data-player-top] {
+    --_tb: var(--eu-player-top-h);
+    --_player-space: var(--eu-gutter);
+    --_main-bottom: 32px;
+    --eu-chrome-bottom: 0px;
+  }
+
+  /* Recette d'un îlot de verre (DESIGN §2.4) */
+  :is(.eu-sidebar, .eu-player-bar[data-variant='bottom'], .eu-side-panel, .eu-window-controls, .eu-mini-player) {
+    border: var(--eu-island-border);
+    box-shadow: var(--eu-highlight), var(--eu-shadow-2);
+    backdrop-filter: blur(var(--eu-blur-chrome)) saturate(var(--eu-saturate));
+  }
+  :root[data-glass='off']
+    :is(
+      .eu-sidebar,
+      .eu-player-bar,
+      .eu-side-panel,
+      .eu-window-controls,
+      .eu-mini-player,
+      .eu-titlebar,
+      .eu-mobile-topbar,
+      .eu-tabbar,
+      .eu-volume__popover,
+      .eu-upload-tray
+    ) {
+    backdrop-filter: none;
+  }
+
+  /* ============================================================================ Fond */
+  .eu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--eu-bg);
+    pointer-events: none;
+    contain: strict;
+  }
+  .eu-backdrop > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Pochette floue : 2 calques A/B en fondu croisé de 900 ms, puis seuls transform et la dérive bougent */
+  .eu-backdrop__art {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transform: scale(1.25);
+    transition: opacity var(--eu-dur-color) var(--eu-ease-inout);
+    will-change: transform, opacity;
+  }
+  .eu-backdrop__art[data-active='true'] {
+    opacity: 1;
+  }
+  .eu-backdrop__art[data-layer='image'] {
+    background-image: var(--eu-bg-image);
+    transform: none;
+  }
+  :root[data-bg-motion='on']:not([data-viewport='mobile']) .eu-backdrop[data-mode='artwork'] .eu-backdrop__art {
+    animation: eu-drift 48s var(--eu-ease-inout) infinite alternate;
+  }
+  :root[data-theme='oled'] .eu-backdrop__art {
+    animation: none;
+  }
+  @keyframes eu-drift {
+    from {
+      transform: scale(1.25);
+    }
+    to {
+      transform: scale(1.34) rotate(4deg) translate(-2%, 1.5%);
+    }
+  }
+
+  /* Dégradé de pochette (DESIGN §2.3) : 4 taches de couleur mélangées à --eu-art-tint sur la base du thème */
+  .eu-backdrop__gradient {
+    display: none;
+    --_mix: var(--eu-art-tint-amount);
+    background:
+      radial-gradient(62% 72% at 12% 8%, color-mix(in oklab, var(--eu-art-dominant), var(--eu-art-tint) var(--_mix)), transparent 72%),
+      radial-gradient(52% 64% at 88% 14%, color-mix(in oklab, var(--eu-art-vibrant), var(--eu-art-tint) var(--_mix)), transparent 72%),
+      radial-gradient(58% 62% at 22% 92%, color-mix(in oklab, var(--eu-art-muted), var(--eu-art-tint) var(--_mix)), transparent 72%),
+      radial-gradient(56% 64% at 84% 86%, color-mix(in oklab, var(--eu-art-dark), var(--eu-art-tint) var(--_mix)), transparent 72%),
+      var(--eu-bg-value, var(--eu-bg));
+    opacity: 0.85;
+  }
+  .eu-backdrop[data-mode='gradient'] .eu-backdrop__gradient {
+    display: block;
+  }
+  /* Thème sans pochette connue : seulement la valeur `backgroundValue` du thème (ou --eu-bg) */
+  :root:not([data-art-dark]) .eu-backdrop__gradient {
+    background: var(--eu-bg-value, var(--eu-bg));
+    opacity: 1;
+  }
+
+  /* Décor (Nocturne : halo + grille, cf. themes.css) */
+  .eu-backdrop__decor {
+    display: none;
+  }
+
+  /* Voile qui garantit l'AA ; renforcé si la pochette est claire (data-bright) */
+  .eu-backdrop__scrim {
+    --_dim: var(--eu-art-dim);
+    --_veil: 0 0 0;
+    background: linear-gradient(180deg, rgb(var(--_veil) / calc(var(--_dim) * 0.6)), rgb(var(--_veil) / var(--_dim)) 70%);
+  }
+  :root[data-color-scheme='light'] .eu-backdrop__scrim {
+    --_veil: 255 255 255;
+  }
+  .eu-backdrop[data-bright] .eu-backdrop__scrim {
+    --_dim: min(0.8, calc(var(--eu-art-dim) + 0.15));
+  }
+  .eu-backdrop[data-mode='solid'] .eu-backdrop__scrim {
+    display: none;
+  }
+
+  /* Grain : tuile feTurbulence 160 px, opacité .035, overlay */
+  .eu-backdrop__grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+  }
+  .eu-backdrop[data-mode='solid'] .eu-backdrop__grain {
+    display: none;
+  }
+
+  /* ===================================================================== Liseré Salon */
+  .eu-salon-edge {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 37;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--eu-salon) 20% 80%, transparent);
+    opacity: 0.8;
+    pointer-events: none;
+    animation: eu-fade-in var(--eu-dur-base) var(--eu-ease);
+  }
+  .eu-salon-edge::after {
+    content: '';
+    position: absolute;
+    inset: -2px 0 -10px;
+    background: inherit;
+    opacity: 0.5;
+    filter: blur(8px);
+  }
+
+  /* =================================================================== Barre latérale */
+  .eu-sidebar {
+    position: absolute;
+    top: var(--eu-gutter);
+    bottom: var(--eu-gutter);
+    left: var(--eu-gutter);
+    z-index: var(--eu-z-sidebar);
+    display: flex;
+    flex-direction: column;
+    width: var(--_sb, var(--eu-sidebar-w));
+    border-radius: var(--eu-island-radius);
+    background: var(--eu-chrome-bg);
+  }
+
+  .eu-sidebar__header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 48px;
+    padding: 0 18px;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-sidebar__header {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .eu-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--eu-text-1);
+  }
+  .eu-logo > svg {
+    flex: none;
+  }
+  .eu-logo__name {
+    font: 800 19px/1 var(--eu-font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .eu-sidebar__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 4px 10px 12px;
+    overscroll-behavior: contain;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-sidebar__scroll {
+    padding: 4px 0 12px;
+    scrollbar-width: none;
+  }
+
+  /* Champ « Rechercher » (bouton qui mène à la vue Recherche) */
+  .eu-sidebar__search {
+    width: 100%;
+    margin-bottom: 12px;
+    color: var(--eu-text-3);
+    text-align: left;
+  }
+  .eu-sidebar__search-placeholder {
+    flex: 1;
+    min-width: 0;
+    padding-left: 34px;
+    overflow: hidden;
+    color: var(--eu-text-3);
+    font: var(--eu-type-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-sidebar__search:focus-visible .eu-search-field__hint {
+    display: none;
+  }
+
+  /* Navigation (DESIGN §5.4) */
+  .eu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .eu-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--eu-nav-item-h);
+    padding: 0 10px;
+    border-radius: var(--eu-r-sm);
+    color: var(--eu-text-2);
+    font: var(--eu-type-row);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      color var(--eu-dur-fast) var(--eu-ease),
+      box-shadow var(--eu-dur-fast) var(--eu-ease);
+  }
+  /* Élément sans route (ajouté par un mod) : <button> qui se comporte comme les liens */
+  button.eu-nav-item {
+    width: 100%;
+    text-align: start;
+  }
+  .eu-nav-item:hover {
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+  }
+  .eu-nav-item:active {
+    background: var(--eu-fill-4);
+  }
+  .eu-nav-item[aria-current='page'] {
+    background: var(--eu-fill-3);
+    color: var(--eu-text-1);
+  }
+  .eu-nav-item:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .eu-nav-item__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    transition: color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-nav-item[aria-current='page'] .eu-nav-item__icon {
+    color: var(--eu-accent-text);
+  }
+  /* Item Salon en contexte Salon : icône violette */
+  .eu-app[data-context='salon'] .eu-nav-item[data-tone='salon'] .eu-nav-item__icon {
+    color: var(--eu-salon);
+  }
+  .eu-nav-item__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .eu-nav-item__count {
+    flex: none;
+    min-width: 16px;
+    color: var(--eu-text-3);
+    font: 600 12px/16px var(--eu-font-text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .eu-nav-item__badge {
+    flex: none;
+    color: var(--eu-text-3);
+  }
+  .eu-nav-item[data-kind='playlist'] {
+    height: 32px;
+    font-size: 13.5px;
+  }
+
+  /* Cibles de dépôt (DESIGN §5.4, §8.2) */
+  .eu-nav-item[data-drop='valid'] {
+    background: var(--eu-accent-soft);
+    box-shadow: inset 0 0 0 2px var(--eu-accent);
+    color: var(--eu-text-1);
+  }
+  .eu-nav-item[data-drop='valid'][data-tone='salon'] {
+    background: var(--eu-salon-soft);
+    box-shadow: inset 0 0 0 2px var(--eu-salon);
+  }
+  .eu-nav-item[data-drop='valid'][data-tone='salon']::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: calc(var(--eu-r-sm) + 3px);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--eu-salon) 45%, transparent);
+    animation: eu-pulse 1200ms var(--eu-ease-inout) infinite;
+    pointer-events: none;
+  }
+  .eu-nav-item[data-drop='invalid'] {
+    cursor: not-allowed;
+    background: var(--eu-fill-1);
+    color: var(--eu-text-3);
+  }
+  .eu-nav-item__drop-hint {
+    flex: none;
+    max-width: 55%;
+    overflow: hidden;
+    padding: 2px 8px;
+    border-radius: var(--eu-r-pill);
+    background: var(--eu-accent);
+    color: var(--eu-accent-contrast);
+    font: var(--eu-type-caption);
+    font-size: 11px;
+    text-overflow: ellipsis;
+  }
+  .eu-nav-item[data-tone='salon'] .eu-nav-item__drop-hint {
+    background: var(--eu-salon);
+    color: var(--eu-salon-contrast);
+  }
+  .eu-nav-item[data-drop='invalid'] .eu-nav-item__drop-hint {
+    background: var(--eu-fill-3);
+    color: var(--eu-text-2);
+  }
+
+  /* Sections « BIBLIOTHÈQUE », « PLAYLISTS » */
+  .eu-nav-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 24px;
+    margin: 20px 4px 6px 10px;
+    color: var(--eu-text-3);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+    text-transform: uppercase;
+  }
+  .eu-nav-section__action {
+    flex: none;
+  }
+
+  .eu-nav-playlists {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .eu-nav-playlists[data-virtual] {
+    position: relative;
+    display: block;
+  }
+  .eu-nav-playlists__row {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  /* Rail (72 px) : cases de 48×48, icône 20, info-bulle à droite */
+  .eu-sidebar[data-mode='rail'] .eu-nav-item {
+    justify-content: center;
+    gap: 0;
+    width: 48px;
+    height: 48px;
+    margin-inline: auto;
+    padding: 0;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-nav-item__icon {
+    width: 24px;
+    height: 24px;
+  }
+  .eu-sidebar[data-mode='rail'] :is(.eu-nav-item__label, .eu-nav-item__badge, .eu-nav-item__drop-hint, .eu-nav-item__count) {
+    display: none;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-nav-item .eu-live-dot {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-nav-section {
+    justify-content: center;
+    min-height: 0;
+    margin: 10px 14px 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--eu-border);
+  }
+  .eu-sidebar[data-mode='rail'] .eu-nav-section:empty {
+    padding-top: 0;
+    margin-bottom: 4px;
+  }
+
+  /* Pied : profil + réglages */
+  .eu-sidebar__footer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    padding: 8px;
+    border-top: 1px solid var(--eu-border);
+  }
+  .eu-sidebar__profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: var(--eu-r-sm);
+    color: var(--eu-text-1);
+    text-align: left;
+    transition: background-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-sidebar__profile:hover {
+    background: var(--eu-fill-2);
+  }
+  .eu-sidebar__profile:active {
+    background: var(--eu-fill-4);
+  }
+  .eu-sidebar__profile:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .eu-sidebar__profile-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: var(--eu-type-row);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-sidebar__profile-more {
+    flex: none;
+    color: var(--eu-text-3);
+  }
+  .eu-sidebar[data-mode='rail'] .eu-sidebar__footer {
+    justify-content: center;
+    padding: 8px 0;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-sidebar__profile {
+    flex: none;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+
+  /* Poignée de redimensionnement (200–320 px) */
+  .eu-sidebar__resizer {
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    right: -5px;
+    z-index: 2;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .eu-sidebar__resizer::after,
+  .eu-side-panel__resizer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--eu-border-strong);
+    opacity: 0;
+    transition: opacity var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-sidebar__resizer:hover::after,
+  .eu-sidebar__resizer:active::after,
+  .eu-side-panel__resizer:hover::after,
+  .eu-side-panel__resizer:active::after {
+    opacity: 1;
+  }
+
+  /* ============================================================== Colonne de contenu */
+  .eu-content {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--_content-left);
+    right: 0;
+  }
+
+  /* Barre de titre : transparente, verre quand la vue a défilé de plus de 8 px. Enfant direct de .eu-app, rendue AVANT la
+     barre latérale pour l'ordre de tabulation (DESIGN §12.2 : barre de titre → barre latérale → vue → panneau → lecteur),
+     placée au-dessus de la colonne de contenu. */
+  .eu-titlebar {
+    position: absolute;
+    top: 0;
+    left: var(--_content-left, 0px);
+    right: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--_tb);
+    padding: 0 16px 0 calc(var(--eu-page-pad-x) - 6px);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      border-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  :root[data-platform='electron'] .eu-titlebar {
+    padding-right: calc(var(--eu-gutter) + 128px + 12px);
+  }
+  .eu-titlebar:is([data-scrolled], [data-player-top]) {
+    background: var(--eu-chrome-bg);
+    backdrop-filter: blur(var(--eu-blur-chrome)) saturate(var(--eu-saturate));
+    border-bottom-color: var(--eu-border);
+  }
+  .eu-nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .eu-titlebar__drag {
+    flex: 1 1 0;
+    align-self: stretch;
+    min-width: 8px;
+  }
+  .eu-titlebar .eu-context-pill {
+    flex: 0 1 auto;
+  }
+
+  /* Titre compact (pochette 28 + titre 15/700 + Lire 32), visible quand le héros sort de l'écran */
+  .eu-titlebar__compact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+    transition:
+      opacity var(--eu-dur-fast) var(--eu-ease),
+      transform var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-titlebar__compact[data-visible] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .eu-titlebar__compact-cover {
+    width: 28px;
+  }
+  .eu-titlebar__compact-title {
+    min-width: 0;
+    max-width: 360px;
+    overflow: hidden;
+    font: 700 15px/20px var(--eu-font-display);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Barre de lecture en haut (« LCD », thème Pomme) : intégrée à la barre de titre de 56 px */
+  .eu-titlebar[data-player-top] {
+    container: eu-titlebar / inline-size;
+  }
+  .eu-titlebar__player {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+  }
+  .eu-titlebar[data-player-top] .eu-titlebar__drag {
+    flex: 0 0 4px;
+    min-width: 4px;
+  }
+  /* Le lecteur prend la place laissée par la pastille (base 0) sans descendre sous son contenu minimal (transport,
+     LCD ≥ 180 px, extras) : le LCD rétrécit d'abord ; la pastille ne tronque son détail qu'ensuite, et rien ne
+     chevauche les contrôles de fenêtre */
+  .eu-titlebar[data-player-top] .eu-titlebar__player {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+  /* Repli progressif selon la largeur utile (contenu de la barre, contrôles de fenêtre déduits : 850 px à 1280×800,
+     1010 px à 1440×900). Le contexte et la sortie restent toujours visibles (DESIGN §1.1, §5.5) ; on retire dans
+     l'ordre : ‹ › (Alt+←/→, boutons 4/5 de la souris), la pile d'avatars, la ligne artiste du LCD, Aléatoire et Répéter
+     (Ctrl+S, Ctrl+R), puis Plein écran (Ctrl+Maj+L). */
+  @container eu-titlebar (max-width: 960px) {
+    .eu-titlebar .eu-nav-buttons {
+      display: none;
+    }
+  }
+  @container eu-titlebar (max-width: 900px) {
+    .eu-titlebar .eu-context-pill .eu-avatar-stack {
+      display: none;
+    }
+  }
+  @container eu-titlebar (max-width: 820px) {
+    .eu-player-bar[data-variant='top'] .eu-player-bar__lcd-artist {
+      display: none;
+    }
+  }
+  @container eu-titlebar (max-width: 760px) {
+    .eu-player-bar[data-variant='top'] .eu-player-bar__buttons > :is(:first-child, :last-child) {
+      display: none;
+    }
+  }
+  @container eu-titlebar (max-width: 720px) {
+    .eu-player-bar[data-variant='top'] .eu-player-bar__extras > .eu-icon-btn:last-child {
+      display: none;
+    }
+  }
+  /* Le nom de la sortie est dans la pastille (dont le détail n'est plus masqué) : le bouton de sortie ne le répète
+     que s'il y a de la place */
+  @container eu-titlebar (max-width: 1199px) {
+    .eu-player-bar[data-variant='top'] .eu-output-btn {
+      padding: 0 9px;
+    }
+    .eu-player-bar[data-variant='top'] .eu-output-btn__name {
+      display: none;
+    }
+  }
+
+  /* Bandeaux (connexion perdue, enceinte déconnectée) : 36 px sous la barre de titre */
+  .eu-banners {
+    position: absolute;
+    top: var(--_tb);
+    left: var(--eu-page-pad-x);
+    right: var(--eu-page-pad-x);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+    pointer-events: none;
+  }
+  .eu-banners:empty {
+    display: none;
+  }
+  .eu-banners > * {
+    pointer-events: auto;
+    box-shadow: var(--eu-shadow-2);
+  }
+  .eu-content:has(> .eu-banners:not(:empty)) {
+    --_banner-h: 48px;
+  }
+  .eu-app[data-panel-pushed] .eu-banners {
+    right: calc(var(--eu-panel-w) + var(--eu-gutter) * 2 + var(--eu-page-pad-x));
+  }
+
+  /* Vue défilante : sous la barre de titre (masque de 40 px), au-dessus du lecteur flottant */
+  .eu-app[data-shell='desktop'] .eu-main {
+    --eu-content-top: calc(var(--_tb) + var(--eu-gutter) + var(--_banner-h, 0px));
+    position: absolute;
+    inset: 0;
+    overflow: hidden auto;
+    padding: var(--eu-content-top) var(--eu-page-pad-x) var(--_main-bottom);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--_tb) - 8px));
+    scroll-padding-top: var(--eu-content-top);
+    scroll-padding-bottom: var(--_main-bottom);
+    overscroll-behavior: contain;
+  }
+  .eu-app[data-panel-pushed] .eu-main {
+    right: calc(var(--eu-panel-w) + var(--eu-gutter) * 2);
+  }
+  .eu-main:focus-visible {
+    outline-offset: -4px;
+    box-shadow: none;
+    border-radius: var(--eu-r-md);
+  }
+  .eu-main__inner {
+    position: relative;
+    display: flow-root;
+    min-height: 100%;
+  }
+
+  /* ============================================================ Contrôles de fenêtre */
+  .eu-window-controls {
+    --eu-window-close-bg: #c42b1c;
+    --eu-window-close-bg-pressed: #b22a1b;
+    --eu-window-close-fg: #ffffff;
+    position: fixed;
+    top: var(--eu-gutter);
+    right: var(--eu-gutter);
+    z-index: var(--eu-z-window-controls);
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--eu-chrome-bg);
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      border-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  /* Jamais verre sur verre : posés sur la barre de titre devenue verre, ils perdent leur îlot */
+  .eu-app:has(.eu-titlebar:is([data-scrolled], [data-player-top])):not([data-fullscreen]) .eu-window-controls {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .eu-window-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 32px;
+    border-radius: 7px;
+    color: var(--eu-text-2);
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-window-btn:hover {
+    background: var(--eu-fill-3);
+    color: var(--eu-text-1);
+  }
+  .eu-window-btn:active {
+    background: var(--eu-fill-4);
+  }
+  .eu-window-btn[data-action='close']:hover {
+    background: var(--eu-window-close-bg);
+    color: var(--eu-window-close-fg);
+  }
+  .eu-window-btn[data-action='close']:active {
+    background: var(--eu-window-close-bg-pressed);
+    color: var(--eu-window-close-fg);
+  }
+  .eu-window-btn:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  /* ==================================================================== Panneau droit */
+  .eu-side-panel {
+    position: absolute;
+    top: calc(var(--_tb, var(--eu-titlebar-h)) + var(--eu-gutter));
+    right: var(--eu-gutter);
+    bottom: var(--_player-space, var(--eu-gutter));
+    z-index: var(--eu-z-panel);
+    display: flex;
+    flex-direction: column;
+    width: var(--eu-panel-w);
+    border-radius: var(--eu-island-radius);
+    background: var(--eu-panel-bg);
+    animation: eu-panel-in var(--eu-dur-base) var(--eu-ease);
+  }
+  .eu-side-panel[data-overlay] {
+    box-shadow: var(--eu-highlight), var(--eu-shadow-3);
+  }
+  @keyframes eu-panel-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  .eu-side-panel__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: calc(var(--eu-z-panel) - 1);
+    background: var(--eu-scrim);
+    opacity: 0.6;
+    animation: eu-scrim-in var(--eu-dur-base) var(--eu-ease);
+  }
+  @keyframes eu-scrim-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .eu-side-panel__resizer {
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: -5px;
+    z-index: 2;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .eu-side-panel__header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    height: 48px;
+    padding: 0 6px 0 8px;
+  }
+  .eu-side-panel__header > :last-child {
+    margin-left: auto;
+  }
+  /* 4 onglets en Salon (« File du Salon · Historique · Paroles · Activité ») dans 340 px : contrôle pleine largeur */
+  .eu-side-panel__header .eu-segmented {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0;
+  }
+  .eu-side-panel__header .eu-segmented[data-size] .eu-segmented__item {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .eu-side-panel__header .eu-segmented__item > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .eu-side-panel__context {
+    flex: none;
+    padding: 0 16px 8px;
+    color: var(--eu-salon);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+  }
+  .eu-side-panel__body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 4px 8px 12px;
+    overscroll-behavior: contain;
+  }
+  .eu-side-panel__placeholder {
+    padding: 8px;
+    color: var(--eu-text-3);
+  }
+
+  /* ================================================================ Barre de lecture */
+  .eu-player-bar {
+    position: relative;
+    color: var(--eu-text-1);
+  }
+  .eu-player-bar[data-variant='bottom'] {
+    position: absolute;
+    left: var(--_content-left);
+    right: var(--eu-gutter);
+    bottom: var(--eu-gutter);
+    z-index: var(--eu-z-player);
+    display: grid;
+    /* DESIGN §5.6 : minmax(220px,1fr) minmax(360px,560px) minmax(220px,1fr) ne tient pas sous ~1300 px (barre latérale
+       comprise) ; ici les côtés restent égaux, le centre est plafonné à 560 px par __controls, et les éléments
+       secondaires se replient (requêtes de conteneur ci-dessous) au lieu de déborder. */
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    height: var(--eu-player-h);
+    padding: 8px 12px;
+    border-radius: var(--eu-island-radius);
+    background: var(--eu-chrome-bg);
+    container: eu-player / inline-size;
+  }
+
+  /* Contexte Salon : contour intérieur violet + étiquette « SALON » */
+  .eu-player-bar[data-variant='bottom'][data-context='salon'] {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--eu-salon) 55%, transparent),
+      var(--eu-highlight),
+      var(--eu-shadow-2);
+  }
+  .eu-player-bar__tag {
+    position: absolute;
+    top: -9px;
+    left: 16px;
+    z-index: 1;
+    height: 18px;
+    padding: 0 8px;
+    border-radius: var(--eu-r-pill);
+    background: var(--eu-salon);
+    color: var(--eu-salon-contrast);
+    font: 700 10px/18px var(--eu-font-text);
+    letter-spacing: 0.12em;
+    pointer-events: none;
+  }
+
+  /* Sortie du Salon hors ligne / occupée : barre hachurée, chip « En attente de l'enceinte » */
+  .eu-player-bar[data-variant='bottom']:is([data-output-state='offline'], [data-output-state='busy']),
+  .eu-player-bar:is([data-output-state='offline'], [data-output-state='busy']) .eu-player-bar__lcd,
+  .eu-mini-player:is([data-output-state='offline'], [data-output-state='busy']) {
+    background-image: repeating-linear-gradient(45deg, rgb(var(--eu-tint-rgb) / 0.08) 0 6px, transparent 6px 12px);
+  }
+  .eu-player-bar__waiting {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    z-index: 1;
+    height: 22px;
+    padding: 0 12px;
+    border: 1px solid color-mix(in srgb, var(--eu-warning) 45%, transparent);
+    border-radius: var(--eu-r-pill);
+    background: color-mix(in srgb, var(--eu-warning) 22%, var(--eu-bg-elevated));
+    color: var(--eu-text-1);
+    font: var(--eu-type-caption);
+    line-height: 20px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  /* Morceau en cours */
+  .eu-player-bar__now {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .eu-player-bar__cover-btn {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--eu-r-sm);
+    cursor: zoom-in;
+  }
+  .eu-player-bar__cover {
+    width: 52px;
+    flex: none;
+  }
+  .eu-player-bar__cover-btn .eu-player-bar__cover {
+    animation: eu-cover-in var(--eu-dur-base) var(--eu-ease);
+  }
+  @keyframes eu-cover-in {
+    from {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+  }
+  .eu-player-bar__added-by {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    box-shadow: 0 0 0 2px var(--eu-bg-elevated);
+  }
+  .eu-player-bar__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .eu-player-bar__title,
+  .eu-player-bar__artist {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-player-bar__title {
+    color: var(--eu-text-1);
+    font: var(--eu-type-strong);
+  }
+  .eu-player-bar__artist {
+    color: var(--eu-text-2);
+    font: 400 13px/18px var(--eu-font-text);
+  }
+  :is(.eu-player-bar__title, .eu-player-bar__artist):hover {
+    text-decoration: underline;
+  }
+  .eu-player-bar__like {
+    flex: none;
+  }
+  .eu-player-bar__empty {
+    overflow: hidden;
+    color: var(--eu-text-3);
+    font: var(--eu-type-row);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Transport et progression */
+  .eu-player-bar__controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    justify-self: center;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+  }
+  .eu-player-bar__buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+  }
+  .eu-player-bar__spacer {
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+  .eu-player-bar__timeline {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 8px;
+    height: 16px;
+  }
+  .eu-player-bar__time {
+    color: var(--eu-text-3);
+    font: 500 11px/16px var(--eu-font-text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .eu-player-bar__time[data-end] {
+    text-align: left;
+  }
+  .eu-player-bar__timeline .eu-player-bar__progress {
+    margin: -4px 0;
+  }
+  .eu-player-bar__error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 16px;
+    color: var(--eu-danger);
+    font: var(--eu-type-caption);
+  }
+  .eu-player-bar__error .eu-btn {
+    height: 22px;
+  }
+
+  /* Extras : sortie, À suivre, Paroles, volume, plein écran */
+  .eu-player-bar__extras {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
+  }
+  .eu-player-bar__extras .eu-output-btn {
+    flex: 0 1 auto;
+    min-width: 36px;
+  }
+  /* Repli progressif (largeur utile de la barre) : nom de la sortie (aussi dans la pastille), plein écran (aussi au clic
+     sur la pochette, Ctrl+Maj+L), cœur (Ctrl+D, menus). Le volume se replie en popover côté composant (< 1360 px). */
+  @container eu-player (max-width: 1560px) {
+    .eu-player-bar__extras .eu-output-btn {
+      flex: none;
+      padding: 0 9px;
+    }
+    .eu-player-bar__extras .eu-output-btn__name {
+      display: none;
+    }
+  }
+  @container eu-player (max-width: 640px) {
+    .eu-player-bar__extras > .eu-icon-btn:last-child {
+      display: none;
+    }
+  }
+  @container eu-player (max-width: 560px) {
+    .eu-player-bar__like {
+      display: none;
+    }
+  }
+
+  /* Volume : icône + curseur 96 px, ou icône + popover (fenêtre étroite, barre en haut) */
+  .eu-volume {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .eu-volume__slider {
+    flex: 0 1 96px;
+    width: 96px;
+    min-width: 56px;
+  }
+  .eu-volume__popover {
+    position: absolute;
+    right: -8px;
+    bottom: calc(100% + 12px);
+    z-index: var(--eu-z-menu);
+    display: flex;
+    align-items: center;
+    width: 168px;
+    height: 44px;
+    padding: 0 14px;
+    border: var(--eu-overlay-border);
+    border-radius: var(--eu-r-md);
+    background: var(--eu-overlay-bg);
+    backdrop-filter: blur(var(--eu-blur-overlay)) saturate(var(--eu-saturate));
+    box-shadow: var(--eu-highlight), var(--eu-shadow-3);
+    animation: eu-pop-in var(--eu-dur-fast) var(--eu-ease);
+    transform-origin: bottom right;
+  }
+  .eu-volume__popover .eu-volume__slider {
+    flex: 1;
+    width: auto;
+  }
+  .eu-player-bar[data-variant='top'] .eu-volume__popover {
+    top: calc(100% + 12px);
+    bottom: auto;
+    transform-origin: top right;
+  }
+
+  /* Vote pour passer dans la barre (32 px) */
+  .eu-player-bar .eu-vote-skip[data-size='sm'],
+  .eu-mini-player .eu-vote-skip {
+    height: 32px;
+    padding: 0 10px;
+  }
+
+  /* --------------------------------------------------- Variante « en haut » (écran LCD) */
+  .eu-player-bar[data-variant='top'] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+  }
+  .eu-player-bar[data-variant='top'] .eu-player-bar__controls {
+    flex: none;
+    width: auto;
+  }
+  .eu-player-bar[data-variant='top'] .eu-player-bar__buttons {
+    gap: 4px;
+  }
+  .eu-player-bar[data-variant='top'] .eu-player-bar__extras {
+    flex: none;
+  }
+  /* « Écran LCD » (DESIGN §5.6) : fond --eu-fill-1, rayon 12, pochette 40, titre 13/600 et artiste 12 centrés,
+     progression 3 px sur le bord bas, temps au survol */
+  .eu-player-bar__lcd {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 clamp(420px, 40vw, 600px);
+    min-width: 180px;
+    height: 44px;
+    margin-inline: auto;
+    padding: 0 12px 0 1px;
+    border: 1px solid var(--eu-border);
+    border-radius: calc(12px * var(--eu-radius-k));
+    background: var(--eu-fill-1);
+  }
+  .eu-player-bar[data-context='salon'] .eu-player-bar__lcd {
+    border-color: color-mix(in srgb, var(--eu-salon) 55%, transparent);
+  }
+  .eu-player-bar__lcd-cover {
+    width: 40px;
+    flex: none;
+  }
+  .eu-player-bar__lcd-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 2px;
+    text-align: center;
+  }
+  .eu-player-bar__lcd-title,
+  .eu-player-bar__lcd-artist,
+  .eu-player-bar__lcd-status {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-player-bar__lcd-title {
+    color: var(--eu-text-1);
+    font: 600 13px/16px var(--eu-font-text);
+  }
+  .eu-player-bar__lcd-artist {
+    color: var(--eu-text-2);
+    font: 400 12px/15px var(--eu-font-text);
+  }
+  /* En Salon, le texte descend un peu pour laisser l'étiquette « SALON » au-dessus du titre */
+  .eu-player-bar[data-context='salon'] .eu-player-bar__lcd-meta {
+    padding-top: 4px;
+    padding-bottom: 0;
+  }
+  /* Sortie du Salon hors ligne : « En attente de l'enceinte » à la place de l'artiste (jamais masqué au repli) */
+  .eu-player-bar__lcd-status {
+    color: var(--eu-warning);
+    font: 600 12px/15px var(--eu-font-text);
+  }
+  .eu-player-bar__lcd-times {
+    position: absolute;
+    left: 52px;
+    right: 10px;
+    bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--eu-text-3);
+    font: 500 10px/12px var(--eu-font-text);
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-player-bar__lcd:is(:hover, :focus-within) .eu-player-bar__lcd-times {
+    opacity: 1;
+  }
+  .eu-player-bar__lcd .eu-player-bar__progress {
+    --_h: 3px;
+    position: absolute;
+    left: 44px;
+    right: 8px;
+    bottom: -4px;
+    height: 10px;
+    min-width: 0;
+  }
+  .eu-player-bar__lcd .eu-player-bar__progress:is(:hover, :focus-visible, [data-dragging]) {
+    --_h: 4px;
+  }
+  .eu-player-bar__lcd > .eu-player-bar__empty {
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+  }
+  /* Étiquette « SALON » (10 px, 700, .12em) à cheval sur le bord haut du LCD (son haut touche le liseré Salon, de la même
+     couleur), au-dessus du titre qu'elle ne recouvre pas */
+  .eu-player-bar__lcd .eu-player-bar__tag {
+    top: -6px;
+    left: 50%;
+    height: 12px;
+    padding: 0 6px;
+    font-size: 10px;
+    line-height: 12px;
+    transform: translateX(-50%);
+  }
+
+  /* ================================================ Zone de dépôt de fichiers (DESIGN §8.2) */
+  /* Givre sombre (DESIGN §8.2) en thème sombre, clair en thème clair : textes et icônes en tokens du thème, lisibles
+     sur l'un comme sur l'autre (§12.1) */
+  .eu-dropzone {
+    --eu-dropzone-frost: rgb(0 0 0 / 0.45);
+    position: fixed;
+    inset: 0;
+    z-index: var(--eu-z-dropzone);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 48px;
+    background: var(--eu-dropzone-frost);
+    backdrop-filter: blur(24px);
+    color: var(--eu-text-1);
+    animation: eu-fade-in var(--eu-dur-fast) var(--eu-ease);
+  }
+  :root[data-color-scheme='light'] .eu-dropzone {
+    --eu-dropzone-frost: rgb(255 255 255 / 0.6);
+  }
+  .eu-dropzone__ring {
+    position: absolute;
+    inset: 12px;
+    border: 2px dashed color-mix(in srgb, var(--eu-accent) 70%, transparent);
+    border-radius: 18px;
+    pointer-events: none;
+  }
+  .eu-dropzone__ring::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--eu-ring-angle), transparent 0 62%, var(--eu-accent) 84%, transparent 100%);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: eu-ring-spin 6s linear infinite;
+  }
+  @keyframes eu-ring-spin {
+    to {
+      --eu-ring-angle: 360deg;
+    }
+  }
+  .eu-dropzone__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 560px;
+    padding: 32px 40px;
+    border-radius: 20px;
+    text-align: center;
+    transition: background-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-dropzone__content[data-hover] {
+    background: var(--eu-fill-2);
+  }
+  .eu-dropzone__title {
+    font: 600 22px/28px var(--eu-font-text);
+  }
+  .eu-dropzone__detail {
+    color: var(--eu-text-2);
+    font: 400 13.5px/18px var(--eu-font-text);
+  }
+  .eu-dropzone__zones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .eu-dropzone__zone {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: var(--eu-r-pill);
+    background: var(--eu-fill-3);
+    font: var(--eu-type-caption);
+  }
+  .eu-dropzone__zone[data-target] {
+    box-shadow: inset 0 0 0 1.5px var(--eu-accent);
+  }
+  .eu-dropzone__salon {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 20px;
+    border: 1.5px dashed color-mix(in srgb, var(--eu-salon) 70%, transparent);
+    border-radius: var(--eu-r-pill);
+    background: var(--eu-fill-2);
+    font: var(--eu-type-strong);
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      border-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-dropzone__salon > svg {
+    color: var(--eu-salon);
+  }
+  .eu-dropzone__salon[data-hover] {
+    border-style: solid;
+    border-color: var(--eu-salon);
+    background: color-mix(in srgb, var(--eu-salon) 28%, transparent);
+  }
+  .eu-dropzone[data-blocked] {
+    cursor: not-allowed;
+  }
+  .eu-dropzone[data-blocked] .eu-dropzone__ring {
+    border-color: var(--eu-border-strong);
+  }
+  .eu-dropzone[data-blocked] .eu-dropzone__ring::before {
+    display: none;
+  }
+  .eu-dropzone[data-blocked] .eu-dropzone__content {
+    opacity: 0.75;
+  }
+
+  /* ========================================= Panneau d'envoi (contenu fourni par features/upload) */
+  .eu-upload-tray {
+    position: fixed;
+    right: var(--eu-gutter);
+    bottom: calc(var(--eu-chrome-bottom, 0px) + var(--eu-gutter) + 8px);
+    z-index: var(--eu-z-toast);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: min(360px, calc(100vw - 16px));
+    min-height: 44px;
+    padding: 6px 8px 6px 14px;
+    border: var(--eu-overlay-border);
+    border-radius: var(--eu-r-md);
+    background: var(--eu-overlay-bg);
+    backdrop-filter: blur(var(--eu-blur-overlay)) saturate(var(--eu-saturate));
+    box-shadow: var(--eu-highlight), var(--eu-shadow-3);
+    font: var(--eu-type-row);
+    font-size: 13px;
+    animation: eu-toast-in var(--eu-dur-base) var(--eu-ease);
+  }
+
+  /* ============================== Surcouches plein écran et kiosque (contenu fourni par les vues) */
+  .eu-fullscreen,
+  .eu-kiosk {
+    position: fixed;
+    inset: 0;
+    z-index: 36;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--eu-bg);
+    color: var(--eu-text-1);
+    animation: eu-pop-in 300ms var(--eu-ease);
+  }
+  .eu-fullscreen__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+    height: 56px;
+    padding: 0 16px;
+  }
+  :root[data-platform='electron'] .eu-fullscreen__top {
+    padding-right: calc(var(--eu-gutter) + 128px + 12px);
+  }
+  :is(.eu-fullscreen__placeholder, .eu-kiosk__placeholder) {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    margin: auto;
+    text-align: center;
+  }
+
+  /* ===================================================================== Coque mobile */
+  .eu-app[data-shell='mobile'] {
+    --_top-h: calc(52px + env(safe-area-inset-top));
+    --_tabbar-h: calc(56px + env(safe-area-inset-bottom));
+    --eu-content-top: var(--_top-h);
+    --eu-chrome-bottom: var(--_tabbar-h);
+  }
+  .eu-app[data-shell='mobile']:has(> .eu-mini-player) {
+    --eu-chrome-bottom: calc(var(--_tabbar-h) + 64px + 8px);
+  }
+
+  .eu-mobile-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--eu-z-sidebar);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--_top-h, 52px);
+    padding: env(safe-area-inset-top) 6px 0 16px;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--eu-dur-fast) var(--eu-ease),
+      border-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-mobile-topbar[data-scrolled] {
+    background: var(--eu-chrome-bg);
+    backdrop-filter: blur(min(var(--eu-blur-chrome), 20px)) saturate(var(--eu-saturate));
+    border-bottom-color: var(--eu-border);
+  }
+  .eu-mobile-topbar__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: var(--eu-display-weight) 28px/34px var(--eu-font-display);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transform-origin: left center;
+    transition: transform var(--eu-dur-base) var(--eu-ease);
+  }
+  .eu-mobile-topbar[data-scrolled] .eu-mobile-topbar__title {
+    transform: scale(0.6071);
+  }
+  .eu-mobile-topbar .eu-context-pill {
+    flex: none;
+    max-width: 160px;
+  }
+  /* En alerte, la pastille compacte porte la raison (« Hôte hors ligne ») : un peu plus de place, le titre se tronque */
+  .eu-mobile-topbar .eu-context-pill[data-alert] {
+    flex: 0 1 auto;
+    max-width: 200px;
+  }
+  .eu-mobile-topbar__avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  .eu-app[data-shell='mobile'] .eu-main {
+    position: absolute;
+    inset: 0;
+    overflow: hidden auto;
+    padding: calc(var(--_top-h) + 8px) var(--eu-page-pad-x) calc(var(--eu-chrome-bottom) + 24px);
+    scroll-padding-top: var(--_top-h);
+    overscroll-behavior: contain;
+  }
+  /* Le titre de la vue est porté par la barre du haut (DESIGN §6.0) : l'en-tête de page ne garde que ses actions */
+  .eu-app[data-shell='mobile'] .eu-page-header .eu-page-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .eu-app[data-shell='mobile'] .eu-page-header {
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+  .eu-app[data-shell='mobile'] .eu-page-header:not(:has(.eu-page-header__actions, .eu-page-header__subtitle)) {
+    display: none;
+  }
+  .eu-app[data-shell='mobile'] > .eu-banner {
+    position: fixed;
+    top: calc(var(--_top-h) + 4px);
+    left: 8px;
+    right: 8px;
+    z-index: calc(var(--eu-z-sidebar) + 1);
+    box-shadow: var(--eu-shadow-2);
+  }
+
+  /* Barre d'onglets : Accueil · Salon · Rechercher · Bibliothèque */
+  .eu-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--eu-z-player);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: var(--_tabbar-h, 56px);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--eu-border);
+    background: var(--eu-chrome-bg);
+    backdrop-filter: blur(min(var(--eu-blur-chrome), 20px)) saturate(var(--eu-saturate));
+  }
+  .eu-tabbar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 44px;
+    color: var(--eu-text-3);
+    font: 600 10px/12px var(--eu-font-text);
+    transition: color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-tabbar__item[aria-current='page'] {
+    color: var(--eu-accent-text);
+  }
+  .eu-tabbar__item[aria-current='page'][data-tone='salon'] {
+    color: var(--eu-salon);
+  }
+  .eu-tabbar__item:active {
+    background: var(--eu-fill-2);
+  }
+  .eu-tabbar__item:focus-visible {
+    outline-offset: -4px;
+    box-shadow: none;
+  }
+
+  /* Mini-lecteur flottant (64 px, 8 px au-dessus des onglets) */
+  .eu-mini-player {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--_tabbar-h, 56px) + 8px);
+    z-index: var(--eu-z-player);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 64px;
+    padding: 0 12px 0 10px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--eu-chrome-bg);
+    backdrop-filter: blur(min(var(--eu-blur-chrome), 20px)) saturate(var(--eu-saturate));
+  }
+  .eu-mini-player[data-context='salon'] {
+    box-shadow:
+      inset 0 2px 0 var(--eu-salon),
+      var(--eu-highlight),
+      var(--eu-shadow-2);
+  }
+  .eu-mini-player__main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    color: inherit;
+    text-align: left;
+  }
+  .eu-mini-player__main > .eu-cover {
+    width: 44px;
+  }
+  .eu-mini-player__main:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .eu-mini-player__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .eu-mini-player__title,
+  .eu-mini-player__artist,
+  .eu-mini-player__status {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* Sortie du Salon hors ligne : « En attente de l'enceinte » à la place de l'artiste */
+  .eu-mini-player__status {
+    color: var(--eu-warning);
+    font: 600 13px/18px var(--eu-font-text);
+  }
+  .eu-mini-player__title {
+    font: var(--eu-type-strong);
+  }
+  .eu-mini-player__artist {
+    color: var(--eu-text-2);
+    font: 400 13px/18px var(--eu-font-text);
+  }
+  .eu-mini-player__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--eu-text-1);
+    transform: scaleX(var(--eu-progress, 0));
+    transform-origin: left center;
+    pointer-events: none;
+  }
+  .eu-mini-player[data-context='salon'] .eu-mini-player__progress {
+    background: var(--eu-salon);
+  }
+
+  /* ================================================================= Points de rupture */
+  /* 960–1099 px : héros réduit (la colonne « Album » et le volume sont gérés par les composants) */
+  @media (max-width: 1099px) {
+    .eu-hero {
+      padding-top: 48px;
+    }
+    .eu-hero__cover {
+      width: 160px;
+    }
+  }
+
+  /* Contraste forcé : verre retiré, bordures visibles (DESIGN §12.1) */
+  @media (forced-colors: active) {
+    :is(.eu-titlebar, .eu-mobile-topbar, .eu-tabbar, .eu-mini-player, .eu-window-controls) {
+      border-color: CanvasText;
+      background: Canvas;
+      backdrop-filter: none;
+    }
+    .eu-backdrop {
+      display: none;
+    }
+  }
+}

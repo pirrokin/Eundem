@@ -718,6 +718,33 @@ describe('moteur du Salon — limites et morceaux illisibles', () => {
       error: 'Format non pris en charge.',
     });
 
+  it('panne de la sortie (errorKind output, ex. enceinte déconnectée) → pause sans rien passer, panne visible de tous, levée au retour', () => {
+    const t = withOutput(setup());
+    t.enqueue(LEA, ['t1', 't2']);
+    const e1 = t.state().current!.id;
+    const report = (state: 'error' | 'playing', extra: Record<string, unknown> = {}) =>
+      t.engine.outputStatus({
+        seq: t.engine.currentSeq,
+        entryId: e1,
+        state,
+        positionMs: 12_000,
+        durationMs: 180_000,
+        volume: 1,
+        muted: false,
+        error: state === 'error' ? 'sink-lost' : null,
+        ...extra,
+      });
+    const r = report('error', { errorKind: 'output' });
+    expect(r.errorSkip).toBeNull();
+    expect(t.state().current?.id).toBe(e1);
+    expect(t.state().playback.error).toBe('sink-lost');
+    expect(t.state().playback.status).not.toBe('playing');
+    expect(t.engine.desired().playing).toBe(false);
+    // L'enceinte revient : un rapport sans erreur lève la panne.
+    report('playing');
+    expect(t.state().playback.error).toBeNull();
+  });
+
   it('erreur de la sortie sur le morceau en cours → passage demandé, puis « illisible, passé » (pas d’écoute comptée)', () => {
     const t = withOutput(setup());
     t.enqueue(LEA, ['t1', 't2', 't3']);
