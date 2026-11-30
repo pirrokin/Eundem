@@ -28,6 +28,14 @@ export interface UserThemeSettings {
   accent?: string | null;
   /** L'accent suit la pochette (prioritaire sur `accent`). */
   dynamicAccent?: boolean;
+  /** Palette : 'single' = une seule couleur (le Salon prend la couleur d'accent, comme le reste). */
+  palette?: 'full' | 'single';
+  /** Couleur du Salon (#rrggbb) ; ignorée en palette 'single'. */
+  salon?: string;
+  /** Couleur des boutons principaux (#rrggbb) ; défaut : celle du thème. */
+  buttons?: string;
+  /** Part de transparence de la fenêtre, 0–0,4 (0 = opaque) : le bureau se devine derrière, flouté. */
+  windowAlpha?: number;
   background?: 'artwork' | 'gradient' | 'solid' | 'image';
   /** Image de fond (data:/https:) pour background = 'image'. */
   backgroundImage?: string | null;

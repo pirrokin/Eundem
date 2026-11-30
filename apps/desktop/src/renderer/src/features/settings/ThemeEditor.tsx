@@ -172,10 +172,12 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       const def = snapshotTheme(name, id);
-      const { background, backgroundImage } = useTheme.getState().user;
+      const { background, backgroundImage, palette } = useTheme.getState().user;
       await useTheme.getState().saveCustomTheme(def);
       useTheme.getState().setTheme(def.id);
       useTheme.getState().resetUser();
+      // « Une seule couleur » n'est pas figée dans le thème (cf. snapshotTheme) : la palette reste un réglage.
+      if (palette) useTheme.getState().setUser({ palette });
       // L'image de fond n'est pas dans le thème (cf. snapshotTheme) : on la garde sur cet appareil.
       if (background === 'image' && backgroundImage) useTheme.getState().setUser({ background, backgroundImage });
       initialUser.current = useTheme.getState().user;

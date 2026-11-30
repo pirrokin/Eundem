@@ -15,6 +15,7 @@ import { SEPARATOR, type MenuItem } from '../../../lib/ui-types';
 import { allThemes, useTheme } from '../../../state/theme';
 import { confirmSimple, toast } from '../../../state/ui';
 import { BUILTIN_THEMES } from '../../../theme/builtin';
+import { LookSettings } from '../../../features/settings/LookSettings';
 import { QuickTheme } from '../../../features/settings/QuickTheme';
 import { ThemeEditor } from '../../../features/settings/ThemeEditor';
 import { downloadTheme, pickThemeFile } from '../../../features/settings/themeIo';
@@ -130,6 +131,9 @@ export function AppearanceSection() {
             <ThemeCard key={t.id} def={t} source={sourceOf(t.id)} active={t.id === themeId} onSelect={() => useTheme.getState().setTheme(t.id)} />
           ))}
         </div>
+      </SettingGroup>
+      <SettingGroup title="Couleurs et fenêtre" description="S'applique tout de suite, par-dessus le thème choisi.">
+        <LookSettings />
       </SettingGroup>
       <SettingGroup title="Nouveau thème" kind="bare">
         <QuickTheme />

@@ -95,8 +95,11 @@ export const useTheme = create<ThemeState>()((set, get) => ({
   },
 
   resetUser() {
-    set({ user: {} });
-    setSetting('theme.user', {});
+    // La transparence de la fenêtre n'appartient pas au thème : elle survit à la remise à zéro des retouches.
+    const { windowAlpha } = get().user;
+    const user: UserThemeSettings = windowAlpha ? { windowAlpha } : {};
+    set({ user });
+    setSetting('theme.user', user);
   },
 
   registerTheme(def, source) {

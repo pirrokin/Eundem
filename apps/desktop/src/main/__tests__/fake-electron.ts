@@ -203,6 +203,14 @@ export class BrowserWindow extends EventEmitter {
   isFullScreen(): boolean {
     return this.fullScreen;
   }
+  backgroundColor: string | null = null;
+  backgroundMaterial: string | null = null;
+  setBackgroundColor(color: string): void {
+    this.backgroundColor = color;
+  }
+  setBackgroundMaterial(material: string): void {
+    this.backgroundMaterial = material;
+  }
   isFocused(): boolean {
     return this.focused;
   }

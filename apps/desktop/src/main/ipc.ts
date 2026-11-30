@@ -83,6 +83,7 @@ export function registerIpc(s: Services): void {
   listen(IPC.windowToggleMaximize, () => s.window.toggleMaximize());
   listen(IPC.windowClose, () => s.window.close());
   listen(IPC.windowSetFullScreen, (on) => s.window.setFullScreen(on === true));
+  listen(IPC.windowSetTranslucent, (on) => s.window.setTranslucent(on === true));
   handle(IPC.windowGetState, () => s.window.state());
 
   // Réglages

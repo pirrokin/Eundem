@@ -1,4 +1,8 @@
 @layer eu.base {
+  :root[data-translucent='true'],
+  :root[data-translucent='true'] body {
+    background: transparent;
+  }
   :root {
     background: var(--eu-bg);
     color: var(--eu-text-1);

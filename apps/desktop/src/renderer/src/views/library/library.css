@@ -79,6 +79,10 @@
     text-transform: none;
     background: var(--eu-bg);
   }
+  :root[data-translucent='true'] .eu-lib-list__header {
+    background: var(--eu-chrome-bg);
+    backdrop-filter: blur(var(--eu-blur-chrome));
+  }
   .eu-lib-list__row {
     height: 100%;
   }

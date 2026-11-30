@@ -5,7 +5,7 @@
 import { BrowserWindow, screen, shell, type Rectangle, type RenderProcessGoneDetails, type WebContents } from 'electron';
 import { normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IPC, type WindowState } from '../shared/bridge';
+import { IPC, type WindowState, supportsTranslucency } from '../shared/bridge';
 import { createLogger } from './log';
 import { preloadPath, rendererDir, rendererTarget, windowIconPath } from './paths';
 import { MAIN_KEYS, isRecord, type SettingsStore } from './settings';
@@ -72,6 +72,7 @@ export function openExternalSafe(url: unknown): void {
 
 export class MainWindowController {
   private win: BrowserWindow | null = null;
+  private translucent = false;
   private lastState: MainWindowState | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
   private restoreMaximized = false;
@@ -127,6 +128,7 @@ export class MainWindowController {
     });
     this.win = win;
     this.shownOnce = false;
+    if (this.translucent) this.applyTranslucent();
 
     win.once('ready-to-show', () => {
       if (tour || !this.opts.startHidden()) this.show();
@@ -257,6 +259,23 @@ export class MainWindowController {
 
   setFullScreen(on: boolean): void {
     this.window?.setFullScreen(on);
+  }
+
+  /**
+   * Fenêtre translucide (matériau acrylique de Windows 11 22H2+) : le fond de la fenêtre devient transparent et la page
+   * laisse passer un peu du bureau flouté. Mémorisé pour être réappliqué si la fenêtre est recréée.
+   */
+  setTranslucent(on: boolean): void {
+    this.translucent = on;
+    this.applyTranslucent();
+  }
+
+  private applyTranslucent(): void {
+    const win = this.window;
+    // Sans matériau (Windows 10, macOS, Linux), un fond transparent serait rendu noir : la fenêtre reste opaque.
+    if (!win || !supportsTranslucency(process.platform, process.getSystemVersion())) return;
+    win.setBackgroundColor(this.translucent ? '#00000000' : BACKGROUND_COLOR);
+    win.setBackgroundMaterial(this.translucent ? 'acrylic' : 'none');
   }
 
   private pushState(): void {

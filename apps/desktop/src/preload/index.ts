@@ -12,8 +12,7 @@ import {
   type NowPlayingInfo,
   type SpeakerModeState,
   type UpdateStatus,
-  type WindowState,
-} from '../shared/bridge';
+  type WindowState, supportsTranslucency } from '../shared/bridge';
 
 type IpcResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -98,6 +97,8 @@ const onUpdateStatus = replayed<UpdateStatus>(IPC.updaterStatus);
 
 const bridge: EundemBridge = {
   isDesktop: true,
+  // getSystemVersion fait partie du `process` réduit des préchargements en bac à sable ; absent = pas de translucidité.
+  canTranslucent: typeof process.getSystemVersion === 'function' && supportsTranslucency(process.platform, process.getSystemVersion()),
   platform: process.platform,
   appVersion: boot.appVersion,
   launch: boot.launch,
@@ -107,6 +108,7 @@ const bridge: EundemBridge = {
     toggleMaximize: () => ipcRenderer.send(IPC.windowToggleMaximize),
     close: () => ipcRenderer.send(IPC.windowClose),
     setFullScreen: (on: boolean) => ipcRenderer.send(IPC.windowSetFullScreen, on),
+    setTranslucent: (on: boolean) => ipcRenderer.send(IPC.windowSetTranslucent, on),
     getState: () => invoke<WindowState>(IPC.windowGetState),
     onStateChange: (cb: (state: WindowState) => void) => subscribe(IPC.windowState, cb),
   },

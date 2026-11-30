@@ -74,6 +74,20 @@ function fontStack(kind: 'text' | 'display', value: string | undefined): string 
   return `"${value.replace(/"/g, '')}", "Archivo", system-ui, sans-serif`;
 }
 
+/** Noir ou blanc, selon ce qui se lit le mieux sur une couleur CSS (#rrggbb ou rgb(…)). */
+function contrastOn(color: string): string {
+  const m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(color);
+  const hexColor = m ? `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('')}` : color;
+  return /^#[0-9a-f]{6}$/i.test(hexColor) ? readableOn(hexColor) : 'var(--eu-accent-contrast)';
+}
+
+/** Part de transparence effective de la fenêtre (appli Windows seulement, 0–0,4). */
+function windowAlpha(v: number | undefined): number {
+  return bridge?.canTranslucent && typeof v === 'number' && Number.isFinite(v) ? Math.min(0.4, Math.max(0, v)) : 0;
+}
+
+let lastTranslucent: boolean | null = null;
+
 function compileUser(): string {
   const u = useTheme.getState().user;
   const decls: string[] = [];
@@ -82,6 +96,17 @@ function compileUser(): string {
     // Texte posé sur l'accent choisi : noir ou blanc selon le meilleur contraste (correction auto, DESIGN §6.15).
     if (/^#[0-9a-f]{6}$/i.test(u.accent)) decls.push(`--eu-accent-contrast: ${readableOn(u.accent)};`);
   }
+  const hex = (v: string | undefined): v is string => !!v && /^#[0-9a-f]{6}$/i.test(v);
+  if (u.palette === 'single') {
+    // Une seule couleur : le Salon n'a plus de teinte à lui, il suit l'accent (qui peut suivre la pochette).
+    decls.push('--eu-salon: var(--eu-accent);', '--eu-salon-contrast: var(--eu-accent-contrast);', '--eu-salon-soft: var(--eu-accent-soft);');
+  } else if (hex(u.salon)) {
+    decls.push(`--eu-salon: ${u.salon};`, `--eu-salon-contrast: ${readableOn(u.salon)};`, `--eu-salon-soft: color-mix(in srgb, ${u.salon} 15%, transparent);`);
+  }
+  if (hex(u.buttons)) decls.push(`--eu-btn-primary-bg: ${u.buttons};`, `--eu-btn-primary-fg: ${readableOn(u.buttons)};`);
+  else if (u.palette === 'single') decls.push('--eu-btn-primary-bg: var(--eu-accent);', '--eu-btn-primary-fg: var(--eu-accent-contrast);');
+  const alpha = windowAlpha(u.windowAlpha);
+  if (alpha > 0) decls.push(`--eu-window-alpha: ${alpha};`);
   if (typeof u.glass === 'number') decls.push(`--eu-glass: ${Math.min(1, Math.max(0, u.glass))};`);
   if (typeof u.radiusK === 'number') decls.push(`--eu-radius-k: ${Math.min(1.5, Math.max(0, u.radiusK))};`);
   if (typeof u.blur === 'number') decls.push(`--eu-art-blur: ${Math.min(120, Math.max(0, u.blur))}px;`);
@@ -133,7 +158,7 @@ function applyAccent(): void {
   const vibrant = art?.colors?.vibrant;
   const acc = opts.dynamicAccent && vibrant ? dynamicAccentFrom(vibrant, opts.colorScheme) : null;
   const css = acc
-    ? `@layer eu.themes {\n:root:root[data-dynamic-accent="true"] {\n  --eu-accent: ${acc.accent};\n  --eu-accent-text: ${acc.accentText};\n  --eu-accent-soft: ${acc.accentSoft};\n}\n}`
+    ? `@layer eu.themes {\n:root:root[data-dynamic-accent="true"] {\n  --eu-accent: ${acc.accent};\n  --eu-accent-text: ${acc.accentText};\n  --eu-accent-soft: ${acc.accentSoft};\n  --eu-accent-contrast: ${contrastOn(acc.accent)};\n}\n}`
     : '';
   if (el.textContent !== css) el.textContent = css;
 }
@@ -163,6 +188,16 @@ function applyThemes(): void {
   setAttr('data-motion', motion);
   setAttr('data-bg-motion', u.backgroundMotion === false ? 'off' : 'on');
   setAttr('data-lyrics-blur', u.lyricsBlur === false ? 'off' : 'on');
+  // Fenêtre translucide : le processus principal active le matériau, la page laisse passer le fond.
+  const translucent = windowAlpha(u.windowAlpha) > 0;
+  setAttr('data-translucent', String(translucent));
+  // Le fond posé en ligne au démarrage (applyEarlyTheme, anti-flash) masquerait le bureau : on le retire.
+  if (translucent) document.body.style.backgroundColor = 'transparent';
+  else if (document.body.style.backgroundColor === 'transparent') document.body.style.backgroundColor = '';
+  if (bridge && translucent !== lastTranslucent) {
+    lastTranslucent = translucent;
+    bridge.window.setTranslucent(translucent);
+  }
 
   // Thèmes des mods et perso (couche eu.themes, après les thèmes intégrés).
   const modCss = s.registered.length ? `@layer eu.themes {\n${s.registered.map((r) => compileTheme(r.def)).join('\n')}\n}` : '';

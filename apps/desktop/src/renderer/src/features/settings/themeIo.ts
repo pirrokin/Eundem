@@ -46,7 +46,10 @@ export function snapshotTheme(name: string, id = slugify(name)): ThemeDefinition
   const options = effectiveOptions(s);
   const cs = getComputedStyle(document.documentElement);
   const vars: Record<string, string> = {};
-  const keys = options.dynamicAccent ? COPIED_VARS : [...COPIED_VARS, ...ACCENT_VARS];
+  // Palette « une seule couleur » : le Salon et les boutons suivent l'accent ; les figer copierait la couleur du moment.
+  const linked = s.user.palette === 'single' ? ['salon', 'salon-contrast', 'salon-soft', 'btn-primary-bg', 'btn-primary-fg'] : [];
+  const copied = COPIED_VARS.filter((k) => !linked.includes(k));
+  const keys = options.dynamicAccent ? copied.filter((k) => k !== 'accent-contrast') : [...copied, ...ACCENT_VARS];
   for (const k of keys) {
     const v = cs.getPropertyValue(`--eu-${k}`).trim();
     if (v && !/[;{}<>]/.test(v)) vars[k] = v;

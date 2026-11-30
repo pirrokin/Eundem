@@ -13,11 +13,13 @@ window.eundem = {
   platform: 'win32',
   appVersion: '0.1.0',
   launch: { screenshotTour: false, serverUrl: cfg.server || 'http://localhost:4747', startedHidden: false },
+  canTranslucent: true,
   window: {
     minimize: noop,
     toggleMaximize: noop,
     close: noop,
     setFullScreen: noop,
+    setTranslucent: noop,
     getState: async () => ({ maximized: false, fullScreen: false, focused: true, visible: true }),
     onStateChange: off,
   },

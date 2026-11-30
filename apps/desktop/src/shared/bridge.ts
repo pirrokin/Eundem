@@ -50,6 +50,8 @@ export interface LaunchArgs {
 
 export interface EundemBridge {
   readonly isDesktop: true;
+  /** La fenêtre peut devenir translucide (matériau acrylique : Windows 11 22H2 ou plus récent). */
+  readonly canTranslucent: boolean;
   readonly platform: string;
   readonly appVersion: string;
   readonly launch: LaunchArgs;
@@ -60,6 +62,11 @@ export interface EundemBridge {
     /** Ferme la fenêtre (ou la cache dans la zone de notification si « fermer = réduire » est actif). */
     close(): void;
     setFullScreen(on: boolean): void;
+    /**
+     * Fenêtre translucide : le bureau se devine, flouté, derrière l'appli (matériau « acrylique » de Windows 11 ;
+     * sans effet sur les systèmes qui ne le proposent pas).
+     */
+    setTranslucent(on: boolean): void;
     getState(): Promise<WindowState>;
     onStateChange(cb: (state: WindowState) => void): () => void;
   };
@@ -143,6 +150,7 @@ export const IPC = {
   windowToggleMaximize: 'eu:window:toggle-maximize',
   windowClose: 'eu:window:close',
   windowSetFullScreen: 'eu:window:set-fullscreen',
+  windowSetTranslucent: 'eu:window:set-translucent',
   windowGetState: 'eu:window:get-state',
   windowState: 'eu:window:state',
   settingsGetAll: 'eu:settings:get-all',
@@ -181,4 +189,14 @@ declare global {
   interface Window {
     eundem?: EundemBridge;
   }
+}
+
+/** Première version de Windows qui propose le matériau acrylique aux fenêtres (Windows 11 22H2). */
+export const TRANSLUCENT_MIN_BUILD = 22621;
+
+/** « 10.0.26200 » → la fenêtre peut-elle être translucide ? */
+export function supportsTranslucency(platform: string, systemVersion: string): boolean {
+  if (platform !== 'win32') return false;
+  const build = Number.parseInt(systemVersion.split('.')[2] ?? '', 10);
+  return Number.isFinite(build) && build >= TRANSLUCENT_MIN_BUILD;
 }

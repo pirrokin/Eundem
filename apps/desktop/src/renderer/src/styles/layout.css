@@ -73,6 +73,10 @@
     position: absolute;
     inset: 0;
   }
+  /* Fenêtre translucide : tout le fond (uni, pochette, dégradé ou image) laisse passer une part du bureau flouté. */
+  :root[data-translucent='true'] .eu-backdrop {
+    opacity: calc(1 - var(--eu-window-alpha, 0));
+  }
 
   /* Pochette floue : 2 calques A/B en fondu croisé de 900 ms, puis seuls transform et la dérive bougent */
   .eu-backdrop__art {
