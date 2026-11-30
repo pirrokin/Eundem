@@ -322,19 +322,74 @@
     transition:
       background-color var(--eu-dur-fast) var(--eu-ease),
       color var(--eu-dur-fast) var(--eu-ease),
-      box-shadow var(--eu-dur-fast) var(--eu-ease);
+      box-shadow var(--eu-dur-fast) var(--eu-ease),
+      transform var(--eu-dur-press) var(--eu-ease);
   }
   /* Élément sans route (ajouté par un mod) : <button> qui se comporte comme les liens */
   button.eu-nav-item {
     width: 100%;
     text-align: start;
   }
-  .eu-nav-item:hover {
+  /* Survol : le fond glisse depuis la gauche, l'icône rebondit et le libellé se décale d'un cran */
+  .eu-nav-item {
+    isolation: isolate;
+  }
+  .eu-nav-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
     background: var(--eu-fill-2);
+    opacity: 0;
+    transform: scaleX(0.35);
+    transform-origin: left center;
+    transition:
+      transform 320ms var(--eu-ease),
+      opacity var(--eu-dur-fast) var(--eu-ease);
+    pointer-events: none;
+  }
+  .eu-nav-item:hover {
     color: var(--eu-text-1);
   }
+  .eu-nav-item:hover::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  .eu-nav-item__icon,
+  .eu-nav-item__label {
+    transition:
+      transform 320ms var(--eu-ease-spring),
+      color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-nav-item:hover .eu-nav-item__icon {
+    transform: scale(1.18) rotate(-6deg);
+  }
+  .eu-nav-item:hover .eu-nav-item__label {
+    transform: translateX(3px);
+  }
   .eu-nav-item:active {
-    background: var(--eu-fill-4);
+    background: var(--eu-fill-3);
+    transform: scale(0.98);
+  }
+  .eu-nav-item:active .eu-nav-item__icon {
+    transform: scale(0.94);
+  }
+  :root[data-motion='reduced'] .eu-nav-item::before {
+    transform: none;
+    transition: opacity var(--eu-dur-fast) var(--eu-ease);
+  }
+  :root[data-motion='reduced'] .eu-nav-item:is(:hover, :active),
+  :root[data-motion='reduced'] .eu-nav-item:is(:hover, :active) :is(.eu-nav-item__icon, .eu-nav-item__label) {
+    transform: none;
+  }
+  /* Rail d'icônes : pas de libellé à décaler, l'icône seule réagit */
+  .eu-sidebar[data-mode='rail'] .eu-nav-item::before {
+    transform: scale(0.6);
+    transform-origin: center;
+  }
+  .eu-sidebar[data-mode='rail'] .eu-nav-item:hover::before {
+    transform: scale(1);
   }
   .eu-nav-item[aria-current='page'] {
     background: var(--eu-fill-3);
@@ -350,7 +405,6 @@
     flex: none;
     width: 20px;
     height: 20px;
-    transition: color var(--eu-dur-fast) var(--eu-ease);
   }
   .eu-nav-item[aria-current='page'] .eu-nav-item__icon {
     color: var(--eu-accent-text);
