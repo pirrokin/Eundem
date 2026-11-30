@@ -14,6 +14,7 @@ import { useTheme } from '../../state/theme';
 import { toast } from '../../state/ui';
 import { BUILTIN_THEMES } from '../../theme/builtin';
 import { contrastRatio, readableOn } from '../../theme/color';
+import { ThemePreview } from './ThemePreview';
 import { freeThemeId, parseThemeFile, slugify } from './themeIo';
 
 const ACCENTS = ['#f4f3ef', '#ffd84d', '#ff5c93', '#e879f9', '#3ddc97', '#48dbfb', '#7aa2ff', '#c8f169'];
@@ -134,6 +135,13 @@ export function QuickTheme() {
       }}
       onDrop={onDrop}
     >
+      <div className="eu-quick-theme__preview" data-theme-scope={BUILTIN_THEMES[0]!.id} data-color-scheme={BUILTIN_THEMES[0]!.options.colorScheme}>
+        <ThemePreview background={background} image={image} accent={accent} label="Aperçu du nouveau thème" />
+        <span className="eu-quick-theme__preview-note">
+          {background === 'image' && image ? 'Ton image, assombrie comme dans l’appli.' : background === 'artwork' ? 'Le fond prendra les couleurs de la pochette en cours.' : 'Fond noir uni.'}
+        </span>
+      </div>
+      <div className="eu-quick-theme__fields">
       <div className="eu-quick-theme__row">
         <span className="eu-quick-theme__label">Couleur</span>
         <div className="eu-swatches" role="radiogroup" aria-label="Couleur du thème">
@@ -194,6 +202,7 @@ export function QuickTheme() {
         </Button>
       </form>
       <p className="eu-quick-theme__hint">Tu peux aussi déposer ici un fichier de thème (.json) pour l'importer, ou une image pour en faire le fond.</p>
+      </div>
     </div>
   );
 }

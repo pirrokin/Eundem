@@ -17,6 +17,7 @@ import { quote } from '../../lib/format';
 import { effectiveOptions, useTheme } from '../../state/theme';
 import { toast } from '../../state/ui';
 import { SettingRow } from '../../views/settings/parts';
+import { ThemePreview } from './ThemePreview';
 
 const COLORS = ['#f4f3ef', '#ffd84d', '#ff8a3d', '#ff5c93', '#e879f9', '#3ddc97', '#48dbfb', '#7aa2ff', '#c8f169'];
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
@@ -68,8 +69,21 @@ export function LookSettings() {
     reader.readAsDataURL(file);
   };
 
+  const themeBackground = useTheme((s) => effectiveOptions(s).background);
   return (
     <>
+      <div className="eu-look__preview">
+        <ThemePreview
+          background={hasImage ? 'image' : themeBackground === 'solid' ? 'solid' : 'artwork'}
+          image={user.backgroundImage}
+          accent={accent}
+          salon={user.salon}
+          buttons={user.buttons}
+          single={single}
+          windowAlpha={bridge?.canTranslucent ? user.windowAlpha : 0}
+          label="Aperçu des réglages en cours"
+        />
+      </div>
       <SettingRow label="Palette" help={single ? 'Une seule couleur dans toute l’appli, Salon compris.' : 'Le Salon garde sa propre couleur.'}>
         <Segmented
           label="Palette"
