@@ -116,6 +116,8 @@ export interface Selection {
   /** Identifie la liste propriétaire (ex. « songs », « album:<id> »). */
   scope: string;
   tracks: Track[];
+  /** Clés des lignes sélectionnées (`TrackRow.key`, même ordre que `tracks`) : facultatif, publié par TrackList. */
+  keys?: string[];
 }
 
 interface UiState {

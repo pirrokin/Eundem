@@ -91,6 +91,8 @@ export interface SettingsSchema {
   'salon.lastVolume': number;
   /** Mode Discret : toasts d'activité réduits à ce qui te concerne. */
   'salon.discreet': boolean;
+  /** Décalage des paroles synchronisées, ms, par identifiant de morceau (DESIGN §6.14, pas de 100 ms). */
+  'lyrics.offsets': Record<string, number>;
 
   'speaker.enabled': boolean;
   'speaker.autoStart': boolean;
@@ -118,6 +120,12 @@ export interface SettingsSchema {
   /** Bulles d'aide déjà vues. */
   'ui.tipsSeen': string[];
   'search.recent': string[];
+  /** Vues bibliothèque : préférences d'affichage mémorisées (tri, grille/liste, colonnes). */
+  'library.albumsSort': 'added' | 'title' | 'artist' | 'year';
+  'library.albumsLayout': 'grid' | 'list';
+  'library.artistsLayout': 'list' | 'grid';
+  'library.recentMode': 'albums' | 'tracks';
+  'library.songsColumns': string[];
 
   'mods.hotReload': boolean;
   /** Web : CSS perso injecté dans @layer eu.mods. */

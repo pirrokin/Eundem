@@ -1,0 +1,92 @@
+/* Panneau droit : onglets À suivre / File du Salon, Historique, Paroles, Activité (DESIGN §5.10). */
+@layer eu.views {
+  .eu-panel-tab {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .eu-panel-tab[data-tab='lyrics'] {
+    height: 100%;
+  }
+  .eu-panel__section {
+    margin: 12px 8px 6px;
+    color: var(--eu-text-3);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+  }
+  .eu-panel__section[data-tone='salon'] {
+    color: var(--eu-salon);
+  }
+  .eu-panel__section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: 4px;
+  }
+  .eu-panel-now {
+    margin-bottom: 4px;
+  }
+  .eu-panel-now__row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: var(--eu-r-md);
+    background: var(--eu-fill-1);
+  }
+  .eu-panel-now__cover {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--eu-r-sm);
+  }
+  .eu-panel-now__cover .eu-eq {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+  }
+  .eu-panel-now__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .eu-panel-now__title {
+    overflow: hidden;
+    font: var(--eu-type-strong);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-panel-now__artist {
+    overflow: hidden;
+    color: var(--eu-text-2);
+    font: var(--eu-type-meta);
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-panel-now__extra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .eu-panel__autoplay {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 4px 0;
+    padding: 10px 12px;
+    border-radius: var(--eu-r-md);
+    background: var(--eu-fill-1);
+    font: var(--eu-type-strong);
+    font-size: 13px;
+  }
+  .eu-panel__autoplay small {
+    display: block;
+    color: var(--eu-text-3);
+    font: var(--eu-type-caption);
+  }
+}

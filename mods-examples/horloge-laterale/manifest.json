@@ -1,0 +1,11 @@
+{
+  "id": "horloge-laterale",
+  "name": "Horloge latérale",
+  "version": "1.0.0",
+  "author": "Eundem",
+  "description": "Affiche l'heure dans la barre latérale ; un clic annonce la date du jour.",
+  "kind": "mod",
+  "script": "main.js",
+  "preview": "preview.svg",
+  "minAppVersion": "0.1.0"
+}

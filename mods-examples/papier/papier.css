@@ -1,0 +1,19 @@
+/*
+ * Papier — CSS facultatif du thème : un léger grain de papier sur le fond uni.
+ * Limité au thème Papier avec :root[data-theme='papier'] ; ne cible que des classes stables (DESIGN §11.2).
+ */
+:root[data-theme='papier'] .eu-backdrop__decor {
+  /* Le décor est masqué par défaut (seul Nocturne en a un) : on l'affiche. */
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgb(60 40 10 / 0.035) 1px, transparent 1px),
+    radial-gradient(rgb(60 40 10 / 0.025) 1px, transparent 1px);
+  background-size:
+    6px 6px,
+    11px 11px;
+  background-position:
+    0 0,
+    3px 5px;
+}

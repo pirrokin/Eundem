@@ -1,0 +1,12 @@
+{
+  "id": "halo-reactif",
+  "name": "Halo réactif",
+  "version": "1.0.0",
+  "author": "Eundem",
+  "description": "Un halo de la couleur d'accent pulse sur les basses pendant ton écoute perso (analyseur Web Audio).",
+  "kind": "mod",
+  "script": "main.js",
+  "styles": ["halo.css"],
+  "preview": "preview.svg",
+  "minAppVersion": "0.1.0"
+}

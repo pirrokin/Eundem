@@ -1,8 +1,11 @@
-/** Onglet « Activité » du panneau droit — PLACEHOLDER de la fondation, à remplacer par l'agent des vues Salon. */
+/** Onglet « Activité » du panneau droit (Salon seulement, DESIGN §5.10, §7.6). */
+import './panel.css';
+import { ActivityFeed } from '../salon/ActivityFeed';
+
 export function ActivityTab() {
   return (
-    <div className="eu-side-panel__placeholder">
-      <h2 className="eu-section-title">Activité</h2>
+    <div className="eu-panel-tab" data-tab="activity">
+      <ActivityFeed variant="panel" />
     </div>
   );
 }

@@ -1,0 +1,15 @@
+/*
+ * Aurore — CSS facultatif du thème (injecté dans @layer eu.mods tant que le mod est activé).
+ * Règle d'or : ne cibler que les classes eu-*, attributs data-* et variables --eu-* listés dans docs/DESIGN.md §11
+ * (voir docs/MODDING.md). Les règles sont limitées au thème Aurore grâce à :root[data-theme='aurore'].
+ */
+
+/* Le liseré du Salon prend les couleurs de l'aurore. */
+:root[data-theme='aurore'] .eu-salon-edge {
+  background: linear-gradient(90deg, transparent, var(--eu-accent) 25%, var(--eu-salon) 75%, transparent);
+}
+
+/* Halo menthe autour du bouton lecture pendant la lecture. */
+:root[data-theme='aurore'] .eu-player-bar[data-state='playing'] .eu-play-btn {
+  box-shadow: 0 0 0 4px var(--eu-accent-soft);
+}

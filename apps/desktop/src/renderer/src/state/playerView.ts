@@ -46,7 +46,11 @@ const OK: Permission = { ok: true };
 /** Libellé de la sortie du Salon qui ne peut pas jouer (barre de lecture, LCD, mini-lecteur, info-bulles). */
 export const OUTPUT_WAITING_LABEL = "En attente de l'enceinte";
 
-export function usePlayerView(): PlayerView {
+/**
+ * `forceContext` (facultatif) : modèle d'un contexte donné plutôt que du contexte actif (ex. la vue Salon affiche le
+ * Salon même en écoute perso). Les actions de transport de `usePlayer` suivent toujours le contexte actif.
+ */
+export function usePlayerView(forceContext?: 'local' | 'salon'): PlayerView {
   const local = usePlayer(
     useShallow((s) => ({
       context: s.context,
@@ -66,7 +70,7 @@ export function usePlayerView(): PlayerView {
   const me = useProfiles((s) => s.currentId);
   useProfiles((s) => s.admin?.token);
 
-  if (local.context === 'local') {
+  if ((forceContext ?? local.context) === 'local') {
     return {
       context: 'local',
       track: local.current?.track ?? null,

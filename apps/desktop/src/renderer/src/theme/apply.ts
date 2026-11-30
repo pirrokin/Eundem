@@ -16,7 +16,7 @@ import { allThemes, effectiveOptions, resolveTheme, useTheme, type ArtSource } f
 import { useViewport } from '../state/viewport';
 import { useUi } from '../state/ui';
 import { builtinTheme } from './builtin';
-import { dynamicAccentFrom } from './color';
+import { dynamicAccentFrom, readableOn } from './color';
 
 const root = document.documentElement;
 
@@ -79,6 +79,8 @@ function compileUser(): string {
   const decls: string[] = [];
   if (u.accent && !u.dynamicAccent) {
     decls.push(`--eu-accent: ${u.accent};`, `--eu-accent-text: ${u.accent};`, `--eu-accent-soft: color-mix(in srgb, ${u.accent} 18%, transparent);`);
+    // Texte posé sur l'accent choisi : noir ou blanc selon le meilleur contraste (correction auto, DESIGN §6.15).
+    if (/^#[0-9a-f]{6}$/i.test(u.accent)) decls.push(`--eu-accent-contrast: ${readableOn(u.accent)};`);
   }
   if (typeof u.glass === 'number') decls.push(`--eu-glass: ${Math.min(1, Math.max(0, u.glass))};`);
   if (typeof u.radiusK === 'number') decls.push(`--eu-radius-k: ${Math.min(1.5, Math.max(0, u.radiusK))};`);

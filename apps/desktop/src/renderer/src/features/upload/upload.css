@@ -1,0 +1,189 @@
+/*
+ * Panneau d'envoi (DESIGN §8.2) : `.eu-upload-tray` (positionné par la coque, 360 px en bas à droite) devient une
+ * colonne : en-tête, barre globale 3 px, choix de la destination, lignes `.eu-upload-item` de 44 px (défilantes).
+ */
+@layer eu.views {
+  .eu-upload-tray {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .eu-upload-tray__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 52px;
+    padding: 6px 8px 6px 14px;
+  }
+  .eu-upload-tray__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--eu-fill-2);
+    color: var(--eu-text-1);
+  }
+  .eu-upload-tray[data-result='error'] .eu-upload-tray__icon,
+  .eu-upload-tray[data-result='none'] .eu-upload-tray__icon {
+    background: color-mix(in srgb, var(--eu-danger) 14%, transparent);
+    color: var(--eu-danger);
+  }
+  .eu-upload-tray[data-result='added'] .eu-upload-tray__icon {
+    background: color-mix(in srgb, var(--eu-success) 16%, transparent);
+    color: var(--eu-success);
+  }
+  .eu-upload-tray__titles {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: 4px;
+  }
+  .eu-upload-tray__title {
+    display: -webkit-box;
+    overflow: hidden;
+    font: 600 13px/18px var(--eu-font-text);
+    color: var(--eu-text-1);
+    font-variant-numeric: tabular-nums;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .eu-upload-tray__subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    font: var(--eu-type-caption);
+    color: var(--eu-text-3);
+    white-space: nowrap;
+  }
+  .eu-upload-tray__subtitle svg {
+    flex: none;
+  }
+  .eu-upload-tray__progress {
+    position: relative;
+    height: 3px;
+    background: var(--eu-fill-2);
+  }
+  .eu-upload-tray__progress > span,
+  .eu-upload-item__bar > span {
+    position: absolute;
+    inset: 0;
+    background: var(--eu-accent);
+    transform-origin: left;
+    transform: scaleX(var(--eu-ratio, 0));
+    transition: transform var(--eu-dur-fast) linear;
+  }
+  .eu-upload-tray__zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px 4px 14px;
+    font: var(--eu-type-caption);
+    color: var(--eu-text-3);
+  }
+  .eu-upload-tray__list {
+    max-height: 264px;
+    margin: 0;
+    padding: 4px 6px 6px;
+    overflow: hidden auto;
+    list-style: none;
+    overscroll-behavior: contain;
+  }
+  .eu-upload-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px 6px 4px 8px;
+    border-radius: var(--eu-r-sm);
+  }
+  .eu-upload-item + .eu-upload-item {
+    border-top: 1px solid var(--eu-border);
+  }
+  .eu-upload-item__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    color: var(--eu-text-3);
+  }
+  .eu-upload-item[data-status='added'] .eu-upload-item__icon {
+    color: var(--eu-success);
+  }
+  .eu-upload-item[data-status='error'] .eu-upload-item__icon,
+  .eu-upload-item[data-status='rejected'] .eu-upload-item__icon {
+    color: var(--eu-danger);
+  }
+  .eu-upload-item[data-status='uploading'] .eu-upload-item__icon,
+  .eu-upload-item[data-status='analysing'] .eu-upload-item__icon {
+    color: var(--eu-text-1);
+  }
+  .eu-upload-item__spin {
+    animation: eu-spin 800ms linear infinite;
+  }
+  .eu-upload-item__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .eu-upload-item__line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .eu-upload-item__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: 500 13px/18px var(--eu-font-text);
+    color: var(--eu-text-1);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .eu-upload-item__size {
+    flex: none;
+    font: var(--eu-type-caption);
+    color: var(--eu-text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .eu-upload-item__bar {
+    position: relative;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--eu-fill-3);
+  }
+  .eu-upload-item__bar[data-indeterminate] > span {
+    transform: scaleX(1);
+    animation: eu-pulse var(--eu-dur-loop) var(--eu-ease-inout) infinite;
+  }
+  .eu-upload-item__status {
+    overflow: hidden;
+    font: var(--eu-type-caption);
+    color: var(--eu-text-3);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .eu-upload-item[data-status='added'] .eu-upload-item__status {
+    color: var(--eu-success);
+  }
+  .eu-upload-item[data-status='error'] .eu-upload-item__status,
+  .eu-upload-item[data-status='rejected'] .eu-upload-item__status {
+    color: var(--eu-danger);
+  }
+  :root[data-viewport='mobile'] .eu-upload-tray {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}

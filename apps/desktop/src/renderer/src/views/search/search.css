@@ -1,0 +1,163 @@
+/* Recherche (DESIGN §6.4). */
+@layer eu.views {
+  .eu-search__bar {
+    max-width: 680px;
+    margin: 8px 0 28px;
+  }
+  .eu-search__bar .eu-search-field {
+    width: 100%;
+  }
+  :root[data-viewport='mobile'] .eu-search__bar {
+    position: sticky;
+    top: var(--eu-content-top, 0px);
+    z-index: 3;
+    max-width: none;
+    margin: 0 calc(-1 * var(--eu-page-pad-x)) 16px;
+    padding: 4px var(--eu-page-pad-x) 8px;
+    background: var(--eu-bg);
+  }
+  .eu-search__section {
+    margin-bottom: var(--eu-section-gap, 40px);
+  }
+  .eu-search__recent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .eu-search__muted {
+    color: var(--eu-text-3);
+    font: var(--eu-type-meta);
+  }
+  .eu-search__more {
+    margin-top: 12px;
+    font: var(--eu-type-meta);
+  }
+  .eu-search__more a {
+    color: var(--eu-accent-text);
+  }
+  .eu-search__more a:hover {
+    text-decoration: underline;
+  }
+  .eu-search__chips {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  :root[data-viewport='mobile'] .eu-search__chips {
+    margin: 0 calc(-1 * var(--eu-page-pad-x)) 20px;
+    padding: 0 var(--eu-page-pad-x);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* ----------------------------------------------- Meilleur résultat + morceaux */
+  .eu-search__top {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: var(--eu-section-gap, 40px);
+  }
+  .eu-search__top:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (max-width: 1099px) {
+    .eu-search__top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .eu-search__best-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    max-width: 360px;
+    min-height: 200px;
+    padding: 20px;
+    border: 1px solid var(--eu-border);
+    border-radius: var(--eu-island-radius);
+    background: var(--eu-panel-bg);
+    cursor: pointer;
+    transition: background-color var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-search__best-card:hover {
+    background: color-mix(in oklab, var(--eu-panel-bg) 85%, var(--eu-text-1) 6%);
+  }
+  .eu-search__best-cover {
+    width: 96px;
+    margin-bottom: 12px;
+    box-shadow: var(--eu-shadow-2);
+    border-radius: var(--eu-r-sm);
+  }
+  .eu-search__best-card[data-kind='artist'] .eu-search__best-cover {
+    border-radius: 50%;
+  }
+  .eu-search__best-name {
+    overflow: hidden;
+    color: var(--eu-text-1);
+    font: 800 24px/30px var(--eu-font-display);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-search__best-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .eu-search__best-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .eu-search__best-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .eu-search__best-card:has(.eu-search__best-link:focus-visible) {
+    outline: 2px solid var(--eu-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--eu-focus-halo);
+  }
+  .eu-search__best-type {
+    overflow: hidden;
+    color: var(--eu-text-2);
+    font: var(--eu-type-meta);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-search__best-action {
+    position: absolute;
+    z-index: 1;
+    right: 20px;
+    bottom: 20px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity var(--eu-dur-fast) var(--eu-ease),
+      transform var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-search__best-card:is(:hover, :focus-within) .eu-search__best-action,
+  :root[data-viewport='mobile'] .eu-search__best-action {
+    opacity: 1;
+    transform: none;
+  }
+  :root[data-viewport='mobile'] .eu-search__best-card {
+    max-width: none;
+  }
+  .eu-search__hit {
+    background: none;
+    color: inherit;
+    font-weight: 900;
+  }
+  .eu-search__best-type + .eu-search__best-action {
+    margin-top: 0;
+  }
+
+  /* En Salon : le + « Ajouter au Salon » reste visible sur chaque ligne (DESIGN §6.4). */
+  .eu-search .eu-track-list[data-context='salon'] .eu-track-row:not([data-playing]) .eu-track-row__play {
+    opacity: 1;
+  }
+  .eu-search .eu-track-list[data-context='salon'] .eu-track-row:not([data-playing]) :is(.eu-track-row__number, .eu-track-row__index .eu-eq) {
+    opacity: 0;
+  }
+}

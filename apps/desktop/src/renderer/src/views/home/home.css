@@ -1,0 +1,173 @@
+/* Accueil (DESIGN §6.1) : salutation, carte « Salon en direct » `.eu-salon-banner`, étagères. */
+@layer eu.views {
+  .eu-home__greeting {
+    margin: 8px 0 28px;
+    color: var(--eu-text-1);
+    font: var(--eu-type-display);
+    letter-spacing: var(--eu-track-hero, -0.02em);
+  }
+  :root[data-viewport='mobile'] .eu-home__greeting {
+    margin: 0 0 20px;
+    font: 800 28px/1.15 var(--eu-font-display);
+  }
+  .eu-home__skeleton-title {
+    margin-bottom: 16px;
+  }
+  .eu-home__skeleton-line {
+    margin-top: 8px;
+  }
+  .eu-home__skeleton-cover {
+    aspect-ratio: 1;
+    width: 100%;
+    height: auto;
+    border-radius: var(--eu-cover-radius);
+  }
+
+  /* --------------------------------------------------------- Salon en direct */
+  .eu-salon-banner {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    min-height: 160px;
+    margin-bottom: var(--eu-section-gap, 40px);
+    padding: 24px;
+    border: 1px solid var(--eu-border);
+    border-left: 3px solid var(--eu-salon);
+    border-radius: var(--eu-island-radius);
+    background: var(--eu-panel-bg);
+  }
+  .eu-salon-banner[data-state='offline'] {
+    border-left-color: var(--eu-warning);
+    background: color-mix(in oklab, var(--eu-warning) 8%, var(--eu-panel-bg));
+  }
+  .eu-salon-banner__art {
+    width: 112px;
+    border-radius: var(--eu-r-sm);
+    box-shadow: var(--eu-shadow-2);
+  }
+  .eu-salon-banner__glyph {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    width: 100%;
+    border-radius: var(--eu-r-sm);
+    background: var(--eu-salon-soft);
+    color: var(--eu-salon);
+  }
+  .eu-salon-banner__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .eu-salon-banner__label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    color: var(--eu-salon);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+  }
+  .eu-salon-banner[data-state='offline'] .eu-salon-banner__label {
+    color: var(--eu-warning);
+  }
+  .eu-salon-banner__output {
+    color: var(--eu-text-2);
+  }
+  .eu-salon-banner__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--eu-salon);
+    animation: eu-salon-banner-pulse 1600ms var(--eu-ease-inout) infinite alternate;
+  }
+  @keyframes eu-salon-banner-pulse {
+    to {
+      opacity: 0.4;
+    }
+  }
+  .eu-salon-banner__title {
+    overflow: hidden;
+    color: var(--eu-text-1);
+    font: 700 22px/28px var(--eu-font-display);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-salon-banner__artist {
+    overflow: hidden;
+    color: var(--eu-text-2);
+    font: var(--eu-type-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-salon-banner__added {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    color: var(--eu-text-3);
+    font: var(--eu-type-caption);
+  }
+  .eu-salon-banner__calm {
+    max-width: 52ch;
+    color: var(--eu-text-2);
+    font: var(--eu-type-body);
+  }
+  .eu-salon-banner__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  .eu-salon-banner__actions {
+    display: flex;
+    gap: 8px;
+  }
+  @media (max-width: 1099px) {
+    .eu-salon-banner {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+    .eu-salon-banner__art {
+      width: 96px;
+    }
+    .eu-salon-banner__side {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  :root[data-viewport='mobile'] .eu-salon-banner {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+    padding: 14px;
+  }
+  :root[data-viewport='mobile'] .eu-salon-banner__art {
+    width: 72px;
+  }
+  :root[data-viewport='mobile'] .eu-salon-banner__title {
+    font-size: 17px;
+    line-height: 22px;
+  }
+  :root[data-viewport='mobile'] .eu-salon-banner__side {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :root[data-viewport='mobile'] .eu-salon-banner__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  :root[data-viewport='mobile'] .eu-salon-banner__actions .eu-btn {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+  :root[data-viewport='mobile'] .eu-salon-banner .eu-avatar-stack {
+    display: none;
+  }
+  .eu-shelf__row-cover {
+    width: 48px;
+  }
+}

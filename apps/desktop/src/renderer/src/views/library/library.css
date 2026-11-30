@@ -1,0 +1,436 @@
+/* Vues bibliothèque (Album, Albums, Artistes, Artiste, Morceaux, Genres, Genre, Favoris, Ajouts récents) — DESIGN §6.5–§6.13. */
+@layer eu.views {
+  /* ----------------------------------------------------------------- Album */
+  .eu-album__genre {
+    border-radius: var(--eu-chip-radius);
+  }
+  .eu-album__genre:hover .eu-chip {
+    color: var(--eu-text-1);
+    background: var(--eu-fill-2);
+  }
+  .eu-album__more {
+    margin-top: var(--eu-section-gap, 40px);
+  }
+  .eu-hero-skeleton__cover {
+    aspect-ratio: 1;
+    width: 100%;
+    height: auto;
+    border-radius: var(--eu-hero-cover-radius);
+  }
+  .eu-hero-skeleton .eu-hero__info .eu-skeleton {
+    margin-top: 6px;
+  }
+  /* Mobile : boutons pleine largeur (Lire / Ajouter au Salon + Aléatoire), lignes 52 px. */
+  :root[data-viewport='mobile'] .eu-page:is([data-route='album'], [data-route='playlist'], [data-route='favorites']) .eu-hero__actions-start {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    width: 100%;
+  }
+  :root[data-viewport='mobile'] .eu-page:is([data-route='album'], [data-route='playlist'], [data-route='favorites']) .eu-hero__actions-start > :is(.eu-btn, .eu-split-btn) {
+    width: 100%;
+    justify-content: center;
+  }
+  :root[data-viewport='mobile'] .eu-page:is([data-route='album'], [data-route='playlist'], [data-route='favorites']) .eu-hero__actions {
+    width: 100%;
+  }
+  :root[data-viewport='mobile'] .eu-hero__title {
+    font: 800 24px/1.15 var(--eu-font-display);
+  }
+  :root[data-viewport='mobile'] .eu-list-panel {
+    margin: 0 calc(-1 * var(--eu-page-pad-x) + 4px);
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+
+  /* ---------------------------------------------------- Grille avec index A–Z */
+  .eu-lib-indexed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    gap: 12px;
+    align-items: start;
+  }
+  .eu-lib-indexed:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* --------------------------------------------------------- Liste d'albums */
+  .eu-lib-list {
+    --_cols: 40px minmax(0, 4fr) minmax(0, 3fr) 64px 112px 28px;
+  }
+  .eu-lib-list__header,
+  .eu-lib-list__row {
+    display: grid;
+    grid-template-columns: var(--_cols);
+    align-items: center;
+    gap: 16px;
+    padding: 0 12px;
+  }
+  .eu-lib-list__header {
+    position: sticky;
+    top: var(--eu-content-top);
+    z-index: 1;
+    height: 32px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--eu-border);
+    color: var(--eu-text-3);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+    text-transform: uppercase;
+    background: var(--eu-bg);
+  }
+  .eu-lib-list__row {
+    height: 100%;
+  }
+  .eu-lib-list__title {
+    overflow: hidden;
+    color: var(--eu-text-1);
+    font: var(--eu-type-row);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-lib-list__cell {
+    overflow: hidden;
+    color: var(--eu-text-2);
+    font: var(--eu-type-meta);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-lib-list__num {
+    font-variant-numeric: tabular-nums;
+  }
+  .eu-lib-list__row .eu-icon-btn {
+    opacity: 0;
+  }
+  .eu-vlist__row:is(:hover, :focus-visible) .eu-lib-list__row .eu-icon-btn {
+    opacity: 1;
+  }
+}
+
+@layer eu.views {
+  /* ----------------------------------------------------------------- Artiste */
+  .eu-artist__banner {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 320px;
+    margin: calc(-1 * var(--eu-content-top)) calc(-1 * var(--eu-page-pad-x)) 24px;
+    padding: 0 var(--eu-page-pad-x) 24px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .eu-artist__banner[data-embedded] {
+    height: 280px;
+    margin: 0 0 24px;
+    padding: 0 24px 20px;
+    border-radius: var(--eu-island-radius);
+  }
+  .eu-artist__mosaic {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    background: var(--eu-fill-2);
+    filter: blur(24px) saturate(1.3);
+    transform: scale(1.2);
+    opacity: 0.85;
+  }
+  .eu-artist__mosaic[data-count='1'] {
+    grid-template-columns: 1fr;
+  }
+  .eu-artist__mosaic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .eu-artist__mosaic {
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 98%);
+  }
+  .eu-artist__banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, transparent 35%, rgb(0 0 0 / 0.28) 75%, transparent);
+  }
+  :root[data-color-scheme='light'] .eu-artist__banner::after {
+    background: linear-gradient(to bottom, transparent 35%, rgb(255 255 255 / 0.35) 75%, transparent);
+  }
+  .eu-artist__banner-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+  }
+  .eu-artist__name {
+    overflow: hidden;
+    color: var(--eu-text-1);
+    font: var(--eu-type-display);
+    letter-spacing: var(--eu-track-hero, -0.02em);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-artist__banner[data-embedded] .eu-artist__name {
+    font: var(--eu-type-hero);
+  }
+  .eu-artist__meta {
+    color: var(--eu-text-2);
+    font: var(--eu-type-meta);
+  }
+  .eu-artist__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .eu-artist__section {
+    margin-bottom: var(--eu-section-gap, 40px);
+  }
+  .eu-artist__popular[data-cols='2'] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .eu-artist__section .eu-track-row__plays {
+    color: var(--eu-text-3);
+  }
+  :root[data-viewport='mobile'] .eu-artist__banner {
+    height: 240px;
+    margin-top: calc(-1 * var(--eu-content-top, 0px));
+  }
+  :root[data-viewport='mobile'] .eu-artist__name {
+    font: 800 32px/1.1 var(--eu-font-display);
+  }
+
+  /* --------------------------------------------------------------- Artistes */
+  .eu-artists {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .eu-artists__master {
+    position: sticky;
+    top: var(--eu-content-top);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: calc(100vh - var(--eu-content-top) - var(--eu-chrome-bottom, 0px) - 16px);
+    min-height: 320px;
+    padding: 8px;
+    border: 1px solid var(--eu-border);
+    border-radius: var(--eu-island-radius);
+    background: var(--eu-panel-bg);
+  }
+  .eu-artists__master .eu-vlist {
+    flex: 1;
+    min-height: 0;
+  }
+  .eu-artists__row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    padding: 0 8px;
+  }
+  .eu-artists__avatar {
+    width: 36px;
+  }
+  .eu-artists__name {
+    overflow: hidden;
+    color: var(--eu-text-1);
+    font: 500 14px/20px var(--eu-font-text);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-artists__letter {
+    display: none;
+  }
+  :root[data-viewport='mobile'] .eu-artists__row {
+    grid-template-columns: 16px 36px minmax(0, 1fr);
+  }
+  :root[data-viewport='mobile'] .eu-artists__letter {
+    display: block;
+    color: var(--eu-accent-text);
+    font: 700 12px/1 var(--eu-font-text);
+  }
+  :root[data-viewport='mobile'] .eu-artists__row:not([data-head])::before {
+    content: '';
+  }
+  .eu-page[data-route='artists'][data-layout='list'] .eu-page-header {
+    margin-bottom: 8px;
+  }
+}
+
+@layer eu.views {
+  /* ------------------------------------------------------------------ Genres */
+  .eu-lib-incomplete {
+    margin-bottom: 16px;
+  }
+  .eu-genre-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--eu-grid-gap);
+    list-style: none;
+  }
+  .eu-genre-tile {
+    --_hue: var(--eu-accent);
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 2 / 1;
+    width: 100%;
+    height: auto;
+    padding: 14px 16px;
+    overflow: hidden;
+    border-radius: var(--eu-cover-radius);
+    background: color-mix(in oklab, var(--_hue) 55%, var(--eu-bg));
+    isolation: isolate;
+    transition: transform var(--eu-dur-fast) var(--eu-ease), box-shadow var(--eu-dur-fast) var(--eu-ease);
+  }
+  /* Teintes dérivées de l'accent du thème (pas de couleur en dur, §11.1) : rotation de 45° par tuile. */
+  .eu-genre-tile[data-hue] { --_hue: oklch(from var(--eu-accent) 0.7 max(c, 0.13) calc(h + var(--_step) * 45)); }
+  .eu-genre-tile[data-hue='1'] { --_step: 1; }
+  .eu-genre-tile[data-hue='2'] { --_step: 2; }
+  .eu-genre-tile[data-hue='3'] { --_step: 3; }
+  .eu-genre-tile[data-hue='4'] { --_step: 4; }
+  .eu-genre-tile[data-hue='5'] { --_step: 5; }
+  .eu-genre-tile[data-hue='6'] { --_step: 6; }
+  .eu-genre-tile[data-hue='7'] { --_step: 7; }
+  .eu-genre-tile[data-hue='0'] { --_step: 0; }
+  .eu-genre-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--eu-shadow-2);
+  }
+  .eu-genre-tile:active {
+    transform: scale(0.98);
+  }
+  .eu-genre-tile__mosaic {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 50%;
+    transform: rotate(12deg) translate(14%, 4%) scale(1.15);
+    box-shadow: var(--eu-shadow-2);
+  }
+  .eu-genre-tile__mosaic[data-count='1'] {
+    grid-template-columns: 1fr;
+  }
+  .eu-genre-tile__mosaic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .eu-genre-tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--_hue) 60%, #000) 25%, transparent 80%);
+  }
+  .eu-genre-tile__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 60%;
+  }
+  .eu-genre-tile__name {
+    overflow: hidden;
+    color: #fff;
+    font: 800 20px/1.15 var(--eu-font-display);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-genre-tile__count {
+    overflow: hidden;
+    color: rgb(255 255 255 / 0.8);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font: var(--eu-type-caption);
+  }
+  .eu-genre__back {
+    margin: -12px 0 20px;
+    font: var(--eu-type-meta);
+  }
+  .eu-genre__back a {
+    color: var(--eu-accent-text);
+  }
+  .eu-genre__back a:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------------------------------------------------------- Ajouts récents */
+  .eu-recent__section {
+    margin-bottom: var(--eu-section-gap, 40px);
+  }
+  .eu-recent__title {
+    margin-bottom: 12px;
+    color: var(--eu-text-1);
+    font: var(--eu-type-heading);
+  }
+  .eu-recent__scan {
+    position: sticky;
+    top: var(--eu-content-top);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .eu-recent__scan-text {
+    color: var(--eu-text-2);
+    font: var(--eu-type-meta);
+    font-variant-numeric: tabular-nums;
+  }
+  .eu-recent__scan-bar {
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--eu-fill-2);
+  }
+  .eu-recent__scan-bar span {
+    display: block;
+    height: 100%;
+    background: var(--eu-accent);
+    transform-origin: left;
+    transition: transform var(--eu-dur-base) var(--eu-ease);
+  }
+  .eu-badge-new {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: var(--eu-r-pill);
+    background: var(--eu-accent);
+    color: var(--eu-accent-contrast);
+    font: 700 10px/1 var(--eu-font-text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: var(--eu-shadow-1);
+  }
+
+  /* ----------------------------------------------------------------- Favoris */
+  .eu-favorites__owner {
+    color: var(--eu-text-2);
+    font: var(--eu-type-meta);
+    font-size: 15px;
+  }
+}
+
+@layer eu.views {
+  :root[data-viewport='mobile'] .eu-genre-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  :root[data-viewport='mobile'] .eu-genre-tile {
+    padding: 10px 12px;
+  }
+  :root[data-viewport='mobile'] .eu-genre-tile__name {
+    font-size: 16px;
+  }
+}

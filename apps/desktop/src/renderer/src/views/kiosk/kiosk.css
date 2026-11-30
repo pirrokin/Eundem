@@ -1,0 +1,314 @@
+/* Écran de l'hôte en Mode Enceinte (DESIGN §6.3). Le calque `.eu-kiosk` (fixe, z 36) est posé par la coque. */
+@layer eu.views {
+  .eu-kiosk {
+    isolation: isolate;
+    padding: 0 clamp(24px, 4vw, 72px) 24px;
+    background: var(--eu-bg);
+  }
+  .eu-kiosk__bg {
+    position: absolute;
+    inset: -8%;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .eu-kiosk__bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation:
+      eu-fade-in var(--eu-dur-color) var(--eu-ease),
+      eu-drift 48s var(--eu-ease-inout) infinite alternate;
+  }
+  .eu-kiosk__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.3);
+  }
+  :root[data-theme='oled'] .eu-kiosk__bg {
+    display: none;
+  }
+  :root[data-motion='reduced'] .eu-kiosk__bg img {
+    animation: none;
+  }
+
+  .eu-kiosk__top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: none;
+    height: 64px;
+    transition: opacity var(--eu-dur-slow) var(--eu-ease);
+  }
+  :root[data-platform='electron'] .eu-kiosk__top {
+    padding-right: calc(128px + 12px);
+  }
+  .eu-kiosk__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: var(--eu-r-pill);
+    background: var(--eu-salon-soft);
+    color: var(--eu-salon);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+  }
+  .eu-kiosk__spacer {
+    flex: 1;
+  }
+  .eu-kiosk[data-idle] {
+    cursor: none;
+  }
+  .eu-kiosk[data-idle] .eu-kiosk__exit {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .eu-kiosk__exit {
+    transition: opacity var(--eu-dur-slow) var(--eu-ease);
+  }
+
+  .eu-kiosk__main {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 96px);
+  }
+  .eu-kiosk__now {
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 3vw, 56px);
+    min-width: 0;
+  }
+  .eu-kiosk__art {
+    position: relative;
+    flex: none;
+    width: min(46vh, 480px);
+    aspect-ratio: 1;
+    border-radius: var(--eu-hero-cover-radius, 16px);
+    box-shadow: var(--eu-shadow-4);
+  }
+  .eu-kiosk__art :is(.eu-cover, .eu-cover-generated) {
+    width: 100%;
+    height: 100%;
+  }
+  .eu-kiosk__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .eu-kiosk__title {
+    margin: 0;
+    font: var(--eu-type-display);
+    overflow-wrap: anywhere;
+  }
+  .eu-kiosk__artist {
+    margin: 0;
+    color: var(--eu-text-2);
+    font: 600 clamp(20px, 1.6vw, 28px) / 1.2 var(--eu-font-display);
+  }
+  .eu-kiosk__added {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 0;
+    color: var(--eu-text-2);
+    font: 500 20px/28px var(--eu-font-text);
+  }
+  .eu-kiosk__added .eu-added-by {
+    color: var(--eu-text-1);
+    font: 600 20px/28px var(--eu-font-text);
+  }
+  .eu-kiosk__added .eu-added-by__auto {
+    width: 28px;
+    height: 28px;
+  }
+  .eu-kiosk__progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 480px;
+    margin-top: 12px;
+    color: var(--eu-text-3);
+    font: 500 13px/18px var(--eu-font-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .eu-kiosk__bar {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--eu-fill-3);
+  }
+  .eu-kiosk__bar > span {
+    position: absolute;
+    inset: 0;
+    background: var(--eu-text-1);
+    transform-origin: left;
+    transition: transform var(--eu-dur-base) linear;
+  }
+
+  .eu-kiosk__side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    align-self: stretch;
+    min-width: 0;
+    padding: 24px 0;
+  }
+  .eu-kiosk__label {
+    margin: 0 0 12px;
+    color: var(--eu-text-3);
+    font: var(--eu-type-label);
+    letter-spacing: var(--eu-label-tracking);
+  }
+  .eu-kiosk__next ol {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .eu-kiosk__next li {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+  }
+  .eu-kiosk__next li .eu-cover {
+    width: 64px;
+    height: 64px;
+  }
+  .eu-kiosk__next-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .eu-kiosk__next-title {
+    overflow: hidden;
+    font: 600 18px/24px var(--eu-font-display);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-kiosk__next-artist {
+    overflow: hidden;
+    color: var(--eu-text-2);
+    font: var(--eu-type-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-kiosk__next .eu-added-by__name {
+    display: none;
+  }
+  .eu-kiosk__qr {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    align-self: flex-end;
+    padding: 14px;
+    border-radius: 20px;
+    background: var(--eu-panel-bg);
+  }
+  .eu-kiosk__qr .eu-invite-qr {
+    flex: none;
+    border-radius: 10px;
+  }
+  .eu-kiosk__qr-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 240px;
+  }
+  .eu-kiosk__qr-text strong {
+    font: 700 18px/24px var(--eu-font-display);
+  }
+  .eu-kiosk__url {
+    color: var(--eu-text-2);
+    font: 500 14px/20px var(--eu-font-mono);
+    white-space: nowrap;
+    user-select: text;
+  }
+
+  .eu-kiosk__bottom {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex: none;
+    min-height: 40px;
+  }
+  .eu-kiosk__ticker {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .eu-kiosk__ticker .eu-activity__item {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    font: 500 16px/22px var(--eu-font-text);
+    animation: eu-rise-in var(--eu-dur-slow) var(--eu-ease);
+  }
+  .eu-kiosk__ticker .eu-activity__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eu-kiosk__output {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--eu-text-2);
+    font: 500 14px/20px var(--eu-font-text);
+    white-space: nowrap;
+  }
+  .eu-kiosk__output > svg {
+    color: var(--eu-success);
+  }
+  .eu-kiosk__output[data-alert] {
+    color: var(--eu-warning);
+  }
+  .eu-kiosk__output[data-alert] > svg {
+    color: var(--eu-warning);
+  }
+
+  /* Mobile (web expérimental) : portrait, pochette 70vw, QR masqué */
+  .eu-kiosk[data-mobile] {
+    padding: 0 20px 16px;
+    overflow: auto;
+  }
+  .eu-kiosk[data-mobile] .eu-kiosk__main {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .eu-kiosk[data-mobile] .eu-kiosk__now {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .eu-kiosk[data-mobile] .eu-kiosk__art {
+    width: 70vw;
+  }
+  .eu-kiosk[data-mobile] .eu-kiosk__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  @media (max-width: 1100px) {
+    .eu-kiosk:not([data-mobile]) .eu-kiosk__now {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .eu-kiosk:not([data-mobile]) .eu-kiosk__art {
+      width: min(40vh, 360px);
+    }
+  }
+}

@@ -1,0 +1,38 @@
+/*
+ * Halo réactif — styles du calque créé par main.js (injectés dans @layer eu.mods).
+ * Le calque porte une classe propre au mod (pas de préfixe eu-, réservé à l'appli) ; il lit les variables stables
+ * --eu-accent et --eu-salon (DESIGN §11.4). Son intensité est pilotée par la variable locale --halo (0 à 1).
+ */
+.halo-reactif {
+  position: fixed;
+  inset: 0;
+  z-index: 1; /* par-dessus l'appli, en fondu « screen », sans jamais capter les clics */
+  pointer-events: none;
+  opacity: calc(0.15 + var(--halo, 0) * 0.85);
+  background:
+    radial-gradient(60% 45% at 50% 105%, color-mix(in oklab, var(--eu-accent) 55%, transparent), transparent 70%),
+    radial-gradient(40% 35% at 0% 0%, color-mix(in oklab, var(--eu-accent) 25%, transparent), transparent 70%);
+  transform: scale(calc(1 + var(--halo, 0) * 0.06));
+  transform-origin: 50% 100%;
+  transition: opacity 120ms linear;
+  mix-blend-mode: screen;
+}
+
+/* Thème clair : un halo plus doux, en mode multiplicatif. */
+:root[data-color-scheme='light'] .halo-reactif {
+  mix-blend-mode: multiply;
+  opacity: calc(0.08 + var(--halo, 0) * 0.4);
+}
+
+/* Mouvement réduit : pas d'échelle, intensité plafonnée. */
+:root[data-motion='reduced'] .halo-reactif {
+  transform: none;
+  opacity: calc(0.1 + var(--halo, 0) * 0.3);
+}
+
+/* Le halo s'éteint quand il n'y a rien à analyser (contexte Salon, pause). En dernier et avec :root:root (0,4,0) :
+   l'emporte sur les variantes thème clair et mouvement réduit (0,3,0). */
+:root:root .halo-reactif[data-idle] {
+  opacity: 0;
+  transition-duration: 600ms;
+}

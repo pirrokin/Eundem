@@ -487,7 +487,10 @@ export function TrackList({
   const scopeKey = scope ?? label;
   useEffect(() => {
     const ui = useUi.getState();
-    if (selected.size > 0) ui.setSelection({ scope: scopeKey, tracks: rows.filter((r) => selected.has(r.key)).map((r) => r.track) });
+    if (selected.size > 0) {
+      const sel = rows.filter((r) => selected.has(r.key));
+      ui.setSelection({ scope: scopeKey, tracks: sel.map((r) => r.track), keys: sel.map((r) => r.key) });
+    }
     else if (ui.selection?.scope === scopeKey) ui.setSelection(null);
   }, [selected, rows, scopeKey]);
   useEffect(
@@ -738,6 +741,7 @@ export function TrackList({
       aria-rowcount={rows.length + (header ? 1 : 0)}
       aria-multiselectable="true"
       data-context={salon ? 'salon' : 'local'}
+      data-scope={scopeKey}
       style={{ ['--eu-track-cols' as string]: template }}
       onKeyDown={onKeyDown}
     >

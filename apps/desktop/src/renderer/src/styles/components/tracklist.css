@@ -40,6 +40,10 @@
   .eu-track-list__col.eu-track-row__duration {
     justify-content: flex-end;
   }
+  /* L'en-tête « Titre » hérite de la colonne flex de .eu-track-row__title : le garder aligné à gauche. */
+  .eu-track-list__col.eu-track-row__title {
+    align-items: flex-start;
+  }
   .eu-track-list__sort {
     display: inline-flex;
     align-items: center;
