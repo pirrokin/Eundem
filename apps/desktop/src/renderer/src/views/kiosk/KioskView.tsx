@@ -126,7 +126,7 @@ export function KioskView() {
         <aside className="eu-kiosk__side">
           {next.length > 0 && (
             <section className="eu-kiosk__next" aria-label="Ensuite">
-              <p className="eu-kiosk__label">ENSUITE</p>
+              <p className="eu-kiosk__label">Ensuite</p>
               <ol>
                 {next.map((e) => (
                   <li key={e.id}>

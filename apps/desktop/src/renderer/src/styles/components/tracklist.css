@@ -27,7 +27,7 @@
     color: var(--eu-text-3);
     font: var(--eu-type-label);
     letter-spacing: var(--eu-label-tracking);
-    text-transform: uppercase;
+    text-transform: none;
   }
   .eu-track-list__col {
     display: flex;

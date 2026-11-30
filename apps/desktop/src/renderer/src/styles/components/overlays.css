@@ -109,7 +109,7 @@
     color: var(--eu-text-3);
     font: 700 10px/14px var(--eu-font-text);
     letter-spacing: var(--eu-label-tracking);
-    text-transform: uppercase;
+    text-transform: none;
   }
   .eu-menu__label[data-tone='salon'] {
     color: var(--eu-salon);

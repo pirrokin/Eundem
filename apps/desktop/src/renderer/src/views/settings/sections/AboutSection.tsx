@@ -88,7 +88,7 @@ export function AboutSection() {
         </SettingGroup>
       )}
       <SettingGroup title="Crédits">
-        <SettingRow label="Polices" help="Inter et Bricolage Grotesque, sous licence SIL Open Font License." />
+        <SettingRow label="Polices" help="Archivo, sous licence SIL Open Font License." />
         <SettingRow label="Icônes" help="Lucide, sous licence ISC." />
       </SettingGroup>
     </>

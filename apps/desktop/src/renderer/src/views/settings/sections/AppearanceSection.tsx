@@ -4,7 +4,7 @@
  * « Nouveau thème… » ouvre l'éditeur `.eu-theme-editor` (aperçu en direct sur l'appli réelle).
  */
 import { useState } from 'react';
-import { Check, Download, MoreHorizontal, Palette, Plus, SlidersHorizontal, Trash2, Upload } from 'lucide-react';
+import { Check, Download, MoreHorizontal, Palette, SlidersHorizontal, Trash2, Upload } from 'lucide-react';
 import type { ThemeDefinition } from '@eundem/shared';
 import { Button } from '../../../components/Button';
 import { openMenuFromButton } from '../../../components/Menu';
@@ -15,6 +15,7 @@ import { SEPARATOR, type MenuItem } from '../../../lib/ui-types';
 import { allThemes, useTheme } from '../../../state/theme';
 import { confirmSimple, toast } from '../../../state/ui';
 import { BUILTIN_THEMES } from '../../../theme/builtin';
+import { QuickTheme } from '../../../features/settings/QuickTheme';
 import { ThemeEditor } from '../../../features/settings/ThemeEditor';
 import { downloadTheme, pickThemeFile } from '../../../features/settings/themeIo';
 import { removeMod } from '../../../mods/runtime';
@@ -128,19 +129,13 @@ export function AppearanceSection() {
           {themes.map((t) => (
             <ThemeCard key={t.id} def={t} source={sourceOf(t.id)} active={t.id === themeId} onSelect={() => useTheme.getState().setTheme(t.id)} />
           ))}
-          <div className="eu-theme-card" data-kind="new">
-            <button type="button" className="eu-theme-card__button" onClick={() => setEditing(true)}>
-              <span className="eu-theme-card__preview" data-kind="new" aria-hidden="true">
-                <Plus size={22} strokeWidth={1.75} />
-              </span>
-              <span className="eu-theme-card__name">Nouveau thème…</span>
-              <span className="eu-theme-card__meta">Duplique le thème actif</span>
-            </button>
-          </div>
         </div>
       </SettingGroup>
-      <SettingGroup title="Personnalisation">
-        <SettingRow label="Éditeur de thème" help={`Accent, fond, verre, rayons, police, densité, disposition${NNBSP}: l'appli sert d'aperçu en direct.`} icon={Palette}>
+      <SettingGroup title="Nouveau thème" kind="bare">
+        <QuickTheme />
+      </SettingGroup>
+      <SettingGroup title="Réglages fins">
+        <SettingRow label="Éditeur de thème" help={`Verre, rayons, densité, disposition${NNBSP}: l'appli sert d'aperçu en direct.`} icon={Palette}>
           <Button size="sm" variant={editing ? 'accent' : 'glass'} icon={SlidersHorizontal} aria-pressed={editing} onClick={() => setEditing((v) => !v)}>
             {editing ? "Fermer l'éditeur" : "Ouvrir l'éditeur"}
           </Button>

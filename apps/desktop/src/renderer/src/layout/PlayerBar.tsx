@@ -429,7 +429,7 @@ export function PlayerBar({ variant = 'bottom' }: { variant?: 'bottom' | 'top' }
           ) : (
             <span className="eu-player-bar__empty">{offline ? OUTPUT_WAITING_LABEL : 'Rien en lecture'}</span>
           )}
-          {view.context === 'salon' && <span className="eu-player-bar__tag">SALON</span>}
+          {view.context === 'salon' && <span className="eu-player-bar__tag">Salon</span>}
         </div>
         <Extras view={view} variant="top" />
       </div>
@@ -438,7 +438,7 @@ export function PlayerBar({ variant = 'bottom' }: { variant?: 'bottom' | 'top' }
 
   return (
     <div {...common}>
-      {view.context === 'salon' && <span className="eu-player-bar__tag">SALON</span>}
+      {view.context === 'salon' && <span className="eu-player-bar__tag">Salon</span>}
       <NowPlaying view={view} />
       <div className="eu-player-bar__controls">
         <Transport view={view} />

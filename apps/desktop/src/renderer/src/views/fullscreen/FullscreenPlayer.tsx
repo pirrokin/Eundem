@@ -48,7 +48,7 @@ function UpNextPreview() {
   if (items.length === 0) return null;
   return (
     <div className="eu-fullscreen__upnext">
-      <p className="eu-fullscreen__upnext-label">ENSUITE</p>
+      <p className="eu-fullscreen__upnext-label">Ensuite</p>
       <ol>
         {items.map(({ id, track }) => (
           <li key={id}>
@@ -72,7 +72,7 @@ function QueuePane() {
   if (ctx === 'salon') {
     return (
       <div className="eu-fullscreen__queue">
-        <p className="eu-fullscreen__upnext-label">FILE DU SALON</p>
+        <p className="eu-fullscreen__upnext-label">File du Salon</p>
         <SalonQueueList variant="panel" />
       </div>
     );
@@ -80,7 +80,7 @@ function QueuePane() {
   const all = [...upNext, ...queue];
   return (
     <div className="eu-fullscreen__queue">
-      <p className="eu-fullscreen__upnext-label">À SUIVRE</p>
+      <p className="eu-fullscreen__upnext-label">À suivre</p>
       {all.length === 0 ? (
         <EmptyState icon={ListMusic} title="Rien à suivre" text="Les morceaux ajoutés avec « Lire ensuite » apparaîtront ici." />
       ) : (

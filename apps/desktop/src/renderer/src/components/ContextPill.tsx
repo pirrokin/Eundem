@@ -54,7 +54,7 @@ export function ContextPill({ compact, className }: { compact?: boolean; classNa
       <span className="eu-context-pill__icon" aria-hidden="true">
         {alert ? <TriangleAlert size={14} strokeWidth={2} /> : ctx === 'local' ? <Headphones size={14} strokeWidth={2} /> : <Speaker size={14} strokeWidth={2} />}
       </span>
-      {showLabel && <span className="eu-context-pill__label">{ctx === 'local' ? 'PERSO' : 'SALON'}</span>}
+      {showLabel && <span className="eu-context-pill__label">{ctx === 'local' ? 'Perso' : 'Salon'}</span>}
       {detail && <span className="eu-context-pill__detail">{detail}</span>}
       {ctx === 'salon' && !alert && <span className="eu-live-dot" data-live={live || undefined} aria-hidden="true" />}
       {ctx === 'salon' && !compact && presence.people.length > 0 && <AvatarStack profiles={presence.people} size={20} />}

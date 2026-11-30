@@ -67,11 +67,11 @@ function fontStack(kind: 'text' | 'display', value: string | undefined): string 
   if (kind === 'text') {
     if (value === 'inter') return null;
     if (value === 'system') return '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
-    return `"${value.replace(/"/g, '')}", "Inter", system-ui, sans-serif`;
+    return `"${value.replace(/"/g, '')}", "Archivo", system-ui, sans-serif`;
   }
-  if (value === 'inter') return '"Inter", system-ui, sans-serif';
-  if (value === 'bricolage') return null;
-  return `"${value.replace(/"/g, '')}", "Inter", system-ui, sans-serif`;
+  // 'inter' (titres en largeur normale) et 'bricolage' (anciens réglages) gardent la police du thème.
+  if (value === 'inter' || value === 'bricolage') return null;
+  return `"${value.replace(/"/g, '')}", "Archivo", system-ui, sans-serif`;
 }
 
 function compileUser(): string {
@@ -90,6 +90,8 @@ function compileUser(): string {
   if (text) decls.push(`--eu-font-text: ${text};`);
   const display = fontStack('display', u.fontDisplay);
   if (display) decls.push(`--eu-font-display: ${display};`);
+  // « Titres en largeur normale » (valeur historique 'inter') : même police, sans l'élargissement.
+  if (u.fontDisplay === 'inter') decls.push('--eu-display-stretch: normal;');
   if (u.background === 'image' && u.backgroundImage && !/["\\]/.test(u.backgroundImage)) {
     decls.push(`--eu-bg-image: url("${u.backgroundImage}");`);
   }

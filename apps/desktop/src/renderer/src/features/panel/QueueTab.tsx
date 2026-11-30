@@ -27,7 +27,7 @@ function NowCard() {
   if (!t) return null;
   return (
     <div className="eu-panel-now" {...ctx}>
-      <p className="eu-panel__section">EN COURS</p>
+      <p className="eu-panel__section">En cours</p>
       <div className="eu-panel-now__row">
         <button type="button" className="eu-panel-now__cover" aria-label="Plein écran" data-tooltip="Plein écran" onClick={() => useUi.getState().setFullscreen(true)}>
           <Cover coverId={t.coverId} colors={t.colors} size={56} radius="sm" />
@@ -89,7 +89,7 @@ function LocalQueuePanel() {
       {upNext.length > 0 && (
         <>
           <div className="eu-panel__section-row">
-            <p className="eu-panel__section">ENSUITE</p>
+            <p className="eu-panel__section">Ensuite</p>
             <Button variant="ghost" size="sm" onClick={() => usePlayer.getState().clearUpNext()}>
               Effacer
             </Button>
@@ -99,7 +99,7 @@ function LocalQueuePanel() {
       )}
       {queue.length > 0 && (
         <>
-          <p className="eu-panel__section">{source?.name ? `À SUIVRE DEPUIS ${source.name.toUpperCase()}` : 'À SUIVRE'}</p>
+          <p className="eu-panel__section">{source?.name ? `À suivre depuis ${source.name}` : 'À suivre'}</p>
           <LocalQueueSection items={queue} section="queue" label={source?.name ? `À suivre depuis ${source.name}` : 'À suivre'} />
         </>
       )}

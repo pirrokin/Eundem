@@ -132,7 +132,11 @@ function PlaylistList({ rail, drop, setDrop }: { rail: boolean; drop: DropState;
   );
 }
 
-function ProfileFooter({ rail }: { rail: boolean }) {
+/**
+ * Compte : avatar seul dans la barre de titre (en haut à droite) ; le menu regroupe profil, Mode Enceinte, code admin
+ * et réglages.
+ */
+export function ProfileMenuButton() {
   const navigate = useNavigate();
   const profile = useCurrentProfile();
   const admin = useIsAdmin();
@@ -141,7 +145,8 @@ function ProfileFooter({ rail }: { rail: boolean }) {
     const items: MenuItem[] = [
       // signOut() ramène à « Qui écoute ? » (app/gate.ts).
       { label: 'Changer de profil', icon: ArrowLeftRight, onSelect: () => useProfiles.getState().signOut() },
-      { label: 'Réglages du profil', icon: UserRound, onSelect: () => navigate('/settings/profils') },
+      { label: 'Mon profil', icon: UserRound, onSelect: () => navigate('/settings/profils') },
+      { label: 'Réglages', icon: Settings, shortcut: 'Ctrl+,', onSelect: () => navigate('/settings') },
     ];
     if (bridge || profile?.isAdmin) items.push(SEPARATOR);
     if (bridge) {
@@ -160,25 +165,19 @@ function ProfileFooter({ rail }: { rail: boolean }) {
           : { label: 'Déverrouiller (code admin)', icon: LockOpen, onSelect: () => void unlockAdminInteractive(profile) },
       );
     }
-    openMenu(items, { rect: rectOf(e.currentTarget), placement: 'top-start' }, { label: 'Profil', returnFocus: e.currentTarget });
+    openMenu(items, { rect: rectOf(e.currentTarget), placement: 'bottom-end' }, { label: 'Profil', returnFocus: e.currentTarget });
   };
   return (
-    <div className="eu-sidebar__footer">
-      <button
-        type="button"
-        className="eu-sidebar__profile"
-        aria-haspopup="menu"
-        aria-label={`Profil : ${profile?.name ?? '—'}`}
-        data-tooltip={rail ? (profile?.name ?? 'Profil') : undefined}
-        data-tooltip-placement="right"
-        onClick={menu}
-      >
-        <Avatar profile={profile} size={28} admin={profile?.isAdmin && admin} decorative />
-        {!rail && <span className="eu-sidebar__profile-name">{profile?.name ?? '—'}</span>}
-        {!rail && <Ellipsis size={16} strokeWidth={2} aria-hidden="true" className="eu-sidebar__profile-more" />}
-      </button>
-      {!rail && <IconButton icon={Settings} label="Réglages" shortcut="Ctrl+," size={32} onClick={() => navigate('/settings')} />}
-    </div>
+    <button
+      type="button"
+      className="eu-profile-btn"
+      aria-haspopup="menu"
+      aria-label={`Profil : ${profile?.name ?? '—'}`}
+      data-tooltip={profile?.name ?? 'Profil'}
+      onClick={menu}
+    >
+      <Avatar profile={profile} size={28} admin={profile?.isAdmin && admin} decorative />
+    </button>
   );
 }
 
@@ -269,7 +268,7 @@ export function Sidebar({ rail }: { rail: boolean }) {
             </button>
           )}
         </div>
-        {!rail && <div className="eu-nav-section">BIBLIOTHÈQUE</div>}
+        {!rail && <div className="eu-nav-section">Bibliothèque</div>}
         {rail && <div className="eu-nav-section" data-rail="true" aria-hidden="true" />}
         <div className="eu-nav" role="group" aria-label="Bibliothèque">
           <NavItem to="/library/recent" icon={Clock} label="Ajouts récents" rail={rail} shortcut="Ctrl+3" />
@@ -279,7 +278,7 @@ export function Sidebar({ rail }: { rail: boolean }) {
           <NavItem to="/library/favorites" icon={Heart} label="Favoris" rail={rail} shortcut="Ctrl+7" />
         </div>
         <div className="eu-nav-section" data-rail={rail || undefined}>
-          {!rail && <span>PLAYLISTS</span>}
+          {!rail && <span>Playlists</span>}
           <IconButton
             icon={Plus}
             label="Nouvelle playlist"
@@ -307,7 +306,9 @@ export function Sidebar({ rail }: { rail: boolean }) {
           </div>
         )}
       </div>
-      <ProfileFooter rail={rail} />
+      <div className="eu-sidebar__footer">
+        <NavItem to="/settings" icon={Settings} label="Réglages" rail={rail} shortcut="Ctrl+," matchPrefixes={['/settings/']} />
+      </div>
       {!rail && <div className="eu-sidebar__resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionner la barre latérale" onPointerDown={onResizeStart} />}
     </nav>
   );

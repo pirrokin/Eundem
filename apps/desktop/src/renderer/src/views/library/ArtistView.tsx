@@ -73,7 +73,7 @@ function ArtistContent({ artist, embedded }: { artist: ArtistDetail; embedded?: 
           ))}
         </div>
         <div className="eu-artist__banner-info">
-          <div className="eu-hero__label">ARTISTE</div>
+          <div className="eu-hero__label">Artiste</div>
           <h1 className="eu-artist__name">{artist.name}</h1>
           <div className="eu-artist__meta">
             {count(artist.albumCount, 'album', 'albums')} · {tracksLabel(artist.trackCount)}

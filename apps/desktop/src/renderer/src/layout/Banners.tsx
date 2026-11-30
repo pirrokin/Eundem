@@ -65,7 +65,7 @@ export function HostBanner({ rail }: { rail?: boolean }) {
       <Speaker size={rail ? 18 : 14} strokeWidth={2} aria-hidden="true" />
       {!rail && (
         <span className="eu-host-banner__text">
-          <strong>MODE ENCEINTE</strong> · {text}
+          <strong>Mode Enceinte</strong> · {text}
         </span>
       )}
       <span className="eu-host-banner__dot" aria-hidden="true" />

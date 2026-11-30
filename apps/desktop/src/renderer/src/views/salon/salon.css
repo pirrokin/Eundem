@@ -162,7 +162,7 @@
   }
   .eu-salon__join-title {
     margin: 0;
-    font: 700 19px/24px var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) 19px/24px var(--eu-font-display);
   }
   .eu-salon__join-detail {
     margin: 0;
@@ -186,9 +186,8 @@
   /* ---------------------------------------------------------- Aucune sortie choisie */
   .eu-salon__choose {
     padding: 16px;
-    border: 1px dashed color-mix(in srgb, var(--eu-salon) 50%, transparent);
     border-radius: var(--eu-island-radius, var(--eu-r-lg));
-    background: var(--eu-panel-bg);
+    background: var(--eu-fill-1);
   }
   .eu-salon__choose-title {
     margin: 0 0 10px 4px;

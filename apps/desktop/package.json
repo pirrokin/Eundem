@@ -1,7 +1,7 @@
 {
   "name": "@eundem/desktop",
   "productName": "Eundem",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Eundem — streaming audio maison, file d'attente commune",
   "author": "Eundem",

@@ -58,7 +58,7 @@
       "art-tint-amount": "88%",
       "art-dim": "0",
       "radius-k": "0.7",
-      "font-display": "'Inter', system-ui, sans-serif",
+      "display-stretch": "normal",
       "display-weight": "700",
       "label-tracking": "0.06em",
       "slider-fill": "var(--eu-accent)",

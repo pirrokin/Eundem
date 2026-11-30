@@ -74,25 +74,30 @@ export function downloadTheme(def: ThemeDefinition): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Ouvre le sélecteur de fichier et lit un thème JSON (ThemeDefinition, ou manifeste de mod « theme »). */
+/** Lit un thème JSON (ThemeDefinition, ou manifeste de mod « theme ») depuis un fichier choisi ou déposé. */
+export async function parseThemeFile(file: File): Promise<ThemeDefinition> {
+  try {
+    const raw = JSON.parse(await file.text()) as Record<string, unknown>;
+    // Manifeste de mod de type thème : { id, name, kind: 'theme', theme: {…} }.
+    const candidate = raw && raw['kind'] === 'theme' && raw['theme'] ? { ...(raw['theme'] as object), id: raw['id'] } : raw;
+    const def = sanitizeTheme(candidate as unknown as ThemeDefinition);
+    if (!def) throw new Error("Ce fichier n'est pas un thème Eundem valide.");
+    return def;
+  } catch (err) {
+    throw err instanceof SyntaxError ? new Error("Ce fichier n'est pas un JSON valide.") : err;
+  }
+}
+
+/** Ouvre le sélecteur de fichier et lit un thème JSON. */
 export function pickThemeFile(): Promise<ThemeDefinition | null> {
   return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json,application/json';
-    input.onchange = async () => {
+    input.onchange = () => {
       const file = input.files?.[0];
       if (!file) return resolve(null);
-      try {
-        const raw = JSON.parse(await file.text()) as Record<string, unknown>;
-        // Manifeste de mod de type thème : { id, name, kind: 'theme', theme: {…} }.
-        const candidate = raw && raw['kind'] === 'theme' && raw['theme'] ? { ...(raw['theme'] as object), id: raw['id'] } : raw;
-        const def = sanitizeTheme(candidate as unknown as ThemeDefinition);
-        if (!def) throw new Error("Ce fichier n'est pas un thème Eundem valide.");
-        resolve(def);
-      } catch (err) {
-        reject(err instanceof SyntaxError ? new Error("Ce fichier n'est pas un JSON valide.") : err);
-      }
+      parseThemeFile(file).then(resolve, reject);
     };
     input.click();
   });

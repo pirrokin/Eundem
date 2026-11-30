@@ -24,8 +24,10 @@ export function DropZone() {
   const target = zones?.find((z) => z.isUploadTarget) ?? zones?.[0];
 
   useEffect(() => {
+    // Une page qui gère elle-même le dépôt de fichiers (thèmes : [data-own-drop]) garde la main : pas de givre.
+    const ownDrop = () => document.querySelector('[data-own-drop]') !== null;
     const onEnter = (e: globalThis.DragEvent) => {
-      if (!isFileDrag(e)) return;
+      if (!isFileDrag(e) || ownDrop()) return;
       depth.current++;
       setActive(true);
       setFiles(draggedFileCount(e));

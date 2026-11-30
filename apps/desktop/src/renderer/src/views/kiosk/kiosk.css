@@ -109,7 +109,7 @@
   .eu-kiosk__artist {
     margin: 0;
     color: var(--eu-text-2);
-    font: 600 clamp(20px, 1.6vw, 28px) / 1.2 var(--eu-font-display);
+    font: 600 var(--eu-display-stretch) clamp(20px, 1.6vw, 28px) / 1.2 var(--eu-font-display);
   }
   .eu-kiosk__added {
     display: flex;
@@ -193,7 +193,7 @@
   }
   .eu-kiosk__next-title {
     overflow: hidden;
-    font: 600 18px/24px var(--eu-font-display);
+    font: 600 var(--eu-display-stretch) 18px/24px var(--eu-font-display);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -227,7 +227,7 @@
     max-width: 240px;
   }
   .eu-kiosk__qr-text strong {
-    font: 700 18px/24px var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) 18px/24px var(--eu-font-display);
   }
   .eu-kiosk__url {
     color: var(--eu-text-2);

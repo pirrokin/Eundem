@@ -62,7 +62,7 @@ export function SidePanel({ overlay }: { overlay: boolean }) {
           <Segmented options={options} value={current} onChange={(v) => useUi.getState().openPanel(v)} label="Panneau" asTabs size="sm" />
           <IconButton icon={X} label="Fermer" size={28} onClick={() => useUi.getState().closePanel()} />
         </div>
-        {salon && current === 'queue' && <div className="eu-side-panel__context">À SUIVRE · SALON</div>}
+        {salon && current === 'queue' && <div className="eu-side-panel__context">À suivre · Salon</div>}
         <div className="eu-side-panel__body" role="tabpanel">
           {current === 'queue' && <QueueTab />}
           {current === 'history' && <HistoryTab />}

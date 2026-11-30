@@ -1,7 +1,7 @@
 /**
  * Présence, invitation et menu du Salon :
  *  - `PresenceButton` : pile d'avatars (`.eu-avatar-stack`) qui ouvre le popover `.eu-presence` (DESIGN §5.11) :
- *    « À L'ÉCOUTE DANS LE SALON (4) » (avatar 32, nom, appareils, « a ajouté 4 morceaux », badge de l'hôte) puis
+ *    « À l'écoute dans le Salon (4) » (avatar 32, nom, appareils, « a ajouté 4 morceaux », badge de l'hôte) puis
  *    « EN LIGNE AILLEURS » (« Hugo · écoute perso », sans autre détail), d'après `Listener.context` ;
  *  - `openInvite()` : QR code « Rejoindre depuis un téléphone » sur `ServerInfo.publicUrl` ;
  *  - `salonMenu()` : ⋯ de la vue Salon (§8.1, objet « Salon »).
@@ -82,7 +82,7 @@ function PresencePopover({ anchor, onClose }: { anchor: AnchorRect; onClose: () 
   };
   return createPortal(
     <div ref={ref} className="eu-presence" role="dialog" aria-label="Présence" tabIndex={-1} style={pos}>
-      <p className="eu-presence__label">À L'ÉCOUTE DANS LE SALON ({presence.people.length + presence.anonymous})</p>
+      <p className="eu-presence__label">À l'écoute dans le Salon ({presence.people.length + presence.anonymous})</p>
       {presence.people.length === 0 && presence.anonymous === 0 && <p className="eu-presence__empty">Personne pour l'instant.</p>}
       <ul className="eu-presence__list">
         {presence.people.map((p) => {
@@ -115,7 +115,7 @@ function PresencePopover({ anchor, onClose }: { anchor: AnchorRect; onClose: () 
       </ul>
       {presence.elsewhere.length > 0 && (
         <>
-          <p className="eu-presence__label">EN LIGNE AILLEURS</p>
+          <p className="eu-presence__label">En ligne ailleurs</p>
           <ul className="eu-presence__list">
             {presence.elsewhere.map((p) => (
               <li key={p.id} className="eu-presence__row" data-elsewhere="true">

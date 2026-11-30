@@ -4,6 +4,8 @@
     color: var(--eu-text-1);
     font: var(--eu-type-body);
     font-optical-sizing: auto;
+    /* Archivo est serrée aux petites tailles : un rien d'air */
+    letter-spacing: 0.012em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;

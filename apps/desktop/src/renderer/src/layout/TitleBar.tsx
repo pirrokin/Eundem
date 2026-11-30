@@ -11,6 +11,7 @@ import { Cover } from '../components/Cover';
 import { usePlayer } from '../state/player';
 import { useUi } from '../state/ui';
 import { PlayerBar } from './PlayerBar';
+import { ProfileMenuButton } from './Sidebar';
 
 /** Position dans l'historique (React Router range `idx` dans history.state ; un « push » efface l'avant). */
 function useHistoryNav(): { canBack: boolean; canForward: boolean } {
@@ -64,6 +65,7 @@ export function TitleBar({ playerTop }: { playerTop: boolean }) {
       )}
       <div className="eu-titlebar__drag" aria-hidden="true" />
       <ContextPill />
+      <ProfileMenuButton />
     </header>
   );
 }

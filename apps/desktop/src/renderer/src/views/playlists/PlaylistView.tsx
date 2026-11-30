@@ -268,7 +268,7 @@ function PlaylistPage({ playlist }: { playlist: PlaylistDetail }) {
   return (
     <div className="eu-page eu-playlist" data-route="playlist">
       <Hero
-        label={playlist.isCollaborative ? 'PLAYLIST COLLABORATIVE' : 'PLAYLIST'}
+        label={playlist.isCollaborative ? 'Playlist collaborative' : 'Playlist'}
         title={editing ? <TitleEditor playlist={playlist} onDone={() => setEditing(false)} /> : manage.ok ? (
           <button type="button" className="eu-playlist__title-btn" onClick={() => setEditing(true)} data-tooltip="Renommer" data-shortcut="F2">
             {playlist.name}

@@ -55,7 +55,7 @@ export function FavoritesView() {
   return (
     <div className="eu-page" data-route="favorites">
       <Hero
-        label="PLAYLIST"
+        label="Playlist"
         title="Favoris"
         subtitle={me ? <span className="eu-favorites__owner">Les cœurs de {me.name}</span> : undefined}
         meta={

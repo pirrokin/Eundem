@@ -3,7 +3,12 @@
 > Version 1.0 · 29 nov. 2026 · **Ce document fait foi pour l'apparence, les interactions et la microcopie** (cf. ARCHITECTURE.md §6).
 > Cibles : appli Windows Electron (fenêtre sans bordure, min. 960×600) et le même rendu React 19 servi en web (mobile < 720 px).
 > CSS global à variables `--eu-*`, classes sémantiques `eu-*`, états en `data-*` / ARIA, **aucune classe utilitaire**, pas de Tailwind.
-> Polices embarquées hors ligne : Inter (texte) et Bricolage Grotesque (titres). Icônes : `lucide-react`.
+> Polices embarquées hors ligne : Archivo variable (texte en largeur normale, titres élargis). Icônes : `lucide-react`.
+> **Révision 0.3 (30 nov. 2026)** — refonte « plus sombre, moins générique » ; en cas d'écart avec le reste du document, ces points font foi :
+> Verre presque noir (`--eu-bg` #050506), accent neutre qui suit la pochette, Salon orange (#ff8a3d, plus de violet), rayons réduits
+> (`--eu-r-pill` = 6 px, plus de gélules), îlots sans bordure ni reflet, étiquettes en casse de phrase sans interlettrage,
+> `--eu-display-stretch` (mot-clé de `font-stretch` uniquement : `normal`, `semi-expanded`, `expanded`) pour la largeur des titres,
+> compte en avatar seul dans la barre de titre, « Nouveau thème » rapide dans Réglages › Apparence.
 > Fusion de trois propositions (« apple », « liner », « jam ») : ergonomie Apple Music, aspect inspiré de Liner (sans le copier),
 > mécanique sociale façon Jam de Spotify. Les arbitrages sont signalés par **Arbitrage**.
 

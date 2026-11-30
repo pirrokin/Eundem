@@ -66,7 +66,7 @@ export function AlbumView() {
   return (
     <div className="eu-page eu-album" data-route="album">
       <Hero
-        label={album.isCompilation ? 'COMPILATION' : 'ALBUM'}
+        label={album.isCompilation ? 'Compilation' : 'Album'}
         title={album.title}
         subtitle={<Link to={`/artist/${album.artistId}`}>{album.artist}</Link>}
         meta={

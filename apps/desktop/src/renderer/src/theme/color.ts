@@ -100,8 +100,8 @@ export function contrastRatio(a: string, b: string): number {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** Teinte du Salon (violet) en OKLCH : l'accent dynamique s'en écarte. */
-export const SALON_HUE = 285;
+/** Teinte du Salon (orange) en OKLCH : l'accent dynamique s'en écarte. */
+export const SALON_HUE = 55;
 
 function hueDistance(a: number, b: number): number {
   const d = Math.abs(a - b) % 360;
@@ -144,7 +144,7 @@ export interface LuminanceGuard {
   maxC: number;
 }
 
-export const GUARD_DARK: LuminanceGuard = { minL: 0.14, maxL: 0.38, maxC: 0.14 };
+export const GUARD_DARK: LuminanceGuard = { minL: 0.1, maxL: 0.42, maxC: 0.12 };
 export const GUARD_LIGHT: LuminanceGuard = { minL: 0.93, maxL: 0.985, maxC: 0.05 };
 export const GUARD_FULLSCREEN: LuminanceGuard = { minL: 0.08, maxL: 0.32, maxC: 0.14 };
 

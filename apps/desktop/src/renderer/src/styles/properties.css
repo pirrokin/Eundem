@@ -11,7 +11,7 @@
 @property --eu-art-vibrant {
   syntax: '<color>';
   inherits: true;
-  initial-value: #8fa8ff;
+  initial-value: #f4f3ef;
 }
 
 @property --eu-art-muted {
@@ -35,7 +35,7 @@
 @property --eu-accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #8fa8ff;
+  initial-value: #f4f3ef;
 }
 
 @property --eu-accent-text {

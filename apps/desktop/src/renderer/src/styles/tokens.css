@@ -19,12 +19,13 @@
 
     /* Rayons (× --eu-radius-k, 0 à 1,5) */
     --eu-radius-k: 1;
-    --eu-r-xs: calc(4px * var(--eu-radius-k));
-    --eu-r-sm: calc(8px * var(--eu-radius-k));
-    --eu-r-md: calc(12px * var(--eu-radius-k));
-    --eu-r-lg: calc(16px * var(--eu-radius-k));
-    --eu-r-xl: calc(24px * var(--eu-radius-k));
-    --eu-r-pill: 999px;
+    --eu-r-xs: calc(2px * var(--eu-radius-k));
+    --eu-r-sm: calc(4px * var(--eu-radius-k));
+    --eu-r-md: calc(6px * var(--eu-radius-k));
+    --eu-r-lg: calc(10px * var(--eu-radius-k));
+    --eu-r-xl: calc(14px * var(--eu-radius-k));
+    /* « Pilule » : plus de formes en gélule, un coin net (les ronds restent en 50 %) */
+    --eu-r-pill: calc(6px * var(--eu-radius-k));
     --eu-window-radius: 8px;
 
     /* Mouvement */
@@ -50,22 +51,24 @@
     --eu-z-window-controls: 80;
 
     /* Typographie (DESIGN §3) */
-    --eu-font-text: 'Inter', 'Segoe UI Variable Text', system-ui, sans-serif;
-    --eu-font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --eu-font-text: 'Archivo', 'Segoe UI Variable Text', system-ui, sans-serif;
+    --eu-font-display: 'Archivo', 'Segoe UI Variable Display', system-ui, sans-serif;
+    /* Largeur des titres (mot-clé de font-stretch : normal, semi-expanded, expanded…) */
+    --eu-display-stretch: expanded;
     --eu-font-mono: 'Cascadia Mono', Consolas, monospace;
-    --eu-display-weight: 800;
-    --eu-label-tracking: 0.08em;
-    --eu-type-label: 700 11px/14px var(--eu-font-text);
-    --eu-type-caption: 500 12px/16px var(--eu-font-text);
+    --eu-display-weight: 700;
+    --eu-label-tracking: 0;
+    --eu-type-label: 500 12px/16px var(--eu-font-text);
+    --eu-type-caption: 400 12px/16px var(--eu-font-text);
     --eu-type-meta: 400 13px/18px var(--eu-font-text);
     --eu-type-body: 400 14px/20px var(--eu-font-text);
-    --eu-type-row: 500 14px/20px var(--eu-font-text);
+    --eu-type-row: 450 14px/20px var(--eu-font-text);
     --eu-type-strong: 600 14px/20px var(--eu-font-text);
-    --eu-type-dialog: 700 18px/24px var(--eu-font-display);
-    --eu-type-heading: 700 20px/26px var(--eu-font-display);
-    --eu-type-page: var(--eu-display-weight) 30px/36px var(--eu-font-display);
-    --eu-type-hero: var(--eu-display-weight) clamp(28px, 1.6vw + 14px, 44px) / 1.1 var(--eu-font-display);
-    --eu-type-display: var(--eu-display-weight) clamp(40px, 4vw, 64px) / 1 var(--eu-font-display);
+    --eu-type-dialog: 700 var(--eu-display-stretch) 18px/24px var(--eu-font-display);
+    --eu-type-heading: 700 var(--eu-display-stretch) 20px/26px var(--eu-font-display);
+    --eu-type-page: var(--eu-display-weight) var(--eu-display-stretch) 30px/36px var(--eu-font-display);
+    --eu-type-hero: var(--eu-display-weight) var(--eu-display-stretch) clamp(28px, 1.6vw + 14px, 44px) / 1.1 var(--eu-font-display);
+    --eu-type-display: var(--eu-display-weight) var(--eu-display-stretch) clamp(40px, 4vw, 64px) / 1 var(--eu-font-display);
     --eu-type-lyrics: 700 clamp(28px, 2.2vw + 10px, 48px) / 1.25 var(--eu-font-display);
     --eu-type-lyrics-bg: 500 0.6em/1.3 var(--eu-font-display);
     --eu-track-label: var(--eu-label-tracking);
@@ -115,13 +118,13 @@
     --eu-progress: 0;
 
     /* Ombres et reflet (sombre) */
-    --eu-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --eu-highlight: inset 0 0 0 0 transparent;
     --eu-shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
     --eu-shadow-2: 0 8px 24px -8px rgb(0 0 0 / 0.45);
     --eu-shadow-3: 0 18px 48px -12px rgb(0 0 0 / 0.55);
     --eu-shadow-4: 0 32px 80px -16px rgb(0 0 0 / 0.65);
     --eu-shadow-art: 0 24px 64px -16px color-mix(in oklab, var(--eu-art-dark) 80%, #000);
-    --eu-island-border: 1px solid var(--eu-border);
+    --eu-island-border: 1px solid transparent;
     /* Bordure des surcouches (menus, dialogues, toasts, popovers, info-bulles) ; OLED : --eu-border-strong */
     --eu-overlay-border: 1px solid var(--eu-border);
   }

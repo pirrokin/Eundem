@@ -824,7 +824,7 @@ export function albumRows(tracks: ReadonlyArray<Track>): TrackRow[] {
   let lastDisc: number | null = null;
   return tracks.map((t) => {
     const disc = t.discNo ?? 1;
-    const divider = discs.size > 1 && disc !== lastDisc ? `DISQUE ${disc}` : undefined;
+    const divider = discs.size > 1 && disc !== lastDisc ? `Disque ${disc}` : undefined;
     lastDisc = disc;
     return { key: t.id, track: t, number: t.trackNo, divider };
   });

@@ -13,7 +13,7 @@ export const BUILTIN_THEMES: readonly BuiltinTheme[] = [
   {
     id: 'verre',
     name: 'Verre',
-    description: 'Sombre, fond tiré de la pochette, accent dynamique.',
+    description: 'Très sombre, verre discret, couleur tirée de la pochette.',
     options: {
       colorScheme: 'dark',
       background: 'artwork',
@@ -23,7 +23,7 @@ export const BUILTIN_THEMES: readonly BuiltinTheme[] = [
       density: 'comfortable',
       dynamicAccent: true,
     },
-    vars: { bg: '#0b0d12', accent: '#8fa8ff', salon: '#b49cff' },
+    vars: { bg: '#050506', accent: '#f4f3ef', salon: '#ff8a3d' },
   },
   {
     id: 'pomme',
@@ -38,7 +38,7 @@ export const BUILTIN_THEMES: readonly BuiltinTheme[] = [
       density: 'comfortable',
       dynamicAccent: false,
     },
-    vars: { bg: '#f5f5f7', accent: '#d70f2c', salon: '#6d28d9' },
+    vars: { bg: '#f5f5f7', accent: '#d70f2c', salon: '#b45309' },
   },
   {
     id: 'emeraude',
@@ -53,7 +53,7 @@ export const BUILTIN_THEMES: readonly BuiltinTheme[] = [
       density: 'comfortable',
       dynamicAccent: false,
     },
-    vars: { bg: '#07110d', accent: '#3ddc97', salon: '#b49cff' },
+    vars: { bg: '#07110d', accent: '#3ddc97', salon: '#ff8a3d' },
   },
   {
     id: 'oled',
@@ -68,7 +68,7 @@ export const BUILTIN_THEMES: readonly BuiltinTheme[] = [
       density: 'comfortable',
       dynamicAccent: false,
     },
-    vars: { bg: '#000000', accent: '#ff5c93', salon: '#b49cff' },
+    vars: { bg: '#000000', accent: '#ff5c93', salon: '#ff8a3d' },
   },
   {
     id: 'nocturne',
@@ -83,7 +83,7 @@ export const BUILTIN_THEMES: readonly BuiltinTheme[] = [
       density: 'comfortable',
       dynamicAccent: false,
     },
-    vars: { bg: '#0a0a0c', accent: '#ff7a45', salon: '#c4b2ff' },
+    vars: { bg: '#0a0a0c', accent: '#ff7a45', salon: '#7fd4ff' },
   },
 ];
 

@@ -45,16 +45,16 @@ export async function blurredArtwork(
   coverId: string,
   opts: { blurPx: number; guard: LuminanceGuard },
 ): Promise<{ url: string; meanL: number } | null> {
-  const key = `${coverId}|${opts.blurPx}|${opts.guard.minL}-${opts.guard.maxL}-${opts.guard.maxC}`;
+  const key = `v2|${coverId}|${opts.blurPx}|${opts.guard.minL}-${opts.guard.maxL}-${opts.guard.maxC}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const req: BackdropRequest = {
     id: ++reqSeq,
     url: coverUrl(coverId, 96),
-    width: 320,
-    height: 200,
-    blur: Math.max(0, opts.blurPx / 4),
-    saturate: 1.4,
+    width: 480,
+    height: 300,
+    blur: Math.max(0, opts.blurPx / 3),
+    saturate: 1.2,
     guard: opts.guard,
   };
   const w = getWorker();

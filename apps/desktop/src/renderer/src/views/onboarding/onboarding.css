@@ -94,7 +94,7 @@
     color: var(--eu-warning);
   }
   .eu-onboarding__title {
-    font: var(--eu-display-weight) 26px/32px var(--eu-font-display);
+    font: var(--eu-display-weight) var(--eu-display-stretch) 26px/32px var(--eu-font-display);
     letter-spacing: -0.02em;
     text-align: center;
     text-wrap: balance;
@@ -351,7 +351,7 @@
     border-radius: 50%;
     background: var(--eu-fill-2);
     color: var(--eu-text-1);
-    font: 500 24px/1 var(--eu-font-display);
+    font: 500 var(--eu-display-stretch) 24px/1 var(--eu-font-display);
     font-variant-numeric: tabular-nums;
     transition:
       background-color var(--eu-dur-fast) var(--eu-ease),

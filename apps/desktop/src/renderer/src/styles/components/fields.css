@@ -445,7 +445,7 @@
     transition: background-color var(--eu-dur-fast) var(--eu-ease);
   }
   .eu-emoji-grid__item[data-kind='initial'] {
-    font: 700 14px/1 var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) 14px/1 var(--eu-font-display);
     color: var(--eu-text-2);
   }
   .eu-emoji-grid__item:hover {

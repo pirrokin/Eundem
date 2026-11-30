@@ -126,7 +126,7 @@
   .eu-fullscreen__title {
     overflow: hidden;
     color: var(--eu-text-1);
-    font: 700 24px/30px var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) 24px/30px var(--eu-font-display);
     white-space: nowrap;
     text-overflow: ellipsis;
   }

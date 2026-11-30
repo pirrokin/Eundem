@@ -121,7 +121,7 @@
     border-radius: 50%;
     background: var(--eu-avatar-bg);
     color: var(--eu-avatar-fg);
-    font: 700 calc(var(--_s, 24px) * 0.44) / 1 var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) calc(var(--_s, 24px) * 0.44) / 1 var(--eu-font-display);
   }
   .eu-avatar[data-size='16'] {
     --_s: 16px;
@@ -441,7 +441,7 @@
     color: var(--eu-text-2);
     font: var(--eu-type-label);
     letter-spacing: var(--eu-label-tracking);
-    text-transform: uppercase;
+    text-transform: none;
   }
   .eu-hero__title {
     display: -webkit-box;
@@ -572,11 +572,10 @@
   .eu-empty__icon {
     display: grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--eu-fill-2);
-    color: var(--eu-text-2);
+    /* Icône seule, sans pastille ronde derrière */
+    width: 40px;
+    height: 40px;
+    color: var(--eu-text-3);
   }
   .eu-empty__title {
     color: var(--eu-text-1);

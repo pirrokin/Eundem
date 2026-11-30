@@ -155,7 +155,7 @@ export function Lyrics({ variant, listenShortcut, emptyExtra, onSynced }: Lyrics
     return (
       <div className="eu-lyrics" data-variant={variant} data-plain="true">
         <div className="eu-lyrics__inner">
-          <p className="eu-lyrics__label">PAROLES NON SYNCHRONISÉES</p>
+          <p className="eu-lyrics__label">Paroles non synchronisées</p>
           <p className="eu-lyrics__plain">{q.data.plain}</p>
         </div>
       </div>

@@ -50,11 +50,11 @@ function useSalonStatus(): {
   const wsOpen = useWsOpen();
   if (!session || !wsOpen) return null;
   if (session.outputState === 'none') return null;
-  if (session.playback.status === 'error' && session.playback.error === 'sink-lost') return { key: 'offline', label: 'ENCEINTE DÉCONNECTÉE' };
-  if (session.outputState === 'offline' || session.outputState === 'busy') return { key: 'offline', label: 'ENCEINTE HORS LIGNE' };
+  if (session.playback.status === 'error' && session.playback.error === 'sink-lost') return { key: 'offline', label: 'Enceinte déconnectée' };
+  if (session.outputState === 'offline' || session.outputState === 'busy') return { key: 'offline', label: 'Enceinte hors ligne' };
   if (session.playback.status === 'playing' || session.playback.status === 'buffering' || session.playback.status === 'loading')
-    return { key: 'live', label: 'EN DIRECT' };
-  return { key: 'paused', label: 'EN PAUSE' };
+    return { key: 'live', label: 'En direct' };
+  return { key: 'paused', label: 'En pause' };
 }
 
 function HostStatus() {

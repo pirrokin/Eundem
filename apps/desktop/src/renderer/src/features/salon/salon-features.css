@@ -483,7 +483,7 @@
   .eu-salon-now__title {
     overflow: hidden;
     color: var(--eu-text-1);
-    font: 700 22px/28px var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) 22px/28px var(--eu-font-display);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -1086,7 +1086,7 @@
     font: var(--eu-type-lyrics);
   }
   .eu-lyrics[data-variant='panel'] .eu-lyrics__inner {
-    font: 700 22px/1.3 var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) 22px/1.3 var(--eu-font-display);
   }
   .eu-lyrics__line {
     margin: 0;
@@ -1206,11 +1206,11 @@
   .eu-lyrics__plain {
     margin: 0;
     color: var(--eu-text-1);
-    font: 600 18px/28px var(--eu-font-display);
+    font: 600 var(--eu-display-stretch) 18px/28px var(--eu-font-display);
     white-space: pre-wrap;
   }
   .eu-lyrics[data-variant='fullscreen'] .eu-lyrics__plain {
-    font: 600 24px/34px var(--eu-font-display);
+    font: 600 var(--eu-display-stretch) 24px/34px var(--eu-font-display);
   }
   .eu-lyrics__skeleton {
     display: flex;

@@ -168,7 +168,7 @@ function SalonBanner() {
   const offline = session.outputState === 'offline' || busy;
   const status = session.playback.status;
   const live = !!cur && status === 'playing';
-  const label = busy ? 'SALON · ENCEINTE OCCUPÉE' : offline ? 'SALON · ENCEINTE HORS LIGNE' : !cur ? 'SALON' : live ? 'SALON · EN DIRECT' : 'SALON · EN PAUSE';
+  const label = busy ? 'Salon · enceinte occupée' : offline ? 'Salon · enceinte hors ligne' : !cur ? 'Salon' : live ? 'Salon · en direct' : 'Salon · en pause';
   const offlineText = busy ? `${outName ?? "L'enceinte du Salon"} est occupée par une autre appli.` : "L'enceinte du Salon est hors ligne. La file est conservée.";
   const addedBy = cur?.origin === 'autoplay' ? 'Lecture auto' : cur?.addedBy ? (cur.addedBy.id === me?.id ? 'Toi' : cur.addedBy.name) : null;
   const goAdd = () => {

@@ -113,7 +113,7 @@ function RecentTracks() {
     let last: Bucket | null = null;
     return (data?.items ?? []).map((t: Track) => {
       const b = bucketOf(t.addedAt, now);
-      const divider = b !== last ? b.toUpperCase() : undefined;
+      const divider = b !== last ? b : undefined;
       last = b;
       return { key: t.id, track: t, divider };
     });

@@ -2,7 +2,7 @@
  * Sélecteur « Écouter sur » `.eu-output-picker` (DESIGN §7.3) — popover 340 px ancré à la pastille de contexte ou au
  * bouton de sortie (Ctrl+Maj+O) : `useUi().outputPicker` = rectangle d'ancrage.
  *  SUR CET APPAREIL : Ce PC (écoute perso) + « › » périphériques audio (setSinkId) ; désactivé en Mode Enceinte.
- *  SALON · FILE COMMUNE : les sorties `OutputDevice[]` ; la sortie qui joue = rejoindre ; une autre sortie = deux choix
+ *  Salon · file commune : les sorties `OutputDevice[]` ; la sortie qui joue = rejoindre ; une autre sortie = deux choix
  *  en ligne « Rejoindre le Salon (reste sur Hisense) » / « Déplacer le Salon ici… » (droit `output`, confirmation §10.5
  *  si quelqu'un d'autre écoute) ; aucune sortie choisie = la désigner directement.
  *  Mode Enceinte (appli Windows) et « Gérer les enceintes… ». Clavier : ↑/↓, Entrée, →/← (sous-liste), Échap.
@@ -223,7 +223,7 @@ export function OutputPicker({ anchor, onClose }: OutputPickerProps) {
         <>
           <button type="button" className="eu-output-picker__back" role="menuitem" onClick={() => setView('main')}>
             <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
-            <span>SORTIE AUDIO DE {thisDeviceLabel().toUpperCase()}</span>
+            <span>Sortie audio de {thisDeviceLabel()}</span>
           </button>
           <div role="menu" aria-label="Périphériques audio">
             {sinks === null && <p className="eu-output-picker__note">Recherche des périphériques…</p>}
@@ -242,8 +242,8 @@ export function OutputPicker({ anchor, onClose }: OutputPickerProps) {
         </>
       ) : (
         <>
-          <p className="eu-menu__label eu-output-picker__title">ÉCOUTER SUR</p>
-          <p className="eu-menu__label">SUR CET APPAREIL</p>
+          <p className="eu-menu__label eu-output-picker__title">Écouter sur</p>
+          <p className="eu-menu__label">Sur cet appareil</p>
           <div role="menu" aria-label="Sur cet appareil">
             <OptionRow
               icon={LocalIcon}
@@ -275,7 +275,7 @@ export function OutputPicker({ anchor, onClose }: OutputPickerProps) {
             />
           </div>
           <p className="eu-menu__label" data-tone="salon">
-            SALON · FILE COMMUNE
+            Salon · file commune
           </p>
           <div role="menu" aria-label="Salon, file commune">
             {!wsOpen && <p className="eu-output-picker__note" data-tone="warning">Serveur injoignable : les sorties du Salon sont indisponibles.</p>}

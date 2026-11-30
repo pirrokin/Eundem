@@ -19,7 +19,7 @@ import { builtinTheme } from '../../theme/builtin';
 import { contrastRatio, readableOn, rgbToHex } from '../../theme/color';
 import { downloadTheme, freeThemeId, pickThemeFile, slugify, snapshotTheme } from './themeIo';
 
-const ACCENTS = ['#8fa8ff', '#d70f2c', '#3ddc97', '#ff5c93', '#ff7a45', '#feca57', '#48dbfb', '#a29bfe'];
+const ACCENTS = ['#f4f3ef', '#ffd84d', '#ff5c93', '#e879f9', '#3ddc97', '#48dbfb', '#7aa2ff', '#c8f169'];
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -244,7 +244,7 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
                 className="eu-input"
                 data-mono
                 aria-label="Accent (hexadécimal)"
-                placeholder={vars.accent || '#8fa8ff'}
+                placeholder={vars.accent || '#f4f3ef'}
                 value={hexDraft}
                 maxLength={7}
                 spellCheck={false}
@@ -256,7 +256,7 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
                 type="color"
                 className="eu-theme-editor__color"
                 aria-label="Choisir l'accent"
-                value={/^#[0-9a-f]{6}$/i.test(accent) ? accent : '#8fa8ff'}
+                value={/^#[0-9a-f]{6}$/i.test(accent) ? accent : '#f4f3ef'}
                 onChange={(e) => {
                   setHexDraft(e.target.value);
                   set({ accent: e.target.value, dynamicAccent: false });
@@ -353,21 +353,20 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
               value={user.fontText === 'system' ? 'system' : 'inter'}
               onChange={(v) => set({ fontText: v })}
               options={[
-                { value: 'inter', label: 'Inter' },
+                { value: 'inter', label: 'Archivo' },
                 { value: 'system', label: 'Système (Segoe UI)' },
               ]}
             />
           </Field>
-          <Field label="Police des titres" inline>
+          <Field label="Titres" inline>
             <Select
-              label="Police des titres"
+              label="Titres"
               size="sm"
-              value={user.fontDisplay === 'inter' ? 'inter' : user.fontDisplay === 'bricolage' ? 'bricolage' : 'theme'}
+              value={user.fontDisplay === 'inter' ? 'inter' : 'theme'}
               onChange={(v) => set({ fontDisplay: v === 'theme' ? undefined : v })}
               options={[
-                { value: 'theme', label: 'Celle du thème' },
-                { value: 'bricolage', label: 'Bricolage Grotesque' },
-                { value: 'inter', label: 'Inter' },
+                { value: 'theme', label: 'Ceux du thème' },
+                { value: 'inter', label: 'Largeur normale' },
               ]}
             />
           </Field>

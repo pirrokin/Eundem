@@ -8,7 +8,7 @@
   }
   :root[data-viewport='mobile'] .eu-home__greeting {
     margin: 0 0 20px;
-    font: 800 28px/1.15 var(--eu-font-display);
+    font: 800 var(--eu-display-stretch) 28px/1.15 var(--eu-font-display);
   }
   .eu-home__skeleton-title {
     margin-bottom: 16px;
@@ -32,10 +32,8 @@
     min-height: 160px;
     margin-bottom: var(--eu-section-gap, 40px);
     padding: 24px;
-    border: 1px solid var(--eu-border);
-    border-left: 3px solid var(--eu-salon);
     border-radius: var(--eu-island-radius);
-    background: var(--eu-panel-bg);
+    background: var(--eu-fill-1);
   }
   .eu-salon-banner[data-state='offline'] {
     border-left-color: var(--eu-warning);
@@ -91,7 +89,7 @@
   .eu-salon-banner__title {
     overflow: hidden;
     color: var(--eu-text-1);
-    font: 700 22px/28px var(--eu-font-display);
+    font: 700 var(--eu-display-stretch) 22px/28px var(--eu-font-display);
     white-space: nowrap;
     text-overflow: ellipsis;
   }

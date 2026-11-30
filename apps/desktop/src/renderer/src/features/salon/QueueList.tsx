@@ -410,7 +410,7 @@ export function SalonQueueList({ variant }: SalonQueueListProps) {
       return (
         <div key={row.key} className="eu-fair-round" data-round={row.round} role="presentation">
           <span className="eu-fair-round__label">
-            TOUR {row.round}
+            Tour {row.round}
             {row.names.length > 0 && <span className="eu-fair-round__names"> · {row.names.join(', ')}</span>}
           </span>
         </div>

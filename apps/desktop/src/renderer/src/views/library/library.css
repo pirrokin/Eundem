@@ -34,7 +34,7 @@
     width: 100%;
   }
   :root[data-viewport='mobile'] .eu-hero__title {
-    font: 800 24px/1.15 var(--eu-font-display);
+    font: 800 var(--eu-display-stretch) 24px/1.15 var(--eu-font-display);
   }
   :root[data-viewport='mobile'] .eu-list-panel {
     margin: 0 calc(-1 * var(--eu-page-pad-x) + 4px);
@@ -76,7 +76,7 @@
     color: var(--eu-text-3);
     font: var(--eu-type-label);
     letter-spacing: var(--eu-label-tracking);
-    text-transform: uppercase;
+    text-transform: none;
     background: var(--eu-bg);
   }
   .eu-lib-list__row {
@@ -201,7 +201,7 @@
     margin-top: calc(-1 * var(--eu-content-top, 0px));
   }
   :root[data-viewport='mobile'] .eu-artist__name {
-    font: 800 32px/1.1 var(--eu-font-display);
+    font: 800 var(--eu-display-stretch) 32px/1.1 var(--eu-font-display);
   }
 
   /* --------------------------------------------------------------- Artistes */
@@ -344,7 +344,7 @@
   .eu-genre-tile__name {
     overflow: hidden;
     color: #fff;
-    font: 800 20px/1.15 var(--eu-font-display);
+    font: 800 var(--eu-display-stretch) 20px/1.15 var(--eu-font-display);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -410,7 +410,7 @@
     color: var(--eu-accent-contrast);
     font: 700 10px/1 var(--eu-font-text);
     letter-spacing: 0.06em;
-    text-transform: uppercase;
+    text-transform: none;
     box-shadow: var(--eu-shadow-1);
   }
 
