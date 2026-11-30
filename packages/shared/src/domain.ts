@@ -13,8 +13,12 @@ export interface Profile {
   name: string;
   /** Couleur d'avatar (#rrggbb). */
   color: string;
-  /** Emoji d'avatar facultatif (sinon initiales). */
+  /** Ancien emoji d'avatar : plus affiché (gardé pour la compatibilité des anciens clients). */
   emoji: string | null;
+  /** Photo de profil (identifiant d'image, servie par /api/covers/:id) ; null = initiale sur la couleur. */
+  avatarId: string | null;
+  /** Petite phrase de statut (60 caractères max.), affichée sous le prénom. */
+  tagline: string | null;
   isAdmin: boolean;
   createdAt: number;
 }
@@ -25,6 +29,8 @@ export interface ProfileRef {
   name: string;
   color: string;
   emoji: string | null;
+  /** Photo de profil (absente dans les états enregistrés par d'anciennes versions). */
+  avatarId?: string | null;
 }
 
 /* --------------------------------------------------------------- Pochettes */

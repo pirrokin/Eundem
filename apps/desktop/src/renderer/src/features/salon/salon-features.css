@@ -631,6 +631,14 @@
     color: var(--eu-text-3);
     font: var(--eu-type-caption);
   }
+  .eu-presence__tagline {
+    overflow: hidden;
+    color: var(--eu-text-2);
+    font: var(--eu-type-caption);
+    font-style: italic;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   /* ============================================================ Sélecteur de sortie */
   .eu-output-picker {
@@ -825,6 +833,13 @@
     padding: 10px 10px 10px 16px;
     border-radius: var(--eu-r-sm);
     background: var(--eu-fill-1);
+  }
+  .eu-output-picker__speaker:has(.eu-output-picker__listen-volume) {
+    flex-wrap: wrap;
+  }
+  .eu-output-picker__listen-volume {
+    flex-basis: 100%;
+    accent-color: var(--eu-salon);
   }
   .eu-output-picker__speaker > svg {
     flex-shrink: 0;

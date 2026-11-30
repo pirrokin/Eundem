@@ -1,10 +1,11 @@
 /**
- * Avatars (DESIGN §5.13, §5.11) : `.eu-avatar[data-size]` (couleur du profil, emoji à 55 % ou initiale) et
+ * Avatars (DESIGN §5.13, §5.11) : `.eu-avatar[data-size]` (photo du profil, sinon initiale sur sa couleur ; icône pour
+ * la lecture automatique) et
  * `.eu-avatar-stack` (chevauchement -6 px, 3 max + « +N »).
  */
-import type { CSSProperties, MouseEvent, ReactNode } from 'react';
-import { Lock } from 'lucide-react';
-import type { ProfileRef } from '@eundem/shared';
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { Lock, type LucideIcon } from 'lucide-react';
+import { coverSizeFor, coverUrl } from '../lib/api';
 import { cx } from '../lib/dom';
 import { initialOf } from '../lib/format';
 import { readableOn } from '../theme/color';
@@ -12,7 +13,9 @@ import { readableOn } from '../theme/color';
 export type AvatarSize = 16 | 18 | 20 | 24 | 28 | 32 | 36 | 40 | 64 | 72 | 96;
 
 export interface AvatarProps {
-  profile: Pick<ProfileRef, 'name' | 'color' | 'emoji'> | null | undefined;
+  profile: { name: string; color: string; avatarId?: string | null } | null | undefined;
+  /** Icône à la place de l'initiale (ex. Sparkles pour la lecture automatique). */
+  icon?: LucideIcon;
   size?: AvatarSize;
   /** Cadenas (profil admin). */
   admin?: boolean;
@@ -26,7 +29,9 @@ export interface AvatarProps {
   style?: CSSProperties;
 }
 
-export function Avatar({ profile, size = 24, admin, badge, title, decorative, className, style }: AvatarProps) {
+export function Avatar({ profile, size = 24, icon: Icon, admin, badge, title, decorative, className, style }: AvatarProps) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const photo = profile?.avatarId && broken !== profile.avatarId ? profile.avatarId : null;
   const color = profile?.color && /^#[0-9a-f]{6}$/i.test(profile.color) ? profile.color : '#8395a7';
   const label = profile?.name ?? "Quelqu'un";
   return (
@@ -39,10 +44,10 @@ export function Avatar({ profile, size = 24, admin, badge, title, decorative, cl
       data-tooltip={title}
       style={{ ...style, ['--eu-avatar-bg' as string]: color, ['--eu-avatar-fg' as string]: readableOn(color) }}
     >
-      {profile?.emoji ? (
-        <span className="eu-avatar__emoji" aria-hidden="true">
-          {profile.emoji}
-        </span>
+      {photo ? (
+        <img className="eu-avatar__photo" src={coverUrl(photo, coverSizeFor(size))} alt="" draggable={false} onError={() => setBroken(photo)} />
+      ) : Icon ? (
+        <Icon className="eu-avatar__icon" size={Math.round(size * 0.55)} strokeWidth={2} aria-hidden="true" />
       ) : (
         <span className="eu-avatar__initial" aria-hidden="true">
           {initialOf(label)}
@@ -60,7 +65,7 @@ export function Avatar({ profile, size = 24, admin, badge, title, decorative, cl
 }
 
 export interface AvatarStackProps {
-  profiles: ReadonlyArray<Pick<ProfileRef, 'id' | 'name' | 'color' | 'emoji'>>;
+  profiles: ReadonlyArray<{ id: string; name: string; color: string; avatarId?: string | null }>;
   size?: 20 | 24 | 32;
   max?: number;
   /** Clic → popover de présence. */

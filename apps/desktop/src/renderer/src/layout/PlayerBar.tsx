@@ -23,6 +23,7 @@ import {
   Volume1,
   Volume2,
   VolumeX,
+  Sparkles,
 } from 'lucide-react';
 import { Avatar } from '../components/Avatar';
 import { IconButton, PlayButton } from '../components/Button';
@@ -68,7 +69,8 @@ function NowPlaying({ view, compact }: { view: PlayerView; compact?: boolean }) 
         <Cover key={t.id} coverId={t.coverId} colors={t.colors} size={52} radius="sm" className="eu-player-bar__cover" transitionName="eu-now-art" />
         {view.context === 'salon' && view.entry && (
           <Avatar
-            profile={view.addedBy ?? { name: 'Lecture auto', color: '#8395a7', emoji: '✨' }}
+            profile={view.addedBy ?? { name: 'Lecture auto', color: '#8395a7' }}
+            icon={view.addedBy ? undefined : Sparkles}
             size={18}
             className="eu-player-bar__added-by"
             title={view.addedBy ? `Ajouté par ${view.addedBy.name}` : 'Lecture auto'}

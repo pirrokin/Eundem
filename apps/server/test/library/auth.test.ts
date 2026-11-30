@@ -5,7 +5,8 @@ import { kvGet } from '../../src/db/kv.js';
 import { ADMIN_PIN_KEY, ADMIN_TOKENS_KEY } from '../../src/library/auth.js';
 import { PROFILE_PALETTE } from '../../src/library/profiles.js';
 import { SETTINGS_KEY } from '../../src/library/settings.js';
-import { createTestServer, removeDir, tempDir, testConfig, type TestServer } from './helpers.js';
+import sharp from 'sharp';
+import { createTestServer, multipartPayload, removeDir, tempDir, testConfig, type TestServer } from './helpers.js';
 
 describe('profils, PIN et jetons admin', () => {
   let dir: string;
@@ -134,6 +135,39 @@ describe('profils, PIN et jetons admin', () => {
     const stored = kvGet<Array<{ hash: string; profileId: string }>>(server.ctx.db, ADMIN_TOKENS_KEY)!;
     expect(stored.some((t) => t.profileId === lea.id)).toBe(false);
     expect(server.ctx.auth.isAdminToken(admin.token)).toBe(true);
+  });
+
+  it('profil personnalisé : statut, photo envoyée puis retirée, gardée par le ménage des pochettes', async () => {
+    const first = await inject('POST', '/api/setup', { profile: { name: 'Kinam', tagline: 'Hôte du salon' }, pin: null });
+    const { profile, admin } = first.json() as { profile: Profile; admin: AdminUnlockResult };
+    expect(profile.tagline).toBe('Hôte du salon');
+    const lea = (await inject('POST', '/api/profiles', { name: 'Léa', tagline: '  En boucle  sur la synthwave ' })).json() as Profile;
+    expect(lea).toMatchObject({ tagline: 'En boucle sur la synthwave', avatarId: null });
+    expect((await inject('PATCH', `/api/profiles/${lea.id}`, { tagline: 'x'.repeat(61) }, { 'x-eundem-profile': lea.id })).statusCode).toBe(400);
+    expect((await inject('PATCH', `/api/profiles/${lea.id}`, { avatarId: 'abc' }, { 'x-eundem-profile': lea.id })).statusCode).toBe(400);
+
+    const png = await sharp({ create: { width: 64, height: 48, channels: 3, background: '#cc3366' } }).png().toBuffer();
+    const send = (id: string, data: Buffer, headers: Record<string, string>) => {
+      const { payload, headers: mh } = multipartPayload([{ name: 'file', filename: 'moi.png', type: 'image/png', data }]);
+      return server.app.inject({ method: 'POST', url: `/api/profiles/${id}/avatar`, payload, headers: { ...mh, ...headers } });
+    };
+    // Profil d'autrui : admin requis.
+    expect((await send(profile.id, png, { 'x-eundem-profile': lea.id })).statusCode).toBe(401);
+    expect((await send(lea.id, Buffer.from('pas une image'), { 'x-eundem-profile': lea.id })).statusCode).toBe(400);
+    const huge = await send(lea.id, Buffer.alloc(8 * 1024 * 1024 + 10), { 'x-eundem-profile': lea.id });
+    expect(huge.statusCode).toBe(413);
+    expect(huge.body).toContain('Image trop lourde');
+    const res = await send(lea.id, png, { 'x-eundem-profile': lea.id });
+    expect(res.statusCode, res.body).toBe(200);
+    const withPhoto = res.json() as Profile;
+    expect(withPhoto.avatarId).toMatch(/\S+/);
+    expect((await inject('GET', `/api/covers/${withPhoto.avatarId}?size=64`)).statusCode).toBe(200);
+    expect(await server.lib.covers.cleanupOrphans(Date.now() + 365 * 24 * 3600 * 1000)).toBe(0);
+    expect((await send(lea.id, png, { 'x-eundem-admin': admin.token })).statusCode).toBe(200);
+
+    const removed = (await inject('PATCH', `/api/profiles/${lea.id}`, { avatarId: null }, { 'x-eundem-profile': lea.id })).json() as Profile;
+    expect(removed.avatarId).toBeNull();
+    expect(removed.tagline).toBe('En boucle sur la synthwave');
   });
 
   it('profils : permissions, unicité, dernier admin protégé', async () => {

@@ -180,6 +180,20 @@ export async function request<T>(method: string, path: string, opts: RequestOpti
 
 const enc = encodeURIComponent;
 
+/** Photo de profil (multipart, champ « file ») : renvoie le profil à jour. */
+async function uploadAvatar(id: ID, file: File): Promise<ApiRes<'POST /api/profiles/:id/avatar'>> {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  let res: Response;
+  try {
+    res = await fetch(buildUrl(`/api/profiles/${enc(id)}/avatar`, undefined, config.baseUrl), { method: 'POST', headers: headers(false), body: form });
+  } catch {
+    throw new ApiError('network', undefined, 0);
+  }
+  if (!res.ok) throw await errorFromResponse(res);
+  return (await res.json()) as ApiRes<'POST /api/profiles/:id/avatar'>;
+}
+
 export interface UploadOptions {
   zoneId?: ID | null;
   onProgress?: (loaded: number, total: number) => void;
@@ -233,6 +247,7 @@ export const api = {
     update: (id: ID, body: UpdateProfileBody) =>
       request<ApiRes<'PATCH /api/profiles/:id'>>('PATCH', `/api/profiles/${enc(id)}`, { body }),
     remove: (id: ID) => request<ApiRes<'DELETE /api/profiles/:id'>>('DELETE', `/api/profiles/${enc(id)}`),
+    uploadAvatar,
   },
 
   admin: {

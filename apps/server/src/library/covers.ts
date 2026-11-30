@@ -187,7 +187,8 @@ export class CoverStore {
          WHERE c.created_at < ?
            AND NOT EXISTS (SELECT 1 FROM tracks t WHERE t.cover_id = c.id)
            AND NOT EXISTS (SELECT 1 FROM albums a WHERE a.cover_id = c.id)
-           AND NOT EXISTS (SELECT 1 FROM artists ar WHERE ar.cover_id = c.id)`,
+           AND NOT EXISTS (SELECT 1 FROM artists ar WHERE ar.cover_id = c.id)
+           AND NOT EXISTS (SELECT 1 FROM profiles p WHERE p.avatar_id = c.id)`,
       )
       .all(now - ORPHAN_GRACE_MS) as Array<{ id: string; path: string }>;
     if (rows.length === 0) return 0;

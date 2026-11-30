@@ -181,6 +181,12 @@
     display: flex;
     justify-content: center;
   }
+  .eu-profile-form__hint {
+    margin: 0;
+    color: var(--eu-text-3);
+    font-size: 12px;
+    text-align: center;
+  }
 
   /* « Qui écoute ? » : avatars 96 en grille centrée (gap 32) */
   .eu-profile-picker {

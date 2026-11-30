@@ -97,9 +97,11 @@ export interface CreateProfileBody {
   name: string;
   color?: string;
   emoji?: string | null;
+  tagline?: string | null;
 }
 
-export type UpdateProfileBody = Partial<CreateProfileBody> & { isAdmin?: boolean };
+/** `avatarId: null` retire la photo (elle s'envoie par POST /api/profiles/:id/avatar). */
+export type UpdateProfileBody = Partial<CreateProfileBody> & { isAdmin?: boolean; avatarId?: null };
 
 export interface FirstSetupBody {
   /** Premier profil, créé admin. */
@@ -207,6 +209,8 @@ export interface ApiRoutes {
   'POST /api/profiles': { body: CreateProfileBody; res: Profile };
   'PATCH /api/profiles/:id': { body: UpdateProfileBody; res: Profile; note: 'isAdmin ou profil d’autrui → admin' };
   'DELETE /api/profiles/:id': { res: { ok: true }; admin: true };
+  /** Photo de profil (multipart, champ « file », image ≤ 8 Mo, recadrée en carré à l'affichage). */
+  'POST /api/profiles/:id/avatar': { res: Profile; note: 'profil d’autrui → admin' };
 
   'POST /api/admin/unlock': { body: AdminUnlockBody; res: AdminUnlockResult };
   'PUT /api/admin/pin': { body: { pin: string | null }; res: { ok: true }; admin: true };

@@ -406,6 +406,26 @@
   .eu-swatch:hover {
     transform: scale(1.08);
   }
+  /* Couleur libre : sélecteur natif invisible posé sur la pastille */
+  .eu-swatch--custom {
+    position: relative;
+    overflow: hidden;
+    background: conic-gradient(#ff6b6b, #feca57, #1dd1a1, #48dbfb, #5f27cd, #ff7eb6, #ff6b6b);
+    color: #fff;
+    cursor: pointer;
+  }
+  .eu-swatch--custom > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .eu-swatch--custom:focus-within {
+    outline: 2px solid var(--eu-accent);
+    outline-offset: 2px;
+  }
   .eu-swatch[aria-checked='true'] {
     box-shadow:
       0 0 0 2px var(--eu-bg-elevated),

@@ -156,10 +156,12 @@
   .eu-avatar[data-size='96'] {
     --_s: 96px;
   }
-  .eu-avatar__emoji {
-    font-size: calc(var(--_s, 24px) * 0.55);
-    line-height: 1;
-    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  .eu-avatar__photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    user-select: none;
   }
   .eu-avatar__badge {
     position: absolute;

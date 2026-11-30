@@ -1,4 +1,4 @@
-/** Choix proposés pour les profils (DESIGN §5.13, §6.15) : 12 couleurs, grille d'emojis 8×6. */
+/** Choix proposés pour les profils (DESIGN §5.13, §6.15) : 12 couleurs (plus une couleur libre dans les réglages). */
 
 export const PROFILE_COLORS = [
   '#ff6b6b',
@@ -13,15 +13,6 @@ export const PROFILE_COLORS = [
   '#ff7eb6',
   '#c8d6e5',
   '#8395a7',
-] as const;
-
-export const PROFILE_EMOJIS = [
-  '😀', '😎', '🤓', '🥳', '😺', '🐶', '🦊', '🐼',
-  '🐨', '🦁', '🐯', '🐸', '🐵', '🐧', '🦉', '🦄',
-  '🐙', '🦋', '🐢', '🐬', '🌵', '🌻', '🍄', '🌈',
-  '⭐', '🔥', '⚡', '❄️', '🌙', '☀️', '🍕', '🍩',
-  '🍓', '🥑', '🎸', '🎧', '🎹', '🥁', '🎤', '🎷',
-  '⚽', '🏀', '🎮', '🚀', '🛹', '🎨', '📚', '👑',
 ] as const;
 
 /** Couleur suivante non utilisée (repli : au hasard). */

@@ -29,6 +29,8 @@ interface ProfilesState {
   lock(): void;
   create(body: CreateProfileBody): Promise<Profile>;
   update(id: string, body: UpdateProfileBody): Promise<Profile>;
+  /** Photo de profil envoyée au serveur. */
+  uploadAvatar(id: string, file: File): Promise<Profile>;
   remove(id: string): Promise<void>;
   /** Après POST /api/setup : profil admin + jeton. */
   adoptSetup(profile: Profile, admin: { token: string; expiresAt: number }): void;
@@ -74,7 +76,7 @@ export const useProfiles = create<ProfilesState>()((set, get) => ({
       set({ profiles, loaded: true, loading: false });
       if (cur && !stillThere) get().signOut();
       const me = profiles.find((p) => p.id === get().currentId);
-      if (me) setSetting('profile.cache', { id: me.id, name: me.name, color: me.color, emoji: me.emoji, isAdmin: me.isAdmin });
+      if (me) setSetting('profile.cache', { id: me.id, name: me.name, color: me.color, emoji: null, avatarId: me.avatarId ?? null, isAdmin: me.isAdmin });
       return profiles;
     } catch (err) {
       set({ loading: false, error: err instanceof Error ? err.message : String(err) });
@@ -91,7 +93,7 @@ export const useProfiles = create<ProfilesState>()((set, get) => ({
     setSetting('profile.id', profileId);
     setSetting('profile.lastId', profileId);
     setSetting('admin.token', admin);
-    if (me) setSetting('profile.cache', { id: me.id, name: me.name, color: me.color, emoji: me.emoji, isAdmin: me.isAdmin });
+    if (me) setSetting('profile.cache', { id: me.id, name: me.name, color: me.color, emoji: null, avatarId: me.avatarId ?? null, isAdmin: me.isAdmin });
     sync(profileId, admin);
     if (prev !== profileId) queryClient.clear();
   },
@@ -130,6 +132,12 @@ export const useProfiles = create<ProfilesState>()((set, get) => ({
     return profile;
   },
 
+  async uploadAvatar(id, file) {
+    const profile = await api.profiles.uploadAvatar(id, file);
+    set((s) => ({ profiles: s.profiles.map((p) => (p.id === id ? profile : p)) }));
+    return profile;
+  },
+
   async remove(id) {
     await api.profiles.remove(id);
     set((s) => ({ profiles: s.profiles.filter((p) => p.id !== id) }));
@@ -157,7 +165,7 @@ function cachedAsProfile(id: string | null): Profile | null {
   if (!id) return null;
   if (cachedMemo.id === id) return cachedMemo.value;
   const c = getSetting('profile.cache');
-  const value: Profile | null = c && c.id === id ? { ...c, createdAt: 0 } : null;
+  const value: Profile | null = c && c.id === id ? { ...c, avatarId: c.avatarId ?? null, tagline: null, createdAt: 0 } : null;
   cachedMemo = { id, value };
   return value;
 }
@@ -192,7 +200,7 @@ export function useIsAdmin(): boolean {
 }
 
 export function profileRef(p: Profile | null): ProfileRef | null {
-  return p ? { id: p.id, name: p.name, color: p.color, emoji: p.emoji } : null;
+  return p ? { id: p.id, name: p.name, color: p.color, emoji: p.emoji, avatarId: p.avatarId ?? null } : null;
 }
 
 /** Demander « Qui écoute ? » au démarrage. */

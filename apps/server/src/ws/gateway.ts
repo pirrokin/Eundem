@@ -20,6 +20,7 @@ import type {
 import { PROTOCOL_VERSION } from '@eundem/shared';
 import type { Actor, AppContext } from '../context.js';
 import { isEundemError } from '../errors.js';
+import { profileRef } from '../library/profiles.js';
 import type { OutputManager } from '../outputs/manager.js';
 import type { SessionRuntime } from '../session/service.js';
 import { parseSessionCommand } from '../session/validate.js';
@@ -80,7 +81,7 @@ interface Conn {
 const EMPTY_STATS: LibraryStats = { tracks: 0, albums: 0, artists: 0, genres: 0, playlists: 0, durationMs: 0, sizeBytes: 0 };
 
 function toRef(p: Profile | null): ProfileRef | null {
-  return p ? { id: p.id, name: p.name, color: p.color, emoji: p.emoji } : null;
+  return p ? profileRef(p) : null;
 }
 
 function rawToText(data: unknown): string | null {

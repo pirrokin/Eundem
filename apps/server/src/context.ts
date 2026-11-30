@@ -41,6 +41,8 @@ export interface ProfileService {
   count(): number;
   create(input: CreateProfileBody & { isAdmin?: boolean }): Profile;
   update(id: string, patch: UpdateProfileBody): Profile;
+  /** Photo de profil (identifiant d'image du magasin de pochettes) ou null. */
+  setAvatar(id: string, avatarId: string | null): Profile;
   remove(id: string): void;
 }
 

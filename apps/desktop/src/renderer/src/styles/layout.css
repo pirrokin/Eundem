@@ -234,6 +234,42 @@
   }
 
   /* Champ « Rechercher » (bouton qui mène à la vue Recherche) */
+  /* Écoute perso : « Rejoindre le Salon » bien visible sous l'entrée Salon */
+  .eu-sidebar__join {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    margin: 4px 0 2px;
+    padding: 0 12px;
+    border-radius: var(--eu-r-pill);
+    background: var(--eu-salon);
+    color: var(--eu-salon-contrast);
+    font: 600 13px/1 var(--eu-font-text);
+    transition: background var(--eu-dur-fast) var(--eu-ease), transform var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-sidebar__join:hover {
+    background: color-mix(in oklab, var(--eu-salon) 90%, #fff);
+  }
+  .eu-sidebar__join:active {
+    transform: scale(0.98);
+  }
+  .eu-sidebar__join:focus-visible {
+    outline: 2px solid var(--eu-salon);
+    outline-offset: 2px;
+  }
+  .eu-sidebar__join > span:first-of-type {
+    flex: 1;
+    text-align: left;
+  }
+  .eu-sidebar__join-count {
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: var(--eu-r-pill);
+    background: color-mix(in srgb, var(--eu-salon-contrast) 18%, transparent);
+    font-size: 11px;
+    text-align: center;
+  }
   .eu-sidebar__search {
     width: 100%;
     margin-bottom: 12px;

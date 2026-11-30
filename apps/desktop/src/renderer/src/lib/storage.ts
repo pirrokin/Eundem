@@ -68,7 +68,7 @@ export interface SettingsSchema {
   'device.name': string;
   'profile.id': string | null;
   /** Dernier profil connu (affichage hors ligne). */
-  'profile.cache': { id: string; name: string; color: string; emoji: string | null; isAdmin: boolean } | null;
+  'profile.cache': { id: string; name: string; color: string; emoji: string | null; avatarId?: string | null; isAdmin: boolean } | null;
   'profile.lastId': string | null;
   'admin.token': AdminTokenRecord | null;
   /** Demander « Qui écoute ? » à chaque démarrage. */
@@ -91,6 +91,12 @@ export interface SettingsSchema {
   'salon.lastVolume': number;
   /** Mode Discret : toasts d'activité réduits à ce qui te concerne. */
   'salon.discreet': boolean;
+  /** « Écouter aussi ici » : cet appareil suit le Salon en plus de l'enceinte (casque…). */
+  'salon.listenHere': boolean;
+  /** Avance de cette écoute, ms (0–500), pour compenser un casque Bluetooth. */
+  'salon.listenLatencyMs': number;
+  /** Volume de cette écoute (0–1), indépendant du volume du Salon. */
+  'salon.listenVolume': number;
   /** Décalage des paroles synchronisées, ms, par identifiant de morceau (DESIGN §6.14, pas de 100 ms). */
   'lyrics.offsets': Record<string, number>;
 

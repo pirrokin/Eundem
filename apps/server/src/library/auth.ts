@@ -10,6 +10,7 @@ import type { FastifyRequest } from 'fastify';
 import { HEADER_ADMIN, HEADER_PROFILE, type AdminUnlockResult, type Profile } from '@eundem/shared';
 import type { Actor, AppContext, AuthService } from '../context.js';
 import { kvDelete, kvGet, kvSet } from '../db/kv.js';
+import { profileRef } from './profiles.js';
 import { adminRequired, badRequest, forbidden, notFound } from '../errors.js';
 
 export const ADMIN_TOKENS_KEY = 'admin.tokens';
@@ -119,7 +120,7 @@ export function createAuthService(ctx: AppContext): AuthServiceImpl {
     actorFrom(req): Actor {
       const profile = profileFrom(req);
       return {
-        profile: profile ? { id: profile.id, name: profile.name, color: profile.color, emoji: profile.emoji } : null,
+        profile: profile ? profileRef(profile) : null,
         isAdmin: isAdminToken(adminTokenFrom(req)),
         clientId: null,
       };

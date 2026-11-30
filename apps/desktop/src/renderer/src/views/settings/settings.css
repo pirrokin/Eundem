@@ -330,7 +330,49 @@
     padding: 16px 0 12px;
   }
   .eu-settings__profile-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
     padding-top: 4px;
+  }
+  .eu-settings__avatar-button {
+    position: relative;
+    border-radius: 50%;
+  }
+  .eu-settings__avatar-button:focus-visible {
+    outline: 2px solid var(--eu-accent);
+    outline-offset: 3px;
+  }
+  .eu-settings__avatar-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+    opacity: 0;
+    transition: opacity var(--eu-dur-fast) var(--eu-ease);
+  }
+  .eu-settings__avatar-button:not(:disabled):hover .eu-settings__avatar-overlay,
+  .eu-settings__avatar-button:focus-visible .eu-settings__avatar-overlay {
+    opacity: 1;
+  }
+  .eu-settings__avatar-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .eu-settings__profile-tagline {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--eu-text-3);
+    font: var(--eu-type-caption, 400 11px/14px var(--eu-font-text));
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .eu-settings__profile-fields {
     display: flex;

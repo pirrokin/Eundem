@@ -11,8 +11,9 @@
 import './salon.css';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Cast, ListPlus, MoreHorizontal, QrCode as QrIcon, Server, Speaker, TriangleAlert } from 'lucide-react';
+import { Cast, Headphones, ListPlus, LogIn, MoreHorizontal, QrCode as QrIcon, Server, Speaker, TriangleAlert } from 'lucide-react';
 import type { OutputDevice } from '@eundem/shared';
+import { AvatarStack } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { Banner, EmptyState } from '../../components/Feedback';
 import { Segmented } from '../../components/Field';
@@ -23,7 +24,7 @@ import { useElementWidth } from '../../lib/hooks';
 import { rectOf } from '../../lib/ui-types';
 import { useWsOpen } from '../../state/connection';
 import { salonCommand, usePlayer } from '../../state/player';
-import { outputHostName, shortOutputName, useActiveOutput, useSalon, useSalonCan } from '../../state/salon';
+import { outputHostName, shortOutputName, useActiveOutput, usePresence, useSalon, useSalonCan } from '../../state/salon';
 import { speakerOutputId, useSpeaker } from '../../state/speaker';
 import { usePageArt } from '../../state/theme';
 import { customDialog, toast, useUi } from '../../state/ui';
@@ -154,6 +155,36 @@ function SalonHeader({ mobile }: { mobile: boolean }) {
 
 /* ------------------------------------------------------------------------------ Bandeaux */
 
+/** Écoute perso : grande carte « Rejoindre le Salon » (bien plus visible qu'un bandeau d'information). */
+function JoinSalonCard() {
+  const presence = usePresence();
+  const output = useActiveOutput();
+  const playing = useSalon((s) => s.session?.playback.status === 'playing');
+  const track = useSalon((s) => s.session?.current?.track ?? null);
+  const where = output ? ` sur ${shortOutputName(output.name)}` : '';
+  const people = presence.people.length;
+  return (
+    <section className="eu-salon__join" aria-labelledby="eu-salon-join-title">
+      <span className="eu-salon__join-icon" aria-hidden="true">
+        <Headphones size={26} strokeWidth={1.75} />
+      </span>
+      <div className="eu-salon__join-text">
+        <h2 id="eu-salon-join-title" className="eu-salon__join-title">
+          Tu écoutes en perso
+        </h2>
+        <p className="eu-salon__join-detail">
+          {track && playing ? `En ce moment${where} : ${quote(track.title)} · ${track.artist}. ` : ''}
+          Rejoins le Salon pour entendre la même musique que tout le monde et piloter la file commune.
+        </p>
+      </div>
+      {people > 0 && <AvatarStack profiles={presence.people} size={32} label={`${people} à l'écoute dans le Salon`} />}
+      <Button variant="salon" icon={LogIn} className="eu-salon__join-button" onClick={() => usePlayer.getState().setContext('salon')}>
+        Rejoindre le Salon
+      </Button>
+    </section>
+  );
+}
+
 function SalonBanners() {
   const ctx = usePlayer((s) => s.context);
   const session = useSalon((s) => s.session);
@@ -164,20 +195,7 @@ function SalonBanners() {
   const wsOpen = useWsOpen();
   if (!session || !wsOpen) return null;
   const banners = [];
-  if (ctx === 'local') {
-    banners.push(
-      <Banner
-        key="local"
-        kind="info"
-        action={{
-          label: 'Rejoindre le Salon',
-          onClick: () => usePlayer.getState().setContext('salon'),
-        }}
-      >
-        Tu écoutes en perso.
-      </Banner>,
-    );
-  }
+  if (ctx === 'local') banners.push(<JoinSalonCard key="local" />);
   const name = output ? shortOutputName(output.name) : 'Enceinte';
   const host = output ? (outputHostName(output.name) ?? 'son hôte') : 'son hôte';
   const other = devices.find((d) => d.online && d.id !== session.outputId);

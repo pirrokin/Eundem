@@ -17,6 +17,7 @@ import { getSettingOr, useSetting } from '../../../lib/storage';
 import { useConnection } from '../../../state/connection';
 import { currentProfile } from '../../../state/profiles';
 import { toast } from '../../../state/ui';
+import { isNewerVersion } from '../../../app/updateNotice';
 import { SettingGroup, SettingRow, TextSetting } from '../parts';
 
 function ServerAddress() {
@@ -174,17 +175,24 @@ function Updates() {
   const latest = useConnection((s) => s.info?.desktop.latestVersion ?? null);
   const [status, setStatus] = useState<UpdateStatus>({ state: 'idle' });
   useEffect(() => bridge?.updater.onStatus(setStatus), []);
+  const feed = `${serverUrl || location.origin}/updates/`;
+  const newer = isNewerVersion(latest, appVersion);
+  // Une version plus récente est annoncée par le serveur : vérification lancée d'office à l'ouverture.
+  useEffect(() => {
+    if (bridge && newer) void check();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newer, feed]);
   if (!bridge) return null;
   const b = bridge;
-  const feed = `${serverUrl || location.origin}/updates/`;
-  const check = async () => {
+  async function check() {
+    if (!bridge) return;
     setStatus({ state: 'checking' });
     try {
-      setStatus(await b.updater.check(feed));
+      setStatus(await bridge.updater.check(feed));
     } catch (err) {
       setStatus({ state: 'error', error: errorMessage(err) });
     }
-  };
+  }
   let help: string;
   let control: React.ReactNode;
   switch (status.state) {
@@ -229,7 +237,7 @@ function Updates() {
       );
       break;
     default:
-      help = latest && latest !== appVersion ? `Eundem ${latest} est publiée sur le serveur (tu as ${appVersion}).` : `Version installée${NNBSP}: ${appVersion}.`;
+      help = newer ? `Eundem ${latest} est publiée sur le serveur (tu as ${appVersion}).` : `Version installée${NNBSP}: ${appVersion}. Les mises à jour viennent de ton serveur, sans limite.`;
       control = (
         <Button size="sm" icon={RefreshCw} onClick={() => void check()}>
           Vérifier
@@ -237,7 +245,7 @@ function Updates() {
       );
   }
   return (
-    <SettingRow label="Mises à jour" help={help}>
+    <SettingRow label={`Eundem ${appVersion}`} help={help}>
       {control}
     </SettingRow>
   );
@@ -249,6 +257,11 @@ export function GeneralSection() {
   const [askOnStartup, setAskOnStartup] = useSetting('profile.askOnStartup', false);
   return (
     <>
+      {bridge && (
+        <SettingGroup title="Mises à jour">
+          <Updates />
+        </SettingGroup>
+      )}
       <SettingGroup title="Connexion">
         <ServerAddress />
         <DeviceName />
@@ -258,7 +271,6 @@ export function GeneralSection() {
           <Switch label={ASK_LABEL} checked={askOnStartup} onChange={setAskOnStartup} />
         </SettingRow>
         <DesktopRows />
-        <Updates />
       </SettingGroup>
     </>
   );

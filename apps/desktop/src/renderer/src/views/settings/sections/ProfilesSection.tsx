@@ -1,10 +1,10 @@
 /**
- * Réglages › Profils (DESIGN §6.15) : grille d'avatars 64 + « Ajouter un profil » ; édition (prénom, 12 couleurs, emoji
- * en grille 8×6, aperçu 96). Chacun modifie son propre profil ; l'admin modifie tous les profils, donne ou retire le
+ * Réglages › Profils (DESIGN §6.15) : grille d'avatars 64 + « Ajouter un profil » ; édition (photo envoyée au serveur,
+ * prénom, statut, 12 couleurs + couleur libre, aperçu 96). Chacun modifie son propre profil ; l'admin modifie tous les profils, donne ou retire le
  * rôle admin, supprime un profil et change le code admin (PUT /api/admin/pin, 4 à 8 chiffres).
  */
-import { useEffect, useState, type FormEvent } from 'react';
-import { Check, KeyRound, Lock, LogOut, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Camera, Check, ImageOff, KeyRound, Lock, LogOut, Pipette, Plus, Trash2 } from 'lucide-react';
 import type { Profile } from '@eundem/shared';
 import { Avatar } from '../../../components/Avatar';
 import { Button } from '../../../components/Button';
@@ -12,7 +12,7 @@ import { Switch } from '../../../components/Field';
 import { api } from '../../../lib/api';
 import { errorMessage } from '../../../lib/errors';
 import { NNBSP, quote } from '../../../lib/format';
-import { PIN_PATTERN, PROFILE_COLORS, PROFILE_EMOJIS, suggestColor } from '../../../lib/profile-options';
+import { PIN_PATTERN, PROFILE_COLORS, suggestColor } from '../../../lib/profile-options';
 import { useConnection } from '../../../state/connection';
 import { useCurrentProfile, useIsAdmin, useProfiles } from '../../../state/profiles';
 import { confirmDialog, customDialog, toast } from '../../../state/ui';
@@ -21,7 +21,84 @@ import { ADMIN_REASON, AdminNotice, SettingGroup, SettingRow } from '../parts';
 interface Draft {
   name: string;
   color: string;
-  emoji: string | null;
+  tagline: string;
+}
+
+const AVATAR_TYPES = 'image/jpeg,image/png,image/webp,image/gif';
+const AVATAR_MAX_MB = 8;
+
+/** Photo du profil : envoyée tout de suite au serveur (pas besoin d'« Enregistrer »), ou retirée. */
+function AvatarPhoto({ profile, draft, canEdit }: { profile: Profile | null; draft: Draft; canEdit: boolean }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async (file: File | undefined) => {
+    if (!file || !profile) return;
+    if (file.size > AVATAR_MAX_MB * 1024 * 1024) {
+      toast({ message: `Image trop lourde (maximum ${AVATAR_MAX_MB} Mo).`, kind: 'error' });
+      return;
+    }
+    setBusy(true);
+    try {
+      await useProfiles.getState().uploadAvatar(profile.id, file);
+      toast({ message: 'Photo de profil mise à jour', kind: 'success' });
+    } catch (err) {
+      toast({ message: errorMessage(err), kind: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    if (!profile) return;
+    setBusy(true);
+    try {
+      await useProfiles.getState().update(profile.id, { avatarId: null });
+    } catch (err) {
+      toast({ message: errorMessage(err), kind: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="eu-settings__profile-preview">
+      <button
+        type="button"
+        className="eu-settings__avatar-button"
+        disabled={!canEdit || !profile || busy}
+        data-tooltip={!profile ? 'Crée le profil pour ajouter une photo' : 'Changer la photo'}
+        aria-label="Changer la photo de profil"
+        onClick={() => input.current?.click()}
+      >
+        <Avatar profile={{ name: draft.name || '?', color: draft.color, avatarId: profile?.avatarId ?? null }} size={96} decorative />
+        {canEdit && profile && (
+          <span className="eu-settings__avatar-overlay" aria-hidden="true">
+            <Camera size={22} strokeWidth={1.75} />
+          </span>
+        )}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept={AVATAR_TYPES}
+        hidden
+        onChange={(e) => {
+          void pick(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      {canEdit && profile && (
+        <div className="eu-settings__avatar-actions">
+          <Button type="button" size="sm" variant="glass" icon={Camera} loading={busy} onClick={() => input.current?.click()}>
+            {profile.avatarId ? 'Changer' : 'Ajouter'}
+          </Button>
+          {profile.avatarId && (
+            <Button type="button" size="sm" variant="ghost" icon={ImageOff} disabled={busy} onClick={() => void remove()}>
+              Retirer
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function ProfileEditor({ profile, onCreated }: { profile: Profile | null; onCreated: (p: Profile) => void }) {
@@ -31,11 +108,13 @@ function ProfileEditor({ profile, onCreated }: { profile: Profile | null; onCrea
   const creating = profile === null;
   const canEdit = creating || admin || profile.id === me?.id;
   const initial = (): Draft =>
-    profile ? { name: profile.name, color: profile.color, emoji: profile.emoji } : { name: '', color: suggestColor(profiles.map((p) => p.color)), emoji: null };
+    profile ? { name: profile.name, color: profile.color, tagline: profile.tagline ?? '' } : { name: '', color: suggestColor(profiles.map((p) => p.color)), tagline: '' };
   const [draft, setDraft] = useState<Draft>(initial);
   const [busy, setBusy] = useState(false);
-  useEffect(() => setDraft(initial()), [profile?.id, profile?.name, profile?.color, profile?.emoji]);
-  const dirty = creating ? draft.name.trim().length > 0 : draft.name !== profile.name || draft.color !== profile.color || draft.emoji !== profile.emoji;
+  useEffect(() => setDraft(initial()), [profile?.id, profile?.name, profile?.color, profile?.tagline]);
+  const dirty = creating
+    ? draft.name.trim().length > 0
+    : draft.name !== profile.name || draft.color !== profile.color || draft.tagline.trim() !== (profile.tagline ?? '');
   const reason = canEdit ? undefined : "Seul un admin peut modifier le profil de quelqu'un d'autre";
 
   const submit = async (e: FormEvent) => {
@@ -43,7 +122,7 @@ function ProfileEditor({ profile, onCreated }: { profile: Profile | null; onCrea
     if (!dirty || !canEdit || !draft.name.trim()) return;
     setBusy(true);
     try {
-      const body = { name: draft.name.trim(), color: draft.color, emoji: draft.emoji };
+      const body = { name: draft.name.trim(), color: draft.color, tagline: draft.tagline.trim() || null };
       if (creating) {
         const p = await useProfiles.getState().create(body);
         toast({ message: `Profil ${quote(p.name)} créé`, kind: 'success' });
@@ -61,9 +140,7 @@ function ProfileEditor({ profile, onCreated }: { profile: Profile | null; onCrea
 
   return (
     <form className="eu-settings__profile-editor" onSubmit={submit} aria-label={creating ? 'Nouveau profil' : `Profil de ${profile.name}`}>
-      <div className="eu-settings__profile-preview">
-        <Avatar profile={{ name: draft.name || '?', color: draft.color, emoji: draft.emoji }} size={96} />
-      </div>
+      <AvatarPhoto profile={profile} draft={draft} canEdit={canEdit} />
       <div className="eu-settings__profile-fields">
         <label className="eu-field">
           <span className="eu-field__label">Prénom</span>
@@ -75,6 +152,18 @@ function ProfileEditor({ profile, onCreated }: { profile: Profile | null; onCrea
             title={reason}
             placeholder="Prénom"
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          />
+        </label>
+        <label className="eu-field">
+          <span className="eu-field__label">Statut</span>
+          <input
+            className="eu-input"
+            value={draft.tagline}
+            maxLength={60}
+            disabled={!canEdit}
+            title={reason}
+            placeholder="En boucle sur…, humeur du jour, ce que tu veux"
+            onChange={(e) => setDraft({ ...draft, tagline: e.target.value })}
           />
         </label>
         <fieldset className="eu-field" disabled={!canEdit}>
@@ -94,19 +183,10 @@ function ProfileEditor({ profile, onCreated }: { profile: Profile | null; onCrea
                 {draft.color === c && <Check size={14} strokeWidth={3} aria-hidden="true" />}
               </button>
             ))}
-          </div>
-        </fieldset>
-        <fieldset className="eu-field" disabled={!canEdit}>
-          <legend className="eu-field__label">Emoji</legend>
-          <div className="eu-emoji-grid" role="radiogroup" aria-label="Emoji">
-            <button type="button" role="radio" aria-checked={draft.emoji === null} className="eu-emoji-grid__item" data-kind="initial" onClick={() => setDraft({ ...draft, emoji: null })}>
-              Aa
-            </button>
-            {PROFILE_EMOJIS.slice(0, 47).map((em) => (
-              <button key={em} type="button" role="radio" aria-checked={draft.emoji === em} className="eu-emoji-grid__item" onClick={() => setDraft({ ...draft, emoji: em })}>
-                {em}
-              </button>
-            ))}
+            <label className="eu-swatch eu-swatch--custom" data-tooltip="Couleur libre" aria-label="Couleur libre">
+              <Pipette size={14} strokeWidth={2} aria-hidden="true" />
+              <input type="color" value={draft.color} onChange={(e) => setDraft({ ...draft, color: e.target.value.toLowerCase() })} />
+            </label>
           </div>
         </fieldset>
         <div className="eu-settings__actions">
@@ -258,6 +338,7 @@ export function ProfilesSection() {
                 {p.name}
                 {p.id === me?.id && <span className="eu-settings__profile-me"> (toi)</span>}
               </span>
+              {p.tagline && <span className="eu-settings__profile-tagline">{p.tagline}</span>}
             </button>
           ))}
           <button type="button" role="radio" aria-checked={selected === 'new'} className="eu-settings__profile" data-kind="add" onClick={() => setSelected('new')}>

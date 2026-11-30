@@ -34,6 +34,7 @@ function PresencePopover({ anchor, onClose }: { anchor: AnchorRect; onClose: () 
   const session = useSalon((s) => s.session);
   const devices = useSalon((s) => s.devices);
   const me = useProfiles((s) => s.currentId);
+  const allProfiles = useProfiles((s) => s.profiles);
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({
     left: anchor.left,
@@ -72,6 +73,7 @@ function PresencePopover({ anchor, onClose }: { anchor: AnchorRect; onClose: () 
   }, [onClose]);
   const added = new Map<string, number>();
   for (const e of session?.queue ?? []) if (e.addedBy && e.origin === 'user') added.set(e.addedBy.id, (added.get(e.addedBy.id) ?? 0) + 1);
+  const taglines = new Map(allProfiles.map((pr) => [pr.id, pr.tagline]));
   const hostOwner = devices.find((d) => d.id === session?.outputId)?.owner?.id ?? null;
   const deviceLabel = (p: ProfileRef) => {
     const ls = (session?.listeners ?? []).filter((l) => l.profile?.id === p.id && l.context === 'salon' && !l.isOutput);
@@ -93,6 +95,7 @@ function PresencePopover({ anchor, onClose }: { anchor: AnchorRect; onClose: () 
                   {p.name}
                   {p.id === me && <span className="eu-presence__you"> (toi)</span>}
                 </span>
+                {taglines.get(p.id) && <span className="eu-presence__tagline">{taglines.get(p.id)}</span>}
                 <span className="eu-presence__detail">
                   {deviceLabel(p)}
                   {n > 0 && ` · a ajouté ${count(n, 'morceau', 'morceaux')}`}

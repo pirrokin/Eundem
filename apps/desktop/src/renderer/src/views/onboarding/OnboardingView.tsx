@@ -16,7 +16,7 @@ import { Button } from '../../components/Button';
 import { api } from '../../lib/api';
 import { DEFAULT_SERVER_URL, isDesktop } from '../../lib/env';
 import { ApiError, errorMessage } from '../../lib/errors';
-import { PIN_PATTERN, PROFILE_COLORS, PROFILE_EMOJIS, suggestColor } from '../../lib/profile-options';
+import { PIN_PATTERN, PROFILE_COLORS, suggestColor } from '../../lib/profile-options';
 import { getSetting, setSetting } from '../../lib/storage';
 import { useConnection } from '../../state/connection';
 import { useProfiles } from '../../state/profiles';
@@ -148,14 +148,14 @@ function UnreachableStep() {
 interface ProfileDraft {
   name: string;
   color: string;
-  emoji: string | null;
+  tagline: string;
 }
 
 function ProfileFields({ draft, onChange, autoFocus }: { draft: ProfileDraft; onChange: (d: ProfileDraft) => void; autoFocus?: boolean }) {
   return (
     <div className="eu-profile-form">
       <div className="eu-profile-form__preview">
-        <Avatar profile={{ name: draft.name || '?', color: draft.color, emoji: draft.emoji }} size={72} />
+        <Avatar profile={{ name: draft.name || '?', color: draft.color }} size={72} />
       </div>
       <label className="eu-field">
         <span className="eu-field__label">Prénom</span>
@@ -188,19 +188,17 @@ function ProfileFields({ draft, onChange, autoFocus }: { draft: ProfileDraft; on
           ))}
         </div>
       </fieldset>
-      <fieldset className="eu-field">
-        <legend className="eu-field__label">Emoji</legend>
-        <div className="eu-emoji-grid" role="radiogroup" aria-label="Emoji">
-          <button type="button" role="radio" aria-checked={draft.emoji === null} className="eu-emoji-grid__item" data-kind="initial" onClick={() => onChange({ ...draft, emoji: null })}>
-            Aa
-          </button>
-          {PROFILE_EMOJIS.slice(0, 23).map((e) => (
-            <button key={e} type="button" role="radio" aria-checked={draft.emoji === e} className="eu-emoji-grid__item" onClick={() => onChange({ ...draft, emoji: e })}>
-              {e}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <label className="eu-field">
+        <span className="eu-field__label">Statut (facultatif)</span>
+        <input
+          className="eu-input"
+          value={draft.tagline}
+          maxLength={60}
+          onChange={(e) => onChange({ ...draft, tagline: e.target.value })}
+          placeholder="En boucle sur…"
+        />
+      </label>
+      <p className="eu-profile-form__hint">Tu pourras ajouter une photo dans Réglages › Profils.</p>
     </div>
   );
 }
@@ -208,7 +206,7 @@ function ProfileFields({ draft, onChange, autoFocus }: { draft: ProfileDraft; on
 /* ----------------------------------------------------------- 2. Première configuration */
 
 function SetupStep() {
-  const [draft, setDraft] = useState<ProfileDraft>(() => ({ name: '', color: suggestColor([]), emoji: null }));
+  const [draft, setDraft] = useState<ProfileDraft>(() => ({ name: '', color: suggestColor([]), tagline: '' }));
   const [usePin, setUsePin] = useState(true);
   const [pin, setPin] = useState('');
   const [pin2, setPin2] = useState('');
@@ -222,7 +220,7 @@ function SetupStep() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.setup({ profile: { name: draft.name.trim(), color: draft.color, emoji: draft.emoji }, pin: usePin ? pin : null });
+      const res = await api.setup({ profile: { name: draft.name.trim(), color: draft.color, tagline: draft.tagline.trim() || null }, pin: usePin ? pin : null });
       useProfiles.getState().adoptSetup(res.profile, res.admin);
       await useConnection.getState().refresh();
       continueAfterProfile();
@@ -278,7 +276,7 @@ function SetupStep() {
 
 export interface PinPadProps {
   /** Profil affiché (avatar, libellé) ; par défaut, c'est lui qui est déverrouillé. */
-  profile: Pick<Profile, 'id' | 'name' | 'color' | 'emoji'>;
+  profile: Pick<Profile, 'id' | 'name' | 'color' | 'avatarId'>;
   onCancel: () => void;
   onDone: () => void;
   /** Vérification du code (défaut : `useProfiles.unlock(profile.id, pin)`, qui garde le jeton admin). */
@@ -379,7 +377,7 @@ function ProfilePicker() {
   const mobile = useIsMobile();
   const [pinFor, setPinFor] = useState<Profile | null>(null);
   const [creating, setCreating] = useState(false);
-  const [draft, setDraft] = useState<ProfileDraft>({ name: '', color: PROFILE_COLORS[0], emoji: null });
+  const [draft, setDraft] = useState<ProfileDraft>({ name: '', color: PROFILE_COLORS[0], tagline: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const gridRef = useRef<HTMLUListElement>(null);
@@ -430,7 +428,7 @@ function ProfilePicker() {
           setBusy(true);
           setError(null);
           try {
-            const p = await useProfiles.getState().create({ name: draft.name.trim(), color: draft.color, emoji: draft.emoji });
+            const p = await useProfiles.getState().create({ name: draft.name.trim(), color: draft.color, tagline: draft.tagline.trim() || null });
             finish(p);
           } catch (err) {
             setError(errorMessage(err));
@@ -480,7 +478,7 @@ function ProfilePicker() {
             className="eu-profile-picker__item"
             data-kind="add"
             onClick={() => {
-              setDraft({ name: '', color: suggestColor(profiles.map((p) => p.color)), emoji: null });
+              setDraft({ name: '', color: suggestColor(profiles.map((p) => p.color)), tagline: '' });
               setCreating(true);
             }}
           >

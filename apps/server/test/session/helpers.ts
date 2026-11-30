@@ -43,11 +43,11 @@ export function makeTrack(id: string, over: Partial<Track> = {}): Track {
 }
 
 export function profile(id: string, name: string, isAdmin = false): Profile {
-  return { id, name, color: '#336699', emoji: null, isAdmin, createdAt: 0 };
+  return { id, name, color: '#336699', emoji: null, avatarId: null, tagline: null, isAdmin, createdAt: 0 };
 }
 
 export function ref(p: Profile): ProfileRef {
-  return { id: p.id, name: p.name, color: p.color, emoji: p.emoji };
+  return { id: p.id, name: p.name, color: p.color, emoji: p.emoji, avatarId: p.avatarId };
 }
 
 export function actor(p: Profile | null, opts: { admin?: boolean; clientId?: string | null } = {}): Actor {
@@ -135,6 +135,10 @@ export class FakeProfiles implements ProfileService {
   }
 
   update(): Profile {
+    throw new Error('non utilisé');
+  }
+
+  setAvatar(): Profile {
     throw new Error('non utilisé');
   }
 

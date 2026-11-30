@@ -10,6 +10,8 @@ import { useEffect } from 'react';
 import type { CastDeviceReport, SessionEvent } from '@eundem/shared';
 import { initMediaIntegration } from '../audio/media';
 import { initSpeakerController } from '../audio/speaker';
+import { initMonitorController } from '../audio/monitor';
+import { initUpdateNotice } from './updateNotice';
 import { registerLibraryMenus } from '../features/library/menus';
 import { getDeviceId, deviceName } from '../lib/device';
 import { appVersion, bridge, clientPlatform, isDesktop } from '../lib/env';
@@ -117,6 +119,8 @@ export function startServices(): void {
   initQuerySync(() => useProfiles.getState().currentId);
   initPlayer();
   initSpeakerController();
+  initMonitorController();
+  initUpdateNotice();
   initMediaIntegration();
   initMods();
   registerLibraryMenus();

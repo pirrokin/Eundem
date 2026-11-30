@@ -17,6 +17,7 @@ import {
   ListMusic,
   Lock,
   LockOpen,
+  LogIn,
   MicVocal,
   Music,
   Plus,
@@ -187,6 +188,7 @@ export function Sidebar({ rail }: { rail: boolean }) {
   const presence = usePresence();
   const salonPlaying = useSalon((s) => s.session?.playback.status === 'playing');
   const salonActive = useSalon((s) => !!s.session?.current);
+  const ctx = usePlayer((s) => s.context);
   const modItems = useMods((s) => s.sidebarItems);
 
   const onSalonDragOver = (e: DragEvent<HTMLElement>) => {
@@ -259,6 +261,13 @@ export function Sidebar({ rail }: { rail: boolean }) {
             onDragLeave={() => salonDrop && setDrop(null)}
             onDrop={onSalonDrop}
           />
+          {!rail && ctx === 'local' && (
+            <button type="button" className="eu-sidebar__join" onClick={() => usePlayer.getState().setContext('salon')}>
+              <LogIn size={15} strokeWidth={2} aria-hidden="true" />
+              <span>Rejoindre le Salon</span>
+              {presence.people.length > 0 && <span className="eu-sidebar__join-count">{presence.people.length}</span>}
+            </button>
+          )}
         </div>
         {!rail && <div className="eu-nav-section">BIBLIOTHÈQUE</div>}
         {rail && <div className="eu-nav-section" data-rail="true" aria-hidden="true" />}

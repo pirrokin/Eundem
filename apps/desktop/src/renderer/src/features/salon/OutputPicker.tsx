@@ -22,6 +22,7 @@ import { useWsOpen } from '../../state/connection';
 import { salonCommand, usePlayer } from '../../state/player';
 import { outputHostName, presenceOf, shortOutputName, useSalon, useSalonCan } from '../../state/salon';
 import { useSpeaker } from '../../state/speaker';
+import { useMonitor } from '../../state/monitor';
 import { confirmDialog, toast, useUi } from '../../state/ui';
 import { othersListening } from './Presence';
 
@@ -325,6 +326,7 @@ export function OutputPicker({ anchor, onClose }: OutputPickerProps) {
               );
             })}
           </div>
+          {wsOpen && devices.length > 0 && <ListenHereRow />}
           {bridge && (
             <div className="eu-output-picker__speaker">
               <MonitorSpeaker size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -414,6 +416,49 @@ function OptionRow({ icon: Icon, name, status, checked, tone, online, playing, d
         {online !== undefined && <span className="eu-output-option__dot" data-online={online || undefined} aria-label={online ? 'en ligne' : 'hors ligne'} />}
       </button>
       {trailing}
+    </div>
+  );
+}
+
+/**
+ * « Écouter aussi ici » : cet appareil suit le Salon en plus de l'enceinte (ex. casque branché à ce PC), sur le
+ * périphérique de l'écoute perso. Activer rejoint le Salon.
+ */
+function ListenHereRow() {
+  const on = useMonitor((s) => s.enabled);
+  const sinkId = usePlayer((s) => s.sinkId);
+  const status = useMonitor((s) => s.status);
+  const volume = useMonitor((s) => s.volume);
+  const where = sinkId && sinkId !== 'default' ? 'sur le périphérique choisi' : 'sur la sortie audio par défaut';
+  return (
+    <div className="eu-output-picker__speaker" data-tone="salon">
+      <Headphones size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span className="eu-output-picker__speaker-text">
+        <span className="eu-output-picker__speaker-name">Écouter aussi ici</span>
+        <span className="eu-output-picker__speaker-status">
+          {on ? (status === 'playing' ? `Le Salon joue aussi ${where}` : `Suit le Salon ${where}`) : "En plus de l'enceinte, dans ton casque"}
+        </span>
+      </span>
+      <Switch
+        checked={on}
+        label="Écouter aussi ici"
+        onChange={(v) => {
+          useMonitor.getState().setEnabled(v);
+          if (v) usePlayer.getState().setContext('salon', { silent: true });
+        }}
+      />
+      {on && (
+        <input
+          className="eu-output-picker__listen-volume"
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={volume}
+          aria-label="Volume de cette écoute"
+          onChange={(e) => useMonitor.getState().setVolume(Number(e.target.value))}
+        />
+      )}
     </div>
   );
 }

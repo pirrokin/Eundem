@@ -44,6 +44,7 @@ export function registerInfoRoutes(app: FastifyInstance, deps: RouteDeps): void 
         name: body.name as string,
         color: body.color as string | undefined,
         emoji: body.emoji as string | null | undefined,
+        tagline: body.tagline as string | null | undefined,
         isAdmin: true,
       });
       if (pin) ctx.auth.setPin(pin);

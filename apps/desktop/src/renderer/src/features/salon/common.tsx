@@ -21,7 +21,6 @@ import { useProfiles } from '../../state/profiles';
 import { onReaction, salonCan, useSalon } from '../../state/salon';
 import { toast } from '../../state/ui';
 
-export const AUTOPLAY_PROFILE = { name: 'Lecture auto', color: '#8395a7', emoji: '✨' };
 
 /* ----------------------------------------------------------------------------- Ajouté par */
 

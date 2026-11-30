@@ -27,12 +27,37 @@ interface ProfileRow {
   name: string;
   color: string;
   emoji: string | null;
+  avatar_id: string | null;
+  tagline: string | null;
   is_admin: number;
   created_at: number;
 }
 
 function toProfile(r: ProfileRow): Profile {
-  return { id: r.id, name: r.name, color: r.color, emoji: r.emoji, isAdmin: r.is_admin === 1, createdAt: r.created_at };
+  return {
+    id: r.id,
+    name: r.name,
+    color: r.color,
+    emoji: r.emoji,
+    avatarId: r.avatar_id ?? null,
+    tagline: r.tagline ?? null,
+    isAdmin: r.is_admin === 1,
+    createdAt: r.created_at,
+  };
+}
+
+/** Référence légère embarquée dans la file, les playlists et les événements. */
+export function profileRef(p: Profile): ProfileRef {
+  return { id: p.id, name: p.name, color: p.color, emoji: p.emoji, avatarId: p.avatarId };
+}
+
+function cleanTagline(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string') throw badRequest('Le statut doit être une chaîne de caractères.');
+  const s = value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  if (s.length > 60) throw badRequest('Le statut doit faire au plus 60 caractères.');
+  return s;
 }
 
 function cleanName(value: unknown): string {
@@ -66,8 +91,8 @@ export function createProfileService(ctx: AppContext): ProfileService {
     get: db.prepare('SELECT * FROM profiles WHERE id = ?'),
     count: db.prepare('SELECT COUNT(*) AS n FROM profiles'),
     countAdmins: db.prepare('SELECT COUNT(*) AS n FROM profiles WHERE is_admin = 1'),
-    insert: db.prepare('INSERT INTO profiles (id, name, color, emoji, is_admin, created_at) VALUES (?, ?, ?, ?, ?, ?)'),
-    update: db.prepare('UPDATE profiles SET name = ?, color = ?, emoji = ?, is_admin = ? WHERE id = ?'),
+    insert: db.prepare('INSERT INTO profiles (id, name, color, emoji, avatar_id, tagline, is_admin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
+    update: db.prepare('UPDATE profiles SET name = ?, color = ?, emoji = ?, avatar_id = ?, tagline = ?, is_admin = ? WHERE id = ?'),
     remove: db.prepare('DELETE FROM profiles WHERE id = ?'),
   };
 
@@ -100,7 +125,7 @@ export function createProfileService(ctx: AppContext): ProfileService {
     get,
     ref(id) {
       const p = get(id);
-      return p ? ({ id: p.id, name: p.name, color: p.color, emoji: p.emoji } satisfies ProfileRef) : null;
+      return p ? profileRef(p) : null;
     },
     count: () => (stmt.count.get() as { n: number }).n,
     create(input: CreateProfileBody & { isAdmin?: boolean }) {
@@ -109,8 +134,9 @@ export function createProfileService(ctx: AppContext): ProfileService {
       assertUniqueName(name);
       const color = input.color === undefined || input.color === null ? pickColor() : cleanColor(input.color);
       const emoji = cleanEmoji(input.emoji);
-      const profile: Profile = { id: randomId(9), name, color, emoji, isAdmin: input.isAdmin === true, createdAt: Date.now() };
-      stmt.insert.run(profile.id, profile.name, profile.color, profile.emoji, profile.isAdmin ? 1 : 0, profile.createdAt);
+      const tagline = cleanTagline(input.tagline);
+      const profile: Profile = { id: randomId(9), name, color, emoji, avatarId: null, tagline, isAdmin: input.isAdmin === true, createdAt: Date.now() };
+      stmt.insert.run(profile.id, profile.name, profile.color, profile.emoji, null, profile.tagline, profile.isAdmin ? 1 : 0, profile.createdAt);
       changed();
       return profile;
     },
@@ -125,6 +151,8 @@ export function createProfileService(ctx: AppContext): ProfileService {
       }
       if (patch.color !== undefined) next.color = cleanColor(patch.color);
       if (patch.emoji !== undefined) next.emoji = cleanEmoji(patch.emoji);
+      if (patch.tagline !== undefined) next.tagline = cleanTagline(patch.tagline);
+      if (patch.avatarId === null) next.avatarId = null;
       if (patch.isAdmin !== undefined) {
         if (typeof patch.isAdmin !== 'boolean') throw badRequest('« isAdmin » doit être un booléen.');
         if (current.isAdmin && !patch.isAdmin && adminCount() <= 1) {
@@ -132,8 +160,16 @@ export function createProfileService(ctx: AppContext): ProfileService {
         }
         next.isAdmin = patch.isAdmin;
       }
-      stmt.update.run(next.name, next.color, next.emoji, next.isAdmin ? 1 : 0, id);
+      stmt.update.run(next.name, next.color, next.emoji, next.avatarId, next.tagline, next.isAdmin ? 1 : 0, id);
       if (current.isAdmin && !next.isAdmin) revokeTokens(id);
+      changed();
+      return next;
+    },
+    setAvatar(id: string, avatarId: string | null) {
+      const current = get(id);
+      if (!current) throw notFound('Profil introuvable.');
+      const next: Profile = { ...current, avatarId };
+      stmt.update.run(next.name, next.color, next.emoji, next.avatarId, next.tagline, next.isAdmin ? 1 : 0, id);
       changed();
       return next;
     },
