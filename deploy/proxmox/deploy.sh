@@ -73,6 +73,7 @@ cd "$REL"
 # Serveur seul : reprendre l'interface web de la version en place.
 if [ "$WITH_WEB" != 1 ] && [ -d /opt/eundem/server/web ]; then cp -r /opt/eundem/server/web ./web; fi
 npm install --omit=dev --no-audit --no-fund --loglevel=error
+readlink -f /opt/eundem/server > /opt/eundem/.previous 2>/dev/null || true
 ln -sfn "/opt/eundem/releases/$REL" /opt/eundem/server
 if [ "$WITH_INSTALLER" = 1 ]; then
   tar --no-same-owner -xzf /tmp/updates.tgz -C /var/lib/eundem/updates && rm -f /tmp/updates.tgz
@@ -87,7 +88,8 @@ for i in $(seq 1 40); do
   fi
   sleep 1
 done
-echo "Le serveur ne répond pas : pct exec $CTID -- journalctl -u eundem -n 80" >&2
+echo "Le serveur ne répond pas : retour à la version précédente (journal : pct exec $CTID -- journalctl -u eundem -n 80)" >&2
+pct exec "$CTID" -- bash -c 'p=$(cat /opt/eundem/.previous 2>/dev/null); [ -n "$p" ] && [ -d "$p" ] && ln -sfn "$p" /opt/eundem/server && systemctl restart eundem' || true
 exit 1
 REMOTE
 

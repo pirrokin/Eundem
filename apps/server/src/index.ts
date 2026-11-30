@@ -7,6 +7,7 @@ import multipart from '@fastify/multipart';
 import websocket from '@fastify/websocket';
 import { loadConfig } from './config.js';
 import { openDatabase } from './db/database.js';
+import { kvGet } from './db/kv.js';
 import { createBus } from './bus.js';
 import { isEundemError } from './errors.js';
 import { isAllowedOrigin } from './ws/origin.js';
@@ -49,7 +50,11 @@ export async function createServer(config = loadConfig()) {
 
   // Pas de mot de passe sur le réseau local : on n'accepte que l'appli (file://, sans Origin), la version web servie
   // par le serveur (même hôte), le dev local et les origines configurées. Flux et pochettes posent eux-mêmes « * ».
-  const trustedOrigins = () => [config.publicUrl, ...config.allowedOrigins];
+  const trustedOrigins = () => [
+    config.publicUrl,
+    kvGet<{ publicUrl?: string }>(db, 'server.settings')?.publicUrl ?? config.publicUrl,
+    ...config.allowedOrigins,
+  ];
   await app.register(cors, {
     origin: (origin, cb) => cb(null, !origin || isAllowedOrigin(origin, undefined, trustedOrigins())),
     credentials: false,

@@ -20,7 +20,7 @@ NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=full
 ProtectHome=yes
-ReadWritePaths=/var/lib/eundem /srv/musique
+ReadWritePaths=/var/lib/eundem -/srv/musique
 
 [Install]
 WantedBy=multi-user.target

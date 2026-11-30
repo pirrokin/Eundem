@@ -245,6 +245,8 @@ export class SessionRuntime implements SessionService {
       // Transfert : l'ancienne sortie est libérée, la nouvelle reçoit l'état courant (même position).
       this.outputs.setActive(result.output.to, this.engine.desired());
       this.handle(this.engine.setOutputState(this.outputs.activeState(), { silent: true }));
+      // La sortie active n'est pas comptée parmi les auditeurs : le seuil du vote change avec elle.
+      this.audienceChanged();
     } else if (result.sync) {
       this.outputs.apply(this.engine.desired());
     }

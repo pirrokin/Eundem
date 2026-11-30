@@ -926,10 +926,16 @@ export class SessionEngine {
 
   /** État de connexion de la sortie active (remonté par les pilotes). */
   setOutputState(state: OutputState, opts: { silent?: boolean; resume?: boolean } = {}): EngineResult {
-    if (state !== 'ready') this.outputFault = null;
     const target: OutputState = this.outputId === null ? 'none' : state;
-    if (target === this.outputState) return noChange();
+    if (target === this.outputState) {
+      if (state === 'ready' || this.outputFault === null) return noChange();
+      return this.tx(() => {
+        this.outputFault = null;
+        this.fx!.view = true;
+      });
+    }
     return this.tx(() => {
+      if (state !== 'ready') this.outputFault = null;
       const prev = this.outputState;
       const now = this.deps.now();
       const name = (this.outputId && this.deps.outputName(this.outputId)) || 'Enceinte';

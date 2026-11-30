@@ -144,7 +144,7 @@ echo "Node $(node -v) / npm $(npm -v)"
 INNER
 
 # Fichier d'environnement + unité systemd
-pct exec "$CTID" -- bash -c "cat > /etc/eundem/eundem.env" <<EOF
+pct exec "$CTID" -- test -f /etc/eundem/eundem.env || pct exec "$CTID" -- bash -c "cat > /etc/eundem/eundem.env" <<EOF
 # Configuration du serveur Eundem (lue par systemd).
 NODE_ENV=production
 EUNDEM_PORT=$PORT
