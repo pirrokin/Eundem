@@ -413,9 +413,9 @@ export function PlayerBar({ variant = 'bottom' }: { variant?: 'bottom' | 'top' }
                 <span className="eu-player-bar__lcd-title">{view.track.title}</span>
                 {/* Sortie hors ligne : le libellé d'attente remplace l'artiste (le chip central de la barre du bas n'a
                     pas la place dans la barre de titre). */}
-                {offline ? (
+                {view.outputNotice ? (
                   <span className="eu-player-bar__lcd-status" role="status">
-                    {OUTPUT_WAITING_LABEL}
+                    {view.outputNotice}
                   </span>
                 ) : (
                   <span className="eu-player-bar__lcd-artist">{view.track.artist}</span>
@@ -452,9 +452,9 @@ export function PlayerBar({ variant = 'bottom' }: { variant?: 'bottom' | 'top' }
         )}
       </div>
       <Extras view={view} />
-      {offline && (
+      {view.outputNotice && (
         <span className="eu-player-bar__waiting" role="status">
-          {OUTPUT_WAITING_LABEL}
+          {view.outputNotice}
         </span>
       )}
     </div>
@@ -494,8 +494,8 @@ export function MiniPlayer() {
         <Cover coverId={view.track.coverId} colors={view.track.colors} size={44} radius="sm" />
         <span className="eu-mini-player__meta">
           <span className="eu-mini-player__title">{view.track.title}</span>
-          {offline ? (
-            <span className="eu-mini-player__status">{OUTPUT_WAITING_LABEL}</span>
+          {view.outputNotice ? (
+            <span className="eu-mini-player__status">{view.outputNotice}</span>
           ) : (
             <span className="eu-mini-player__artist">{view.track.artist}</span>
           )}

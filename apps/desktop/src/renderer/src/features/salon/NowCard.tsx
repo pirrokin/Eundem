@@ -16,7 +16,7 @@ import { SEPARATOR, type MenuItem } from '../../lib/ui-types';
 import { navigate } from '../../lib/navigation';
 import { toggleFavorite } from '../../state/library';
 import { usePlayer } from '../../state/player';
-import { OUTPUT_WAITING_LABEL, usePlayerView, type PlayerView } from '../../state/playerView';
+import { usePlayerView, type PlayerView } from '../../state/playerView';
 import { useActiveOutput, useSalonCan } from '../../state/salon';
 import { useUi } from '../../state/ui';
 import { AddedBy, playlistSubmenu } from './common';
@@ -133,9 +133,9 @@ export function SalonNowCard({ compact, mobile }: { compact?: boolean; mobile?: 
           </p>
         )}
         {t && <Progress view={view} className="eu-salon-now__progress" />}
-        {view.waitingForOutput && (
+        {view.outputNotice && (
           <p className="eu-salon-now__waiting" role="status">
-            {OUTPUT_WAITING_LABEL}
+            {view.outputNotice}
           </p>
         )}
         <Transport view={view} variant="card" playSize={mobile ? 64 : 56} />

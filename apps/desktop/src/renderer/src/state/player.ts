@@ -25,7 +25,7 @@ import type { EngineItem } from '../audio/engine';
 import { isAdminNow, useProfiles } from './profiles';
 import { activeOutput, findInSalon, otherListenersCount, presenceOf, salonCan, shortOutputName, useSalon } from './salon';
 import { useSpeaker } from './speaker';
-import { confirmDialog, toast } from './ui';
+import { confirmDialog, toast, useUi } from './ui';
 import { tickPlaybackTime } from './position';
 
 export type { PlaybackContext, RepeatMode };
@@ -400,6 +400,31 @@ let consecutiveErrors = 0;
 
 const inSalon = (): boolean => usePlayer.getState().context === 'salon';
 
+/**
+ * Salon avec un morceau en cours mais sans sortie : rien ne peut jouer. On ouvre « Écouter sur… » (choisir une enceinte,
+ * activer le Mode Enceinte ou écouter sur cet appareil) au lieu d'envoyer une commande sans effet audible.
+ */
+function promptForOutput(): boolean {
+  const session = useSalon.getState().session;
+  if (!session?.current || session.outputState !== 'none') return false;
+  // Ce PC est (ou devient) l'enceinte : il réclame la sortie lui-même, pas de sélecteur sur un écran souvent sans personne.
+  if (useSpeaker.getState().enabled) return false;
+  // L'interface affiche « pause » : on aligne le serveur, sinon la lecture partirait seule dès qu'une sortie apparaît.
+  if (session.playback.status === 'loading' && salonCan('playback').ok) void salonCommand({ type: 'pause' }, 'playback');
+  if (!salonCan('output').ok) {
+    toast({ message: "Le Salon n'a pas d'enceinte", description: "Active le Mode Enceinte sur le PC branché à l'enceinte, ou écoute sur cet appareil.", kind: 'info', mergeKey: 'salon-no-output' });
+    return true;
+  }
+  useUi.getState().openOutputPicker(null);
+  toast({
+    message: "Le Salon n'a pas d'enceinte",
+    description: "Choisis où jouer, active le Mode Enceinte sur le PC branché à l'enceinte, ou écoute sur cet appareil.",
+    kind: 'info',
+    mergeKey: 'salon-no-output',
+  });
+  return true;
+}
+
 export const usePlayer = create<PlayerState>()((set, get) => ({
   context: getSettingOr('player.context', 'local'),
   current: null,
@@ -421,6 +446,7 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
 
   play() {
     if (inSalon()) {
+      if (promptForOutput()) return;
       void salonCommand({ type: 'play' }, 'playback');
       return;
     }
@@ -438,6 +464,7 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
 
   toggle() {
     if (inSalon()) {
+      if (promptForOutput()) return;
       const st = useSalon.getState().session?.playback.status;
       const wasPlaying = st === 'playing' || st === 'buffering' || st === 'loading';
       void salonCommand({ type: 'toggle' }, 'playback').then((ok) => {

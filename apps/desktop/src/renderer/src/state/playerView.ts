@@ -31,6 +31,13 @@ export interface PlayerView {
    * l'enceinte », lecture désactivée (DESIGN §5.6). Toujours faux en perso.
    */
   waitingForOutput: boolean;
+  /**
+   * Message à afficher à la place de l'artiste / dans le chip d'état : « En attente de l'enceinte » (sortie hors ligne)
+   * ou « Aucune enceinte dans le Salon » (morceau en cours mais aucune sortie choisie). null sinon.
+   */
+  outputNotice: string | null;
+  /** Salon : un morceau est en cours mais aucune sortie n'est choisie (rien ne peut jouer). */
+  noOutput: boolean;
   /** Droit « playback » (toujours vrai en perso). */
   playback: Permission;
   /** « Aléatoire » (perso) / « Mélanger la file » (Salon : droit `reorder` = tout le monde, ou admin, DESIGN §7.4). */
@@ -45,6 +52,8 @@ const OK: Permission = { ok: true };
 
 /** Libellé de la sortie du Salon qui ne peut pas jouer (barre de lecture, LCD, mini-lecteur, info-bulles). */
 export const OUTPUT_WAITING_LABEL = "En attente de l'enceinte";
+/** Libellé du Salon qui a un morceau en cours mais aucune sortie choisie. */
+export const NO_OUTPUT_LABEL = 'Aucune enceinte dans le Salon';
 
 /**
  * `forceContext` (facultatif) : modèle d'un contexte donné plutôt que du contexte actif (ex. la vue Salon affiche le
@@ -87,6 +96,8 @@ export function usePlayerView(forceContext?: 'local' | 'salon'): PlayerView {
       error: local.error,
       outputState: null,
       waitingForOutput: false,
+      outputNotice: null,
+      noOutput: false,
       playback: OK,
       shuffleAllowed: OK,
       vote: null,
@@ -106,13 +117,17 @@ export function usePlayerView(forceContext?: 'local' | 'salon'): PlayerView {
   // Enceinte déconnectée de l'hôte (rapport 'sink-lost') : comme une sortie hors ligne, pas une « Lecture impossible ».
   const sinkLost = st === 'error' && session?.playback.error === 'sink-lost';
   const voteOn = !!session?.settings.voteSkip.enabled && !admin;
+  const waitingForOutput = outputState === 'offline' || outputState === 'busy' || sinkLost;
+  // Aucune sortie : le serveur garde « loading » tant que personne ne joue ; on l'affiche comme une pause expliquée
+  // plutôt qu'un chargement sans fin (le bouton Lecture ouvre alors « Écouter sur… »).
+  const noOutput = !!current && outputState === 'none';
   return {
     context: 'salon',
     track: current?.track ?? null,
     entry: current,
     addedBy: current?.addedBy ?? null,
-    status: current ? st : 'idle',
-    playing: st === 'playing' || st === 'buffering' || st === 'loading',
+    status: !current ? 'idle' : noOutput && st === 'loading' ? 'paused' : st,
+    playing: !noOutput && (st === 'playing' || st === 'buffering' || st === 'loading'),
     volume: session?.playback.volume ?? 1,
     muted: session?.playback.muted ?? false,
     shuffle: false,
@@ -121,7 +136,9 @@ export function usePlayerView(forceContext?: 'local' | 'salon'): PlayerView {
     hasNext: (session?.queue.length ?? 0) > 0 || !!session?.settings.autoplay,
     error: st === 'error' && !sinkLost ? (session?.playback.error ?? 'Lecture impossible.') : null,
     outputState,
-    waitingForOutput: outputState === 'offline' || outputState === 'busy' || sinkLost,
+    waitingForOutput,
+    outputNotice: waitingForOutput ? OUTPUT_WAITING_LABEL : noOutput ? NO_OUTPUT_LABEL : null,
+    noOutput,
     playback,
     shuffleAllowed,
     vote: voteOn && session ? { votes: session.skipVotes.length, needed: session.skipVotesNeeded, voted: !!me && session.skipVotes.includes(me) } : null,

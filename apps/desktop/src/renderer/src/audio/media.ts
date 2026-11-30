@@ -123,7 +123,8 @@ function sessionState(): { track: Track | null; playing: boolean; positionMs: nu
     const st = session?.playback.status;
     return {
       track: session?.current?.track ?? null,
-      playing: st === 'playing' || st === 'buffering' || st === 'loading',
+      // Aucune sortie : rien ne joue réellement (même règle que playerView).
+      playing: session?.outputState !== 'none' && (st === 'playing' || st === 'buffering' || st === 'loading'),
       positionMs: salonPositionMs(session),
       durationMs: session?.playback.durationMs ?? 0,
     };
