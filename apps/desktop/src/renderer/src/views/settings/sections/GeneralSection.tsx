@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { CircleCheck, Download, RefreshCw, RotateCw } from 'lucide-react';
 import type { UpdateStatus } from '../../../../../shared/bridge';
 import { Button } from '../../../components/Button';
+import { LogoMark } from '../../../components/LogoMark';
 import { Switch } from '../../../components/Field';
 import { displayServerUrl } from '../../../lib/api';
 import { deviceName } from '../../../lib/device';
@@ -244,10 +245,37 @@ function Updates() {
         </Button>
       );
   }
+  const busy = status.state === 'checking' || status.state === 'downloading';
+  const percent = status.state === 'downloading' && typeof status.percent === 'number' ? Math.min(100, Math.max(0, status.percent)) : null;
+  const versionName = status.version ? `Eundem ${status.version}` : 'la mise à jour';
   return (
-    <SettingRow label={`Eundem ${appVersion}`} help={help}>
-      {control}
-    </SettingRow>
+    <>
+      {(busy || status.state === 'downloaded') && (
+        <div className="eu-update-card">
+          <LogoMark size={64} mode={busy ? 'loop' : 'static'} />
+          <div className="eu-update-card__text">
+            <span className="eu-update-card__title">
+              {status.state === 'checking' ? "Recherche d'une mise à jour" : status.state === 'downloading' ? `Téléchargement de ${versionName}` : status.version ? `Eundem ${status.version} est prêt` : 'La mise à jour est prête'}
+            </span>
+            <span className="eu-update-card__detail">
+              {status.state === 'checking'
+                ? 'Interrogation de ton serveur…'
+                : status.state === 'downloading'
+                  ? 'Depuis ton serveur'
+                  : "Clique sur « Installer et redémarrer » pour l'appliquer."}
+            </span>
+            {busy && (
+              <span className="eu-update-card__bar" data-indeterminate={percent === null || undefined} style={{ ['--_p' as string]: (percent ?? 0) / 100 }}>
+                <i />
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+      <SettingRow label={`Eundem ${appVersion}`} help={help}>
+        {control}
+      </SettingRow>
+    </>
   );
 }
 

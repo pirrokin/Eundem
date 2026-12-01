@@ -1,16 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="114 198 700 700">
   <title>Eundem (petites tailles)</title>
-  <!-- Variante de logo.svg lisible de 16 à 32 px : tuile pleine, traits épais, une seule onde, sans ombre. -->
+  <!-- Variante de logo.svg lisible de 16 à 32 px : les deux rubans seuls, plein cadre, sans étoile, reflets ni ombres. -->
   <defs>
-    <linearGradient id="eu-bg" x1="80" y1="32" x2="944" y2="992" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff3d6e"/>
-      <stop offset="0.52" stop-color="#a445ff"/>
-      <stop offset="1" stop-color="#4f7bff"/>
+    <radialGradient id="a" cx="250" cy="340" r="540" gradientUnits="userSpaceOnUse" gradientTransform="translate(250 340) scale(1 1.667) translate(-250 -340)">
+      <stop offset="0" stop-color="#40eaff"/><stop offset="0.2" stop-color="#38c4fa"/><stop offset="0.46" stop-color="#3d74ee"/>
+      <stop offset="0.66" stop-color="#5a4be6"/><stop offset="0.82" stop-color="#7c40d8"/><stop offset="0.93" stop-color="#b53ab6"/><stop offset="1" stop-color="#cf3aa4"/>
+    </radialGradient>
+    <linearGradient id="t" x1="300" y1="660" x2="490" y2="556" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c58d8" stop-opacity="0"/><stop offset="0.5" stop-color="#2c4ccc" stop-opacity="0.9"/><stop offset="1" stop-color="#3038b2"/>
+    </linearGradient>
+    <linearGradient id="b" x1="290" y1="700" x2="720" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a45c4"/><stop offset="0.3" stop-color="#2f6fe6"/><stop offset="0.55" stop-color="#3a94f4"/><stop offset="0.78" stop-color="#5a6cee"/><stop offset="1" stop-color="#7d48ea"/>
     </linearGradient>
   </defs>
-  <rect width="1024" height="1024" rx="220" fill="url(#eu-bg)"/>
-  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M236 512H604A184 184 0 1 0 538.27 652.95" stroke-width="128"/>
-    <path d="M699.4 260.4A376 376 0 0 1 699.4 763.6" stroke-width="104"/>
-  </g>
+  <path d="M300 690 C310 776 386 818 482 818 C592 818 672 768 692 682" fill="none" stroke="url(#b)" stroke-width="136" stroke-linecap="round"/>
+  <path d="M724 512 C724 366 612 282 472 282 C322 282 204 390 204 528 C204 606 250 662 320 656 C392 650 412 572 480 558" fill="none" stroke="url(#a)" stroke-width="142" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M320 656 C392 650 412 572 480 558" fill="none" stroke="url(#t)" stroke-width="142" stroke-linecap="round"/>
 </svg>

@@ -29,6 +29,7 @@ import { bootGate, useGate } from './gate';
 import { useConnectedLifecycle } from './lifecycle';
 import { ShortcutsHelp } from './ShortcutsHelp';
 import { useGlobalShortcuts } from './shortcuts';
+import { BootSplash } from './BootSplash';
 
 /** Table des routes (toutes les vues ; kiosque et plein écran sont des surcouches d'état, cf. ui.kiosk / ui.fullscreen). */
 export function AppRoutes() {
@@ -121,6 +122,7 @@ export function App() {
         <HashRouter>
           <RouterBridge />
           <Main />
+          <BootSplash />
         </HashRouter>
       </QueryClientProvider>
     </ErrorBoundary>

@@ -1,0 +1,405 @@
+/*
+ * Signe d'Eundem `.eu-mark` (components/LogoMark.tsx) et ses animations :
+ *  - intro : construction du logo (écran de démarrage `.eu-splash`), ~2,3 s puis sortie ;
+ *  - loop  : boucle sans raccord de 2,4 s (carte de mise à jour `.eu-update-card`).
+ * Les tracés portent pathLength="1" : stroke-dasharray / stroke-dashoffset s'expriment en fraction du tracé.
+ * Avec `data-motion='reduced'`, plus aucun mouvement : le logo est affiché tel quel (la règle globale de base.css
+ * ramène toute animation à 1 ms), l'écran de démarrage ne tient que 0,9 s.
+ */
+@layer eu.components {
+  .eu-mark {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+  .eu-mark :is(.eu-mark__body, .eu-mark__star, .eu-mark__flash, .eu-mark__spark) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  /* Lueurs qui parcourent les rubans : invisibles hors animation */
+  .eu-mark__comet {
+    stroke-dasharray: 0.07 1;
+    opacity: 0;
+  }
+  .eu-mark__flash {
+    opacity: 0;
+  }
+
+  /* ================================================================= Construction */
+  .eu-mark[data-mode='intro'] {
+    --_e: cubic-bezier(0.65, 0, 0.35, 1);
+    --_out: cubic-bezier(0.22, 1, 0.36, 1);
+    --_spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* Le signe arrive légèrement tourné et plus petit, puis se pose */
+  .eu-mark[data-mode='intro'] .eu-mark__body {
+    animation: eu-mark-settle 2000ms var(--_out) both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__ribbon {
+    stroke-dasharray: 1 1;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__b {
+    animation: eu-mark-draw 900ms var(--_e) 120ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__a {
+    animation: eu-mark-draw 1150ms var(--_e) 430ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__comet--b {
+    animation: eu-mark-comet 900ms var(--_e) 120ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__comet--a {
+    animation: eu-mark-comet 1150ms var(--_e) 430ms both;
+  }
+  /* La langue s'assombrit quand le ruban arrive au centre ; ombres et reflets suivent */
+  .eu-mark[data-mode='intro'] .eu-mark__t {
+    animation: eu-mark-fade 380ms var(--_out) 1380ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__shade {
+    animation: eu-mark-fade 520ms var(--_out) 1080ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__gloss {
+    animation: eu-mark-fade 300ms linear 1500ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__hi {
+    stroke-dasharray: 1 1;
+    animation: eu-mark-draw 620ms var(--_out) 1500ms both;
+  }
+  /* L'étoile jaillit avec un anneau d'éclat */
+  .eu-mark[data-mode='intro'] .eu-mark__star {
+    animation: eu-mark-star 760ms var(--_spring) 1620ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__flash {
+    animation: eu-mark-flash 700ms var(--_out) 1700ms both;
+  }
+
+  @keyframes eu-mark-draw {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    2% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+  /* Tête lumineuse : le tiret de 0,07 reste collé au front du tracé (décalage 0,07 − longueur tracée) */
+  @keyframes eu-mark-comet {
+    0% {
+      stroke-dashoffset: 0.07;
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.7;
+    }
+    80% {
+      opacity: 0.6;
+    }
+    100% {
+      stroke-dashoffset: -0.93;
+      opacity: 0;
+    }
+  }
+  @keyframes eu-mark-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes eu-mark-settle {
+    0% {
+      transform: rotate(-14deg) scale(0.86);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes eu-mark-star {
+    0% {
+      transform: scale(0) rotate(-135deg);
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes eu-mark-flash {
+    0% {
+      transform: scale(0.2);
+      opacity: 0;
+      stroke-width: 10;
+    }
+    12% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+      stroke-width: 1;
+    }
+  }
+
+  /* ======================================================================= Boucle */
+  .eu-mark[data-mode='loop'] .eu-mark__body {
+    animation:
+      eu-mark-breathe 2400ms ease-in-out infinite,
+      eu-mark-hue 4800ms ease-in-out infinite;
+  }
+  .eu-mark[data-mode='loop'] .eu-mark__comet {
+    stroke-dasharray: 0.18 0.82;
+    opacity: 0.55;
+  }
+  /* Une lueur fait le tour du ruban supérieur, l'autre du ruban inférieur, en décalé : le flux semble continu */
+  .eu-mark[data-mode='loop'] .eu-mark__comet--a {
+    animation: eu-mark-flow 2400ms linear infinite;
+  }
+  .eu-mark[data-mode='loop'] .eu-mark__comet--b {
+    animation: eu-mark-flow 2400ms linear -1200ms infinite;
+  }
+  /* Étoile : un quart de tour par boucle (elle a quatre branches, le raccord est invisible) */
+  .eu-mark[data-mode='loop'] .eu-mark__star {
+    animation: eu-mark-spin 2400ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .eu-mark[data-mode='loop'] .eu-mark__flash {
+    animation: eu-mark-ping 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .eu-mark[data-mode='loop'] .eu-mark__spark {
+    animation: eu-mark-twinkle 2400ms ease-in-out infinite;
+  }
+  .eu-mark[data-mode='loop'] .eu-mark__spark--2 {
+    animation-delay: -1200ms;
+  }
+
+  @keyframes eu-mark-flow {
+    from {
+      stroke-dashoffset: 0.18;
+    }
+    to {
+      stroke-dashoffset: -0.82;
+    }
+  }
+  @keyframes eu-mark-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.035);
+    }
+  }
+  @keyframes eu-mark-hue {
+    0%,
+    100% {
+      filter: hue-rotate(0deg);
+    }
+    50% {
+      filter: hue-rotate(-16deg);
+    }
+  }
+  @keyframes eu-mark-spin {
+    0% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(45deg) scale(0.7);
+    }
+    100% {
+      transform: rotate(90deg) scale(1);
+    }
+  }
+  @keyframes eu-mark-ping {
+    0%,
+    45% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    55% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+  @keyframes eu-mark-twinkle {
+    0%,
+    100% {
+      transform: scale(0) rotate(0deg);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1) rotate(45deg);
+      opacity: 1;
+    }
+  }
+
+  /* ========================================================== Écran de démarrage */
+  .eu-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 28px;
+    /* Opaque : rien de l'appli ne transparaît pendant la construction du logo */
+    background: #050506;
+    animation: eu-splash-out 460ms cubic-bezier(0.65, 0, 0.35, 1) var(--_hold, 2650ms) both;
+  }
+  /* Écran passé au clic ou au clavier : images clés distinctes, sinon l'animation en cours ne repart pas */
+  .eu-splash[data-leaving] {
+    animation: eu-splash-skip 320ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  /* Halo derrière le signe : s'allume pendant le tracé */
+  .eu-splash__halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(70vmin, 620px);
+    aspect-ratio: 1;
+    translate: -50% -56%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(74 120 255 / 0.26), rgb(124 64 216 / 0.1) 55%, transparent);
+    filter: blur(24px);
+    animation: eu-splash-halo 2200ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+    pointer-events: none;
+  }
+  .eu-splash__mark {
+    position: relative;
+    filter: drop-shadow(0 18px 40px rgb(40 60 200 / 0.35));
+  }
+  .eu-splash__name {
+    position: relative;
+    display: flex;
+    margin: 0;
+    color: #f4f3ef;
+    font: 700 expanded 34px/1 var(--eu-font-display);
+    letter-spacing: 0.01em;
+  }
+  .eu-splash__name > span {
+    display: inline-block;
+    animation: eu-splash-letter 620ms cubic-bezier(0.22, 1, 0.36, 1) calc(1780ms + var(--_i) * 55ms) both;
+  }
+  @keyframes eu-splash-letter {
+    from {
+      transform: translateY(0.55em);
+      opacity: 0;
+      filter: blur(6px);
+    }
+    to {
+      transform: none;
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+  @keyframes eu-splash-halo {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes eu-splash-skip {
+    from {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 1.06;
+      visibility: hidden;
+    }
+  }
+  @keyframes eu-splash-out {
+    from {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 1.06;
+      visibility: hidden;
+    }
+  }
+
+  /* ======================================================== Carte de mise à jour */
+  .eu-update-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 18px;
+    border-radius: var(--eu-r-lg);
+    background:
+      radial-gradient(120% 160% at 0% 50%, rgb(74 120 255 / 0.16), transparent 60%),
+      var(--eu-fill-1);
+  }
+  .eu-update-card__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .eu-update-card__title {
+    font: var(--eu-type-strong);
+  }
+  .eu-update-card__detail {
+    color: var(--eu-text-3);
+    font: var(--eu-type-meta);
+  }
+  .eu-update-card__bar {
+    height: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--eu-fill-3);
+  }
+  .eu-update-card__bar > i {
+    display: block;
+    width: calc(var(--_p, 0) * 100%);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #38c4fa, #5a4be6 60%, #b53ab6);
+    transition: width 300ms var(--eu-ease);
+  }
+  /* Progression inconnue (recherche) : la barre va et vient */
+  .eu-update-card__bar[data-indeterminate] > i {
+    width: 35%;
+    animation: eu-update-slide 1400ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  }
+  @keyframes eu-update-slide {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 290% 0;
+    }
+  }
+
+  /* ============================================================ Mouvement réduit */
+  :root[data-motion='reduced'] .eu-mark :is(.eu-mark__body, .eu-mark__ribbon, .eu-mark__t, .eu-mark__shade, .eu-mark__gloss, .eu-mark__hi, .eu-mark__star) {
+    animation: none;
+    stroke-dasharray: none;
+  }
+  :root[data-motion='reduced'] .eu-mark :is(.eu-mark__comet, .eu-mark__flash, .eu-mark__spark) {
+    animation: none;
+    opacity: 0;
+  }
+  :root[data-motion='reduced'] .eu-splash {
+    --_hold: 900ms;
+  }
+  :root[data-motion='reduced'] :is(.eu-splash__halo, .eu-splash__name > span, .eu-update-card__bar[data-indeterminate] > i) {
+    animation: none;
+  }
+}

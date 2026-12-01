@@ -52,23 +52,34 @@ function thumbSvg(glyph) {
   );
 }
 
-/** Bandeau latéral de l'installeur (pages d'accueil et de fin) : dégradé du logo et glyphe blanc. */
+/** Bandeau latéral de l'installeur (pages d'accueil et de fin) : fond noir, halo et signe d'Eundem. */
 const SIDEBAR = { width: 164, height: 314 };
 const SIDEBAR_SVG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314" viewBox="0 0 164 314">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="60" y2="314" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff3d6e"/><stop offset="0.55" stop-color="#a445ff"/><stop offset="1" stop-color="#4f7bff"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="40" cy="40" r="200" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    <radialGradient id="glow" cx="82" cy="118" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3d5cf0" stop-opacity="0.38"/><stop offset="0.6" stop-color="#7c40d8" stop-opacity="0.12"/><stop offset="1" stop-color="#050506" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="a" cx="250" cy="340" r="540" gradientUnits="userSpaceOnUse" gradientTransform="translate(250 340) scale(1 1.667) translate(-250 -340)">
+      <stop offset="0" stop-color="#40eaff"/><stop offset="0.2" stop-color="#38c4fa"/><stop offset="0.46" stop-color="#3d74ee"/>
+      <stop offset="0.66" stop-color="#5a4be6"/><stop offset="0.82" stop-color="#7c40d8"/><stop offset="0.93" stop-color="#b53ab6"/><stop offset="1" stop-color="#cf3aa4"/>
+    </radialGradient>
+    <linearGradient id="t" x1="300" y1="660" x2="490" y2="556" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c58d8" stop-opacity="0"/><stop offset="0.5" stop-color="#2c4ccc" stop-opacity="0.9"/><stop offset="1" stop-color="#3038b2"/>
+    </linearGradient>
+    <linearGradient id="b" x1="290" y1="700" x2="720" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a45c4"/><stop offset="0.3" stop-color="#2f6fe6"/><stop offset="0.55" stop-color="#3a94f4"/><stop offset="0.78" stop-color="#5a6cee"/><stop offset="1" stop-color="#7d48ea"/>
+    </linearGradient>
+    <linearGradient id="star" x1="700" y1="160" x2="850" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6a78f6"/><stop offset="1" stop-color="#8a5cf0"/>
+    </linearGradient>
   </defs>
-  <rect width="164" height="314" fill="url(#g)"/>
+  <rect width="164" height="314" fill="#050506"/>
   <rect width="164" height="314" fill="url(#glow)"/>
-  <g transform="translate(82 112) scale(0.17) translate(-485 -512)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M260 512H580A160 160 0 1 0 527.06 630.9" stroke-width="84"/>
-    <path d="M634.49 332.02A280 280 0 0 1 634.49 691.98" stroke-width="64" stroke-opacity="0.92"/>
-    <path d="M714.16 265.17A384 384 0 0 1 714.16 758.83" stroke-width="54" stroke-opacity="0.6"/>
+  <g transform="translate(82 118) scale(0.14) translate(-500 -520)">
+    <path d="M300 690 C310 776 386 818 482 818 C592 818 672 768 692 682" fill="none" stroke="url(#b)" stroke-width="128" stroke-linecap="round"/>
+    <path d="M724 512 C724 366 612 282 472 282 C322 282 204 390 204 528 C204 606 250 662 320 656 C392 650 412 572 480 558" fill="none" stroke="url(#a)" stroke-width="134" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M320 656 C392 650 412 572 480 558" fill="none" stroke="url(#t)" stroke-width="134" stroke-linecap="round"/>
+    <path d="M775 155 C781 214 802 236 860 243 C802 250 781 272 775 331 C769 272 748 250 690 243 C748 236 769 214 775 155 Z" fill="url(#star)"/>
   </g>
 </svg>`);
 
@@ -104,7 +115,7 @@ function encodeBmp24(rgb, width, height) {
 async function renderSidebar() {
   const { data, info } = await sharp(SIDEBAR_SVG, { density: 72 })
     .resize(SIDEBAR.width, SIDEBAR.height)
-    .flatten({ background: '#a445ff' })
+    .flatten({ background: '#050506' })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
