@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Génère les icônes de l'appli Windows à partir du logo vectoriel d'Eundem.
+ * Génère les icônes de l'appli Windows à partir du logo d'Eundem (images préparées par scripts/extract-logo.mjs).
  *
- *   build/logo.svg        → build/icon.png (512 px) et entrées 48 → 256 px de build/icon.ico
- *   build/logo-small.svg  → entrées 16, 24 et 32 px de build/icon.ico, resources/tray.png (16) + tray@2x.png (32)
+ *   build/logo.png        → build/icon.png (512 px) et entrées 48 → 256 px de build/icon.ico
+ *   build/logo-small.png  → entrées 16, 24 et 32 px de build/icon.ico, resources/tray.png (16) + tray@2x.png (32)
+ *   (logo.png = image d'origine du logo, détourée ; logo-small.png = les deux rubans seuls, plein cadre, sans l'étoile)
  *   pictogrammes blancs   → resources/thumb-{prev,play,pause,next}.png (16) + @2x (32) — boutons de miniature
  *   bandeau d'installeur  → build/installerSidebar.bmp (164×314, pris automatiquement par electron-builder / NSIS)
  *
@@ -57,30 +58,11 @@ const SIDEBAR = { width: 164, height: 314 };
 const SIDEBAR_SVG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314" viewBox="0 0 164 314">
   <defs>
     <radialGradient id="glow" cx="82" cy="118" r="170" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3d5cf0" stop-opacity="0.38"/><stop offset="0.6" stop-color="#7c40d8" stop-opacity="0.12"/><stop offset="1" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="0" stop-color="#3d7cf0" stop-opacity="0.4"/><stop offset="0.6" stop-color="#7c40d8" stop-opacity="0.12"/><stop offset="1" stop-color="#050506" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="a" cx="250" cy="340" r="540" gradientUnits="userSpaceOnUse" gradientTransform="translate(250 340) scale(1 1.667) translate(-250 -340)">
-      <stop offset="0" stop-color="#40eaff"/><stop offset="0.2" stop-color="#38c4fa"/><stop offset="0.46" stop-color="#3d74ee"/>
-      <stop offset="0.66" stop-color="#5a4be6"/><stop offset="0.82" stop-color="#7c40d8"/><stop offset="0.93" stop-color="#b53ab6"/><stop offset="1" stop-color="#cf3aa4"/>
-    </radialGradient>
-    <linearGradient id="t" x1="300" y1="660" x2="490" y2="556" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2c58d8" stop-opacity="0"/><stop offset="0.5" stop-color="#2c4ccc" stop-opacity="0.9"/><stop offset="1" stop-color="#3038b2"/>
-    </linearGradient>
-    <linearGradient id="b" x1="290" y1="700" x2="720" y2="700" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2a45c4"/><stop offset="0.3" stop-color="#2f6fe6"/><stop offset="0.55" stop-color="#3a94f4"/><stop offset="0.78" stop-color="#5a6cee"/><stop offset="1" stop-color="#7d48ea"/>
-    </linearGradient>
-    <linearGradient id="star" x1="700" y1="160" x2="850" y2="330" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#6a78f6"/><stop offset="1" stop-color="#8a5cf0"/>
-    </linearGradient>
   </defs>
   <rect width="164" height="314" fill="#050506"/>
   <rect width="164" height="314" fill="url(#glow)"/>
-  <g transform="translate(82 118) scale(0.14) translate(-500 -520)">
-    <path d="M300 690 C310 776 386 818 482 818 C592 818 672 768 692 682" fill="none" stroke="url(#b)" stroke-width="128" stroke-linecap="round"/>
-    <path d="M724 512 C724 366 612 282 472 282 C322 282 204 390 204 528 C204 606 250 662 320 656 C392 650 412 572 480 558" fill="none" stroke="url(#a)" stroke-width="134" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M320 656 C392 650 412 572 480 558" fill="none" stroke="url(#t)" stroke-width="134" stroke-linecap="round"/>
-    <path d="M775 155 C781 214 802 236 860 243 C802 250 781 272 775 331 C769 272 748 250 690 243 C748 236 769 214 775 155 Z" fill="url(#star)"/>
-  </g>
 </svg>`);
 
 /** BMP 24 bits non compressé (lignes de bas en haut, alignées sur 4 octets), depuis des pixels RGB bruts. */
@@ -112,9 +94,11 @@ function encodeBmp24(rgb, width, height) {
   return bmp;
 }
 
-async function renderSidebar() {
+async function renderSidebar(logo) {
+  const mark = await sharp(logo).resize(112, 112).png().toBuffer();
   const { data, info } = await sharp(SIDEBAR_SVG, { density: 72 })
     .resize(SIDEBAR.width, SIDEBAR.height)
+    .composite([{ input: mark, left: 26, top: 62 }])
     .flatten({ background: '#050506' })
     .removeAlpha()
     .raw()
@@ -123,11 +107,11 @@ async function renderSidebar() {
   return encodeBmp24(data, info.width, info.height);
 }
 
-/** Rend un SVG carré à la taille demandée, directement à la bonne densité (pas de mise à l'échelle floue). */
-async function renderSquare(svg, size) {
-  const { width } = await sharp(svg).metadata();
-  if (!width) throw new Error('SVG sans largeur intrinsèque');
-  return sharp(svg, { density: (72 * size) / width })
+/** Rend une image carrée (SVG ou PNG) à la taille demandée ; un SVG est rendu directement à la bonne densité. */
+async function renderSquare(source, size) {
+  const { width, format } = await sharp(source).metadata();
+  if (!width) throw new Error('image sans largeur intrinsèque');
+  return sharp(source, format === 'svg' ? { density: (72 * size) / width } : {})
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .ensureAlpha()
     .png({ compressionLevel: 9, adaptiveFiltering: true })
@@ -181,8 +165,8 @@ async function verifyIco(buffer, expectedSizes) {
 async function main() {
   await mkdir(buildDir, { recursive: true });
   await mkdir(resourcesDir, { recursive: true });
-  const logo = await readFile(join(buildDir, 'logo.svg'));
-  const logoSmall = await readFile(join(buildDir, 'logo-small.svg'));
+  const logo = await readFile(join(buildDir, 'logo.png'));
+  const logoSmall = await readFile(join(buildDir, 'logo-small.png'));
   const written = [];
   const out = async (file, data) => {
     await writeFile(file, data);
@@ -207,7 +191,7 @@ async function main() {
     await out(join(resourcesDir, `thumb-${name}@2x.png`), await renderSquare(svg, 32));
   }
 
-  await out(join(buildDir, 'installerSidebar.bmp'), await renderSidebar());
+  await out(join(buildDir, 'installerSidebar.bmp'), await renderSidebar(logo));
 
   console.log(`Icônes générées :\n  ${written.join('\n  ')}`);
 }

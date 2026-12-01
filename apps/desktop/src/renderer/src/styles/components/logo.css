@@ -1,27 +1,40 @@
 /*
  * Signe d'Eundem `.eu-mark` (components/LogoMark.tsx) et ses animations :
- *  - intro : construction du logo (écran de démarrage `.eu-splash`), ~2,3 s puis sortie ;
- *  - loop  : boucle sans raccord de 2,4 s (carte de mise à jour `.eu-update-card`).
- * Les tracés portent pathLength="1" : stroke-dasharray / stroke-dashoffset s'expriment en fraction du tracé.
- * Avec `data-motion='reduced'`, plus aucun mouvement : le logo est affiché tel quel (la règle globale de base.css
- * ramène toute animation à 1 ms), l'écran de démarrage ne tient que 0,9 s.
+ *  - intro : construction du logo (écran de démarrage `.eu-splash`), ~2,55 s nom compris, tenue, puis sortie ;
+ *  - loop  : boucle sans raccord (carte de mise à jour `.eu-update-card`).
+ * L'image d'origine est révélée par des masques : les tracés `.eu-mark__draw` portent pathLength="1", donc
+ * stroke-dasharray / stroke-dashoffset s'expriment en fraction du tracé. Repère du SVG : 0–1080.
+ * Repères de métier appliqués : 2 à 3 s en tout, jamais de mouvement linéaire hors boucle lente, dépassement
+ * discret (≤ 110 %), le signe d'abord puis le nom avec un léger chevauchement, tenue finale immobile.
+ * Avec `data-motion='reduced'` : plus aucun mouvement, le logo est affiché tel quel (la règle globale de base.css
+ * ramène toute animation à 1 ms) et l'écran de démarrage ne tient que 0,9 s.
  */
 @layer eu.components {
   .eu-mark {
     display: block;
     flex: none;
     overflow: visible;
+    user-select: none;
   }
-  .eu-mark :is(.eu-mark__body, .eu-mark__star, .eu-mark__flash, .eu-mark__spark) {
+  /* Origines en unités du repère 0–1080 : centre des rubans, centre de l'étoile */
+  .eu-mark__body {
+    transform-box: view-box;
+    transform-origin: 520px 580px;
+  }
+  .eu-mark :is(.eu-mark__star, .eu-mark__flash) {
+    transform-box: view-box;
+    transform-origin: 920px 188px;
+  }
+  .eu-mark :is(.eu-mark__spark, .eu-mark__burst) {
     transform-box: fill-box;
     transform-origin: center;
   }
-  /* Lueurs qui parcourent les rubans : invisibles hors animation */
+  /* Lumières : invisibles hors animation */
   .eu-mark__comet {
     stroke-dasharray: 0.07 1;
     opacity: 0;
   }
-  .eu-mark__flash {
+  .eu-mark :is(.eu-mark__flash, .eu-mark__burst, .eu-mark__sheen) {
     opacity: 0;
   }
 
@@ -29,47 +42,40 @@
   .eu-mark[data-mode='intro'] {
     --_e: cubic-bezier(0.65, 0, 0.35, 1);
     --_out: cubic-bezier(0.22, 1, 0.36, 1);
-    --_spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --_back: cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
-  /* Le signe arrive légèrement tourné et plus petit, puis se pose */
+  /* Le signe arrive tourné et plus petit, dépasse à peine, puis se pose */
   .eu-mark[data-mode='intro'] .eu-mark__body {
-    animation: eu-mark-settle 2000ms var(--_out) both;
+    animation: eu-mark-settle 1900ms var(--_out) both;
   }
-  .eu-mark[data-mode='intro'] .eu-mark__ribbon {
+  .eu-mark[data-mode='intro'] .eu-mark__draw {
     stroke-dasharray: 1 1;
   }
-  .eu-mark[data-mode='intro'] .eu-mark__b {
-    animation: eu-mark-draw 900ms var(--_e) 120ms both;
+  .eu-mark[data-mode='intro'] .eu-mark__draw--b {
+    animation: eu-mark-draw 820ms var(--_e) 100ms both;
   }
-  .eu-mark[data-mode='intro'] .eu-mark__a {
-    animation: eu-mark-draw 1150ms var(--_e) 430ms both;
+  .eu-mark[data-mode='intro'] .eu-mark__draw--a {
+    animation: eu-mark-draw 1120ms var(--_e) 380ms both;
   }
   .eu-mark[data-mode='intro'] .eu-mark__comet--b {
-    animation: eu-mark-comet 900ms var(--_e) 120ms both;
+    animation: eu-mark-comet 820ms var(--_e) 100ms both;
   }
   .eu-mark[data-mode='intro'] .eu-mark__comet--a {
-    animation: eu-mark-comet 1150ms var(--_e) 430ms both;
+    animation: eu-mark-comet 1120ms var(--_e) 380ms both;
   }
-  /* La langue s'assombrit quand le ruban arrive au centre ; ombres et reflets suivent */
-  .eu-mark[data-mode='intro'] .eu-mark__t {
-    animation: eu-mark-fade 380ms var(--_out) 1380ms both;
+  /* Une fois le signe complet : un reflet le balaie en diagonale */
+  .eu-mark[data-mode='intro'] .eu-mark__sheen {
+    animation: eu-mark-sheen 900ms var(--_e) 1380ms both;
   }
-  .eu-mark[data-mode='intro'] .eu-mark__shade {
-    animation: eu-mark-fade 520ms var(--_out) 1080ms both;
-  }
-  .eu-mark[data-mode='intro'] .eu-mark__gloss {
-    animation: eu-mark-fade 300ms linear 1500ms both;
-  }
-  .eu-mark[data-mode='intro'] .eu-mark__hi {
-    stroke-dasharray: 1 1;
-    animation: eu-mark-draw 620ms var(--_out) 1500ms both;
-  }
-  /* L'étoile jaillit avec un anneau d'éclat */
+  /* L'étoile jaillit (léger recul, dépassement), avec un anneau et des éclats */
   .eu-mark[data-mode='intro'] .eu-mark__star {
-    animation: eu-mark-star 760ms var(--_spring) 1620ms both;
+    animation: eu-mark-star 720ms var(--_back) 1480ms both;
   }
   .eu-mark[data-mode='intro'] .eu-mark__flash {
-    animation: eu-mark-flash 700ms var(--_out) 1700ms both;
+    animation: eu-mark-flash 760ms var(--_out) 1560ms both;
+  }
+  .eu-mark[data-mode='intro'] .eu-mark__burst {
+    animation: eu-mark-burst 720ms var(--_out) calc(1580ms + var(--_i) * 28ms) both;
   }
 
   @keyframes eu-mark-draw {
@@ -91,39 +97,48 @@
       stroke-dashoffset: 0.07;
       opacity: 0;
     }
-    8% {
-      opacity: 0.7;
+    10% {
+      opacity: 0.85;
     }
-    80% {
-      opacity: 0.6;
+    78% {
+      opacity: 0.7;
     }
     100% {
       stroke-dashoffset: -0.93;
       opacity: 0;
     }
   }
-  @keyframes eu-mark-fade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
   @keyframes eu-mark-settle {
     0% {
-      transform: rotate(-14deg) scale(0.86);
+      transform: rotate(-18deg) scale(0.82);
+    }
+    72% {
+      transform: rotate(1.5deg) scale(1.025);
     }
     100% {
       transform: none;
     }
   }
-  @keyframes eu-mark-star {
+  @keyframes eu-mark-sheen {
     0% {
-      transform: scale(0) rotate(-135deg);
+      transform: translateX(0) skewX(-22deg);
       opacity: 0;
     }
-    35% {
+    12%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(1750px) skewX(-22deg);
+      opacity: 0;
+    }
+  }
+  @keyframes eu-mark-star {
+    0% {
+      transform: scale(0) rotate(-140deg);
+      opacity: 0;
+    }
+    30% {
       opacity: 1;
     }
     100% {
@@ -135,36 +150,51 @@
     0% {
       transform: scale(0.2);
       opacity: 0;
-      stroke-width: 10;
+      stroke-width: 14;
     }
     12% {
       opacity: 0.9;
     }
     100% {
-      transform: scale(2.6);
+      transform: scale(2.8);
       opacity: 0;
       stroke-width: 1;
+    }
+  }
+  @keyframes eu-mark-burst {
+    0% {
+      transform: translateX(20px) scale(0.3);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(var(--_d)) scale(0);
+      opacity: 0;
     }
   }
 
   /* ======================================================================= Boucle */
   .eu-mark[data-mode='loop'] .eu-mark__body {
-    animation:
-      eu-mark-breathe 2400ms ease-in-out infinite,
-      eu-mark-hue 4800ms ease-in-out infinite;
+    animation: eu-mark-breathe 2400ms ease-in-out infinite;
   }
   .eu-mark[data-mode='loop'] .eu-mark__comet {
-    stroke-dasharray: 0.18 0.82;
-    opacity: 0.55;
+    stroke-dasharray: 0.16 0.84;
+    opacity: 0.5;
   }
-  /* Une lueur fait le tour du ruban supérieur, l'autre du ruban inférieur, en décalé : le flux semble continu */
+  /* Une lueur parcourt le ruban du haut, l'autre celui du bas, en décalé : le flux semble continu */
   .eu-mark[data-mode='loop'] .eu-mark__comet--a {
     animation: eu-mark-flow 2400ms linear infinite;
   }
   .eu-mark[data-mode='loop'] .eu-mark__comet--b {
     animation: eu-mark-flow 2400ms linear -1200ms infinite;
   }
-  /* Étoile : un quart de tour par boucle (elle a quatre branches, le raccord est invisible) */
+  /* Le reflet repasse une boucle sur deux */
+  .eu-mark[data-mode='loop'] .eu-mark__sheen {
+    animation: eu-mark-sheen-loop 4800ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  /* Étoile : un quart de tour par boucle (quatre branches : raccord invisible) */
   .eu-mark[data-mode='loop'] .eu-mark__star {
     animation: eu-mark-spin 2400ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
@@ -180,10 +210,10 @@
 
   @keyframes eu-mark-flow {
     from {
-      stroke-dashoffset: 0.18;
+      stroke-dashoffset: 0.16;
     }
     to {
-      stroke-dashoffset: -0.82;
+      stroke-dashoffset: -0.84;
     }
   }
   @keyframes eu-mark-breathe {
@@ -192,16 +222,24 @@
       transform: scale(1);
     }
     50% {
-      transform: scale(1.035);
+      transform: scale(1.04);
     }
   }
-  @keyframes eu-mark-hue {
+  @keyframes eu-mark-sheen-loop {
     0%,
-    100% {
-      filter: hue-rotate(0deg);
+    55% {
+      transform: translateX(0) skewX(-22deg);
+      opacity: 0;
     }
-    50% {
-      filter: hue-rotate(-16deg);
+    60% {
+      opacity: 1;
+    }
+    95% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(1750px) skewX(-22deg);
+      opacity: 0;
     }
   }
   @keyframes eu-mark-spin {
@@ -249,32 +287,34 @@
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: 28px;
+    gap: 26px;
     /* Opaque : rien de l'appli ne transparaît pendant la construction du logo */
     background: #050506;
-    animation: eu-splash-out 460ms cubic-bezier(0.65, 0, 0.35, 1) var(--_hold, 2650ms) both;
+    animation: eu-splash-out 460ms cubic-bezier(0.65, 0, 0.35, 1) var(--_hold, 2750ms) both;
   }
   /* Écran passé au clic ou au clavier : images clés distinctes, sinon l'animation en cours ne repart pas */
   .eu-splash[data-leaving] {
     animation: eu-splash-skip 320ms cubic-bezier(0.65, 0, 0.35, 1) both;
   }
-  /* Halo derrière le signe : s'allume pendant le tracé */
+  /* Halo derrière le signe : s'allume pendant le tracé, bat une fois quand l'étoile jaillit */
   .eu-splash__halo {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: min(70vmin, 620px);
+    width: min(76vmin, 680px);
     aspect-ratio: 1;
-    translate: -50% -56%;
+    translate: -50% -57%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(74 120 255 / 0.26), rgb(124 64 216 / 0.1) 55%, transparent);
-    filter: blur(24px);
-    animation: eu-splash-halo 2200ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+    background: radial-gradient(closest-side, rgb(64 150 255 / 0.3), rgb(110 70 230 / 0.14) 52%, transparent);
+    filter: blur(28px);
+    animation:
+      eu-splash-halo 1500ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both,
+      eu-splash-beat 900ms cubic-bezier(0.22, 1, 0.36, 1) 1540ms;
     pointer-events: none;
   }
   .eu-splash__mark {
     position: relative;
-    filter: drop-shadow(0 18px 40px rgb(40 60 200 / 0.35));
+    filter: drop-shadow(0 20px 46px rgb(40 70 220 / 0.38));
   }
   .eu-splash__name {
     position: relative;
@@ -284,15 +324,16 @@
     font: 700 expanded 34px/1 var(--eu-font-display);
     letter-spacing: 0.01em;
   }
+  /* Le nom suit le signe avec un léger chevauchement (il part avant la fin de l'étoile) */
   .eu-splash__name > span {
     display: inline-block;
-    animation: eu-splash-letter 620ms cubic-bezier(0.22, 1, 0.36, 1) calc(1780ms + var(--_i) * 55ms) both;
+    animation: eu-splash-letter 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(1640ms + var(--_i) * 55ms) both;
   }
   @keyframes eu-splash-letter {
     from {
-      transform: translateY(0.55em);
+      transform: translateY(0.6em) scale(0.92);
       opacity: 0;
-      filter: blur(6px);
+      filter: blur(8px);
     }
     to {
       transform: none;
@@ -303,10 +344,21 @@
   @keyframes eu-splash-halo {
     from {
       opacity: 0;
-      scale: 0.6;
+      scale: 0.55;
     }
     to {
       opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes eu-splash-beat {
+    0% {
+      scale: 1;
+    }
+    35% {
+      scale: 1.14;
+    }
+    100% {
       scale: 1;
     }
   }
@@ -341,7 +393,7 @@
     padding: 16px 18px;
     border-radius: var(--eu-r-lg);
     background:
-      radial-gradient(120% 160% at 0% 50%, rgb(74 120 255 / 0.16), transparent 60%),
+      radial-gradient(120% 160% at 0% 50%, rgb(64 150 255 / 0.16), transparent 60%),
       var(--eu-fill-1);
   }
   .eu-update-card__text {
@@ -388,11 +440,11 @@
   }
 
   /* ============================================================ Mouvement réduit */
-  :root[data-motion='reduced'] .eu-mark :is(.eu-mark__body, .eu-mark__ribbon, .eu-mark__t, .eu-mark__shade, .eu-mark__gloss, .eu-mark__hi, .eu-mark__star) {
+  :root[data-motion='reduced'] .eu-mark :is(.eu-mark__body, .eu-mark__draw, .eu-mark__star) {
     animation: none;
     stroke-dasharray: none;
   }
-  :root[data-motion='reduced'] .eu-mark :is(.eu-mark__comet, .eu-mark__flash, .eu-mark__spark) {
+  :root[data-motion='reduced'] .eu-mark :is(.eu-mark__comet, .eu-mark__flash, .eu-mark__spark, .eu-mark__burst, .eu-mark__sheen) {
     animation: none;
     opacity: 0;
   }

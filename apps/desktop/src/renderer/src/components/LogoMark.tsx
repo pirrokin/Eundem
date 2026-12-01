@@ -1,26 +1,41 @@
 /**
- * Signe d'Eundem `.eu-mark` : deux rubans qui s'enroulent (un « e ») et une étoile. Dessin vectoriel fait de tracés
- * épais à bouts ronds, ce qui permet de l'animer tracé par tracé (styles/components/logo.css) :
- *  - `static` : le logo, immobile ;
- *  - `intro`  : construction (les rubans se tracent, une lueur court en tête, les reflets arrivent, l'étoile jaillit) ;
- *  - `loop`   : boucle continue (lueur qui parcourt les rubans, respiration, étoile qui tourne) pour les attentes.
- * Les identifiants des dégradés sont propres à chaque instance (plusieurs logos peuvent coexister dans la page).
+ * Signe d'Eundem `.eu-mark` : l'image d'origine du logo (assets/logo.webp, détourée), jamais un redessin.
+ *  - `static` : l'image telle quelle ;
+ *  - `intro`  : construction. L'image est révélée par des masques : deux tracés épais suivent chacun un ruban et se
+ *               dessinent (stroke-dashoffset), une lueur court en tête, un reflet balaie le signe, l'étoile jaillit ;
+ *  - `loop`   : boucle continue pour les attentes (lueurs le long des rubans, reflet, respiration, étoile).
+ * Animations : styles/components/logo.css. Repère du SVG : 0–1080, celui de l'image.
+ * Les masques découpent l'image en trois calques (ruban du haut, ruban du bas, étoile) : la frontière entre les deux
+ * rubans suit le bord du pli, là où celui du haut passe sur celui du bas.
  */
 import { useId } from 'react';
 import { cx } from '../lib/dom';
+import logoUrl from '../assets/logo.webp';
 
-/** Ruban supérieur : de l'extrémité droite, par le haut, jusqu'à la langue centrale. */
-export const MARK_PATH_A = 'M724 512 C724 366 612 282 472 282 C322 282 204 390 204 528 C204 606 250 662 320 656 C392 650 412 572 480 558';
-/** Langue centrale (dernier tronçon du ruban supérieur), assombrie. */
-export const MARK_PATH_T = 'M320 656 C392 650 412 572 480 558';
-/** Ruban inférieur : de sous le pli, par le bas, jusqu'à l'extrémité droite. */
-export const MARK_PATH_B = 'M300 690 C310 776 386 818 482 818 C592 818 672 768 692 682';
-/** Reflet le long du bord intérieur du ruban supérieur. */
-const MARK_PATH_HI = 'M270 520 C258 400 350 290 470 262 C520 250 570 246 610 250';
-const MARK_PATH_HI_B = 'M540 862 C600 830 628 770 640 700';
-/** Étoile à quatre branches (centre 775, 243). */
-export const MARK_PATH_STAR = 'M775 155 C781 214 802 236 860 243 C802 250 781 272 775 331 C769 272 748 250 690 243 C748 236 769 214 775 155 Z';
-const MARK_PATH_SPARK = 'M0 -30 C2 -8 8 -2 30 0 C8 2 2 8 0 30 C-2 8 -8 2 -30 0 C-8 -2 -2 -8 0 -30 Z';
+/** Axe du ruban du haut : de son extrémité magenta (à droite), par le haut et la gauche, jusqu'à la langue centrale. */
+const AXIS_A = 'M852 548 C872 380 760 244 540 244 C330 244 186 384 186 562 C186 664 244 722 332 716 C424 708 452 612 552 590';
+/** Axe du ruban du bas : de sous le pli (à gauche), par le bas, jusqu'à son extrémité droite. */
+const AXIS_B = 'M296 756 C318 882 420 922 546 922 C692 922 792 852 806 742';
+/** Zone du ruban du bas : sous le bord du pli, puis par les vides entre les rubans jusqu'au bord droit. */
+const REGION_B = 'M200 800 L243 771 C300 786 370 778 425 752 L520 745 L640 700 L720 640 L1080 640 L1080 1080 L150 1080 Z';
+/**
+ * Même zone, décalée de 3 unités vers le bas : c'est elle qu'on retire du calque du haut, qui déborde ainsi un peu
+ * sur celui du bas le long du pli (pas de liseré entre deux bords lissés chacun de son côté).
+ */
+const REGION_B_INSET = 'M200 803 L243 774 C300 789 370 781 425 755 L520 748 L640 703 L720 643 L1080 643 L1080 1080 L150 1080 Z';
+/** Étoile : son centre, et sa zone en losange (les quatre pointes, sans mordre sur le ruban voisin). */
+const STAR = { cx: 920, cy: 188 };
+const REGION_STAR = 'M920 58 L1048 188 L920 318 L792 188 Z';
+const SPARK = 'M0 -30 C2 -8 8 -2 30 0 C8 2 2 8 0 30 C-2 8 -8 2 -30 0 C-8 -2 -2 -8 0 -30 Z';
+/** Éclats projetés par l'étoile à son apparition : angle (degrés) et distance. */
+const BURST = [
+  [-150, 96],
+  [-98, 118],
+  [-38, 104],
+  [22, 122],
+  [78, 92],
+  [140, 110],
+] as const;
 
 export type LogoMarkMode = 'static' | 'intro' | 'loop';
 
@@ -34,123 +49,87 @@ export interface LogoMarkProps {
 
 export function LogoMark({ size = 28, mode = 'static', className, label }: LogoMarkProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  if (mode === 'static') {
+    return <img className={cx('eu-mark', className)} data-mode="static" src={logoUrl} width={size} height={size} alt={label ?? ''} aria-hidden={label ? undefined : true} draggable={false} />;
+  }
   const id = (name: string) => `eu-mark-${uid}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
-  const animated = mode !== 'static';
-  // En dessous de 48 px, ombres et reflets flous ne se voient pas : on ne garde que les rubans et l'étoile.
-  const detail = size >= 48;
+  const image = { href: logoUrl, x: 0, y: 0, width: 1080, height: 1080 };
   return (
-    <svg
-      className={cx('eu-mark', className)}
-      data-mode={mode}
-      width={size}
-      height={size}
-      viewBox="110 130 780 780"
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      focusable="false"
-    >
+    <svg className={cx('eu-mark', className)} data-mode={mode} width={size} height={size} viewBox="0 0 1080 1080" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
       <defs>
-        <radialGradient id={id('a')} cx="250" cy="340" r="540" gradientUnits="userSpaceOnUse" gradientTransform="translate(250 340) scale(1 1.667) translate(-250 -340)">
-          <stop offset="0" stopColor="#40eaff" />
-          <stop offset="0.2" stopColor="#38c4fa" />
-          <stop offset="0.46" stopColor="#3d74ee" />
-          <stop offset="0.66" stopColor="#5a4be6" />
-          <stop offset="0.82" stopColor="#7c40d8" />
-          <stop offset="0.93" stopColor="#b53ab6" />
-          <stop offset="1" stopColor="#cf3aa4" />
-        </radialGradient>
-        <linearGradient id={id('t')} x1="300" y1="660" x2="490" y2="556" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2c58d8" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#2c4ccc" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#3038b2" />
-        </linearGradient>
-        <linearGradient id={id('b')} x1="290" y1="700" x2="720" y2="700" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2a45c4" />
-          <stop offset="0.3" stopColor="#2f6fe6" />
-          <stop offset="0.55" stopColor="#3a94f4" />
-          <stop offset="0.78" stopColor="#5a6cee" />
-          <stop offset="1" stopColor="#7d48ea" />
-        </linearGradient>
-        <linearGradient id={id('blow')} x1="0" y1="700" x2="0" y2="890" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#48d8ff" stopOpacity="0" />
-          <stop offset="1" stopColor="#48d8ff" stopOpacity="0.75" />
-        </linearGradient>
-        <linearGradient id={id('star')} x1="700" y1="160" x2="850" y2="330" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#6a78f6" />
-          <stop offset="1" stopColor="#8a5cf0" />
-        </linearGradient>
-        <linearGradient id={id('hi')} x1="250" y1="480" x2="600" y2="230" gradientUnits="userSpaceOnUse">
+        <clipPath id={id('rb')}>
+          <path d={REGION_B} />
+        </clipPath>
+        <clipPath id={id('ra')}>
+          {/* Tout sauf la zone du ruban du bas et celle de l'étoile */}
+          <path clipRule="evenodd" d={`M0 0 H1080 V1080 H0 Z ${REGION_B_INSET} ${REGION_STAR}`} />
+        </clipPath>
+        <clipPath id={id('rs')}>
+          <path d={REGION_STAR} />
+        </clipPath>
+        {/* Silhouette blanche du logo : sert à contenir les lueurs et le reflet dans les rubans */}
+        <filter id={id('white')} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0" />
+        </filter>
+        <filter id={id('glow')} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="16" />
+        </filter>
+        <mask id={id('ma')} maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080">
+          <g clipPath={url('ra')}>
+            <path className="eu-mark__draw eu-mark__draw--a" d={AXIS_A} pathLength={1} fill="none" stroke="#fff" strokeWidth="290" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </mask>
+        <mask id={id('mb')} maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080">
+          <g clipPath={url('rb')}>
+            <path className="eu-mark__draw eu-mark__draw--b" d={AXIS_B} pathLength={1} fill="none" stroke="#fff" strokeWidth="270" strokeLinecap="round" />
+          </g>
+        </mask>
+        <mask id={id('shape')} maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080">
+          <image {...image} filter={url('white')} />
+        </mask>
+        <linearGradient id={id('sheen')} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.35" stopColor="#fff" stopOpacity="1" />
-          <stop offset="0.75" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="0.42" stopColor="#fff" stopOpacity="0.1" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.85" />
+          <stop offset="0.58" stopColor="#fff" stopOpacity="0.1" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id={id('hib')} x1="520" y1="850" x2="640" y2="690" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffd0ff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#f0b8ff" stopOpacity="0.7" />
-          <stop offset="1" stopColor="#f0b8ff" stopOpacity="0" />
-        </linearGradient>
-        <filter id={id('soft')} x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
-        <filter id={id('wide')} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="22" />
-        </filter>
-        <filter id={id('comet')} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="12" />
-        </filter>
-        <mask id={id('mb')} maskUnits="userSpaceOnUse" x="110" y="130" width="780" height="780">
-          <path d={MARK_PATH_B} fill="none" stroke="#fff" strokeWidth="128" strokeLinecap="round" />
-        </mask>
-        <mask id={id('ma')} maskUnits="userSpaceOnUse" x="110" y="130" width="780" height="780">
-          <path d={MARK_PATH_A} fill="none" stroke="#fff" strokeWidth="134" strokeLinecap="round" strokeLinejoin="round" />
-        </mask>
       </defs>
 
       <g className="eu-mark__body">
-        {/* Ruban inférieur */}
-        <path className="eu-mark__ribbon eu-mark__b" d={MARK_PATH_B} pathLength={1} fill="none" stroke={url('b')} strokeWidth="128" strokeLinecap="round" />
-        {detail && (
-          <g className="eu-mark__shade" mask={url('mb')}>
-            <rect x="200" y="690" width="600" height="220" fill={url('blow')} />
-            <ellipse cx="330" cy="668" rx="160" ry="60" fill="#161a80" opacity="0.6" filter={url('wide')} />
-            <path d={MARK_PATH_HI_B} fill="none" stroke={url('hib')} strokeWidth="7" strokeLinecap="round" filter={url('soft')} />
+        <image className="eu-mark__layer" {...image} mask={url('mb')} />
+        <image className="eu-mark__layer" {...image} mask={url('ma')} />
+        {/* Lumières : contenues dans la silhouette du logo */}
+        <g mask={url('shape')}>
+          <g clipPath={url('rb')}>
+            <path className="eu-mark__comet eu-mark__comet--b" d={AXIS_B} pathLength={1} fill="none" stroke="#fff" strokeWidth="120" strokeLinecap="round" filter={url('glow')} />
           </g>
-        )}
-        {animated && (
-          <g mask={url('mb')}>
-            <path className="eu-mark__comet eu-mark__comet--b" d={MARK_PATH_B} pathLength={1} fill="none" stroke="#fff" strokeWidth="64" strokeLinecap="round" filter={url('comet')} />
+          <g clipPath={url('ra')}>
+            <path className="eu-mark__comet eu-mark__comet--a" d={AXIS_A} pathLength={1} fill="none" stroke="#fff" strokeWidth="130" strokeLinecap="round" filter={url('glow')} />
           </g>
-        )}
-
-        {/* Ruban supérieur et langue */}
-        <path className="eu-mark__ribbon eu-mark__a" d={MARK_PATH_A} pathLength={1} fill="none" stroke={url('a')} strokeWidth="134" strokeLinecap="round" strokeLinejoin="round" />
-        <path className="eu-mark__t" d={MARK_PATH_T} fill="none" stroke={url('t')} strokeWidth="134" strokeLinecap="round" />
-        {detail && (
-          <g className="eu-mark__gloss">
-            <path d={MARK_PATH_HI} fill="none" stroke={url('hi')} strokeWidth="16" strokeLinecap="round" filter={url('wide')} />
-            <path className="eu-mark__hi" d={MARK_PATH_HI} pathLength={1} fill="none" stroke={url('hi')} strokeWidth="7" strokeLinecap="round" filter={url('soft')} />
-          </g>
-        )}
-        {animated && (
-          <g mask={url('ma')}>
-            <path className="eu-mark__comet eu-mark__comet--a" d={MARK_PATH_A} pathLength={1} fill="none" stroke="#fff" strokeWidth="68" strokeLinecap="round" filter={url('comet')} />
-          </g>
-        )}
+          <rect className="eu-mark__sheen" x="-420" y="-200" width="420" height="1480" fill={url('sheen')} />
+        </g>
       </g>
 
-      {/* Étoile, éclat, et petites étincelles (boucle) */}
-      {animated && <circle className="eu-mark__flash" cx="775" cy="243" r="46" fill="none" stroke="#b9b4ff" strokeWidth="6" />}
-      <path className="eu-mark__star" d={MARK_PATH_STAR} fill={url('star')} />
+      {/* Étoile : anneau d'éclat, éclats projetés, puis l'étoile elle-même */}
+      <circle className="eu-mark__flash" cx={STAR.cx} cy={STAR.cy} r="64" fill="none" stroke="#b9b4ff" strokeWidth="8" />
+      {mode === 'intro' &&
+        BURST.map(([angle, distance], i) => (
+          <g key={i} transform={`translate(${STAR.cx} ${STAR.cy}) rotate(${angle})`}>
+            <circle className="eu-mark__burst" r={i % 2 ? 7 : 10} fill={i % 2 ? '#8fd8ff' : '#b79cff'} style={{ ['--_d' as string]: `${distance}px`, ['--_i' as string]: i }} />
+          </g>
+        ))}
+      <g className="eu-mark__star">
+        <image {...image} clipPath={url('rs')} />
+      </g>
       {mode === 'loop' && (
         <>
-          <g transform="translate(652 176) scale(0.62)">
-            <path className="eu-mark__spark eu-mark__spark--1" d={MARK_PATH_SPARK} fill="#8fd8ff" />
+          <g transform="translate(742 96) scale(0.9)">
+            <path className="eu-mark__spark eu-mark__spark--1" d={SPARK} fill="#8fd8ff" />
           </g>
-          <g transform="translate(846 396) scale(0.8)">
-            <path className="eu-mark__spark eu-mark__spark--2" d={MARK_PATH_SPARK} fill="#b79cff" />
+          <g transform="translate(1010 388) scale(1.15)">
+            <path className="eu-mark__spark eu-mark__spark--2" d={SPARK} fill="#b79cff" />
           </g>
         </>
       )}

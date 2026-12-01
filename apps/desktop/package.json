@@ -1,7 +1,7 @@
 {
   "name": "@eundem/desktop",
   "productName": "Eundem",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Eundem — streaming audio maison, file d'attente commune",
   "author": "Eundem",
@@ -16,6 +16,7 @@
     "dist": "electron-vite build && electron-builder --win --x64 --publish never",
     "screenshots": "electron-vite build && electron . --screenshot-tour",
     "test": "vitest run --dir src/main",
+    "logo": "node scripts/extract-logo.mjs",
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

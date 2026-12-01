@@ -10,7 +10,7 @@ import { prefersReducedMotionNow } from '../lib/dom';
 import { bridge, launchArgs } from '../lib/env';
 
 /** Durées alignées sur styles/components/logo.css (tenue puis sortie de 460 ms). */
-const HOLD_MS = 2650;
+const HOLD_MS = 2750;
 const HOLD_REDUCED_MS = 900;
 const OUT_MS = 460;
 const SKIP_OUT_MS = 320;
