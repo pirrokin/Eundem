@@ -137,7 +137,8 @@ toasts de position, confirmations, droits, Mode Enceinte).
 
 | Geste | Appel |
 |---|---|
-| Clic Lire / double-clic / Entrée sur un morceau | `activateTrack(list, index, { source })` (Perso : lit ; Salon : **ajoute en fin**) |
+| Clic Lire / Entrée sur un morceau | `activateTrack(list, index, { source })` (Perso : lit ; Salon : **ajoute en fin**) |
+| Double-clic sur un morceau | `doubleClickTrack(list, index, { source })` (Perso : lit ; Salon : **lit tout de suite pour tout le monde** via `playNowSalon`) |
 | Bouton principal d'une page (« Lire » / « Ajouter au Salon ») | `playTracks(tracks, startIndex?, { source, shuffle? })` |
 | Lire ensuite / Lire en dernier (contexte actif) | `enqueue(tracks, 'next' \| 'last', { source, context? })` |
 | « Ajouter à la file du Salon » depuis n'importe quel contexte (Ctrl+Maj+Entrée) | `addToSalon(tracks, { source, position? })` |

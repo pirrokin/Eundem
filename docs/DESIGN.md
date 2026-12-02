@@ -25,7 +25,8 @@ Vocabulaire imposé dans toute l'interface :
 
 1. **Le contexte se voit en permanence.** Écoute perso ou Salon, et sur quelle sortie, sont affichés à 5 endroits : pastille de contexte (barre de titre), liseré Salon en haut de la fenêtre, contour et étiquette de la barre de lecture, en-tête du panneau
    « À suivre », libellé des boutons d'action. Jamais la couleur seule : toujours libellé + icône (+ avatars en Salon).
-2. **Ne jamais couper les autres par accident.** En Salon, le geste par défaut (clic sur Lire, double-clic, Entrée) **ajoute à la file**. Tout ce qui change le son immédiatement pour les autres est soumis aux permissions, puis à une confirmation si
+2. **Ne jamais couper les autres par accident.** En Salon, le geste par défaut (clic sur Lire, Entrée) **ajoute à la file** ; seul le **double-clic** lance le
+   morceau sur l'enceinte (« Lire maintenant pour tout le monde », choix du propriétaire le 2026-12-03). Tout ce qui change le son immédiatement pour les autres est soumis aux permissions, puis à une confirmation si
    quelqu'un d'autre écoute, ou à un toast « Annuler » si c'est réversible.
 3. **Architecture Apple Music.** Barre latérale Bibliothèque / Playlists, pages Album / Artiste / Playlist soignées, menus contextuels partout, chaque action fréquente a un raccourci affiché dans son info-bulle et son menu.
 4. **La pochette est la lumière, le chrome reste neutre.** Le fond est tiré de la pochette (flou pré-calculé), sous un voile qui garantit l'AA. Le chrome (barre latérale, barre de lecture, panneaux) est un verre neutre ; aucune couleur codée en dur.
@@ -605,7 +606,8 @@ active à 30 %), réactions en barre de 6 boutons 44 px en contexte Salon.
 |---|---|---|
 | File | privée, sur cet appareil | commune, sur le serveur |
 | Sortie | Ce PC / Ce téléphone (périphérique audio au choix via `setSinkId`) | la sortie du Salon : Hisense via l'hôte, agent, ou JBL (Cast) |
-| Clic « Lire », double-clic, Entrée | **lit tout de suite** (la suite = le contexte de la vue) | **ajoute à la file du Salon** + toast avec la position |
+| Clic « Lire », Entrée | **lit tout de suite** (la suite = le contexte de la vue) | **ajoute à la file du Salon** + toast avec la position |
+| Double-clic | idem | **lit tout de suite pour tout le monde** (`doubleClickTrack` → `playNowSalon` : permission `playNow`, confirmation si d'autres écoutent, sinon toast « Annuler ») |
 | Bouton principal des pages | « Lire » (`primary`) | « Ajouter au Salon » (`salon`, bouton partagé) |
 | Espace | pause / reprise perso | pause / reprise du Salon **si droit `playback`**, puis toast « Salon en pause · Reprendre » (6 s) |
 | Touches multimédia | perso | perso par défaut (réglable : « le contexte actif ») |
@@ -746,7 +748,8 @@ les touches multimédia. Affichés dans les info-bulles, les menus et l'aide (F1
 | Action | Raccourci | Action | Raccourci |
 |---|---|---|---|
 | Lecture / Pause (contexte actif) | Espace | Rechercher partout | Ctrl+K |
-| Action par défaut (Lire / Ajouter au Salon) | Entrée, double-clic | Filtrer la vue (album, playlist, morceaux) | Ctrl+F |
+| Action par défaut (Lire / Ajouter au Salon) | Entrée |
+| Lire (dans le Salon : tout de suite pour tout le monde) | double-clic | Filtrer la vue (album, playlist, morceaux) | Ctrl+F |
 | Lire ensuite (dans le contexte actif) | Maj+Entrée | Aller au morceau en cours | Ctrl+L |
 | Lire en dernier | Alt+Entrée | Plein écran + paroles | Ctrl+Maj+L |
 | Lire maintenant (confirmation en Salon) | Ctrl+Entrée | Plein écran système | F11 |

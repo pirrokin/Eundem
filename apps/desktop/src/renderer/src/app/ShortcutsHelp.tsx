@@ -4,7 +4,8 @@ import { useUi } from '../state/ui';
 
 export const SHORTCUTS: ReadonlyArray<[string, string]> = [
   ['Lecture / Pause (contexte actif)', 'Espace'],
-  ['Action par défaut (Lire / Ajouter au Salon)', 'Entrée, double-clic'],
+  ['Action par défaut (Lire / Ajouter au Salon)', 'Entrée'],
+  ['Lire (dans le Salon : tout de suite pour tout le monde)', 'Double-clic'],
   ['Lire ensuite (dans le contexte actif)', 'Maj+Entrée'],
   ['Lire en dernier', 'Alt+Entrée'],
   ['Lire maintenant (confirmation en Salon)', 'Ctrl+Entrée'],

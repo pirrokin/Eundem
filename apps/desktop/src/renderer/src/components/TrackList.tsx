@@ -514,12 +514,13 @@ export function TrackList({
 
   const playable = (list: TrackRow[]) => list.filter((r) => !live.current.unavailableMap[r.track.id]);
 
-  const activate = useCallback((index: number, mode: 'default' | 'next' | 'last' | 'now' | 'salon') => {
+  // 'double' = double-clic : comme 'default', sauf en Salon où le morceau passe tout de suite (doubleClickTrack).
+  const activate = useCallback((index: number, mode: 'default' | 'double' | 'next' | 'last' | 'now' | 'salon') => {
     const { rows, onActivate, source } = live.current;
     const sel = selectionRows(index);
     const multi = sel.length > 1;
     const p = usePlayer.getState();
-    if (mode === 'default') {
+    if (mode === 'default' || mode === 'double') {
       if (onActivate) {
         onActivate(multi ? sel : rows, multi ? 0 : index);
         return;
@@ -531,7 +532,8 @@ export function TrackList({
       const list = playable(rows);
       const at = list.findIndex((r) => r.key === rows[index]?.key);
       if (at < 0) return;
-      p.activateTrack(list.map((r) => r.track), at, { source });
+      if (mode === 'double') p.doubleClickTrack(list.map((r) => r.track), at, { source });
+      else p.activateTrack(list.map((r) => r.track), at, { source });
       return;
     }
     const tracks = playable(sel).map((r) => r.track);
@@ -585,7 +587,7 @@ export function TrackList({
         }
       },
       doubleClick(i) {
-        activate(i, 'default');
+        activate(i, 'double');
       },
       contextMenu(i, e) {
         e.preventDefault();

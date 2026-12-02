@@ -30,6 +30,7 @@ import { useConnectedLifecycle } from './lifecycle';
 import { ShortcutsHelp } from './ShortcutsHelp';
 import { useGlobalShortcuts } from './shortcuts';
 import { BootSplash } from './BootSplash';
+import { LogoTintDefs } from '../components/LogoMark';
 
 /** Table des routes (toutes les vues ; kiosque et plein écran sont des surcouches d'état, cf. ui.kiosk / ui.fullscreen). */
 export function AppRoutes() {
@@ -123,6 +124,7 @@ export function App() {
           <RouterBridge />
           <Main />
           <BootSplash />
+          <LogoTintDefs />
         </HashRouter>
       </QueryClientProvider>
     </ErrorBoundary>

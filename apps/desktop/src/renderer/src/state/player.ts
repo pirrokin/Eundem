@@ -3,7 +3,8 @@
  * local ou vers les commandes du Salon, actions de haut niveau conformes à DESIGN §7.2–§7.4, file perso.
  *
  *   play / pause / toggle / next / previous / seek / seekBy / setVolume / toggleMute / toggleShuffle / cycleRepeat
- *   activateTrack(list, i)           geste par défaut sur un morceau (clic Lire, double-clic, Entrée)
+ *   activateTrack(list, i)           geste par défaut sur un morceau (clic Lire, Entrée ; double-clic hors Salon)
+ *   doubleClickTrack(list, i)        double-clic : comme activateTrack, sauf en Salon = playNowSalon (pour tout le monde)
  *   playTracks(tracks, i)            bouton principal d'une page (« Lire » / « Ajouter au Salon »)
  *   enqueue(tracks, 'next'|'last')   Lire ensuite / Lire en dernier (dans le contexte demandé)
  *   addToSalon(tracks)               « Ajouter à la file du Salon » depuis n'importe quel contexte
@@ -85,6 +86,8 @@ export interface PlayerState {
   /* Haut niveau */
   setContext(ctx: PlaybackContext, opts?: { silent?: boolean }): boolean;
   activateTrack(list: Track[], index: number, opts?: PlayOptions): void;
+  /** Double-clic sur un morceau : en Salon, il passe tout de suite sur l'enceinte (choix du propriétaire, 2026-12-03). */
+  doubleClickTrack(list: Track[], index: number, opts?: PlayOptions): void;
   playTracks(tracks: Track[], startIndex?: number, opts?: PlayOptions): void;
   enqueue(tracks: Track[], position: 'next' | 'last', opts?: PlayOptions): void;
   addToSalon(tracks: Track[], opts?: { source?: QueueContext | null; position?: 'next' | 'last' }): void;
@@ -638,6 +641,16 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
       return;
     }
     get().playTracks(list, index, { ...opts, context: 'local' });
+  },
+
+  doubleClickTrack(list, index, opts) {
+    const track = list[index];
+    if (!track) return;
+    if ((opts?.context ?? get().context) === 'salon') {
+      void get().playNowSalon([track], 0, { source: opts?.source });
+      return;
+    }
+    get().activateTrack(list, index, opts);
   },
 
   playTracks(tracks, startIndex = 0, opts) {

@@ -501,7 +501,7 @@ function SuggestionRow({ track: t, list, index, playlist, source }: { track: Tra
       className="eu-suggestions__row"
       tabIndex={0}
       aria-label={`${t.title}, ${t.artist}`}
-      onDoubleClick={activate}
+      onDoubleClick={() => usePlayer.getState().doubleClickTrack(list, index, { source })}
       onContextMenu={ctx.onContextMenu}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && e.target === e.currentTarget) {

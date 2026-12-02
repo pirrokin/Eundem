@@ -37,6 +37,39 @@ const BURST = [
   [140, 110],
 ] as const;
 
+/** Identifiant du filtre qui teinte le signe à la couleur du thème (styles/components/logo.css). */
+export const LOGO_TINT_ID = 'eu-logo-tint';
+
+/**
+ * Filtre « couleur du thème », monté une seule fois (App) : l'image garde ses volumes (luminance) mais prend la
+ * teinte de `--eu-accent`. Corps = accent × luminance remontée ; reflets = parties les plus claires, en écran.
+ * Un thème garde le logo d'origine avec `--eu-logo-filter: none`.
+ */
+export function LogoTintDefs() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute', overflow: 'hidden' }}>
+      {/* Zone élargie : .eu-mark est en overflow visible (éclat et éclats de l'étoile débordent pendant l'intro) */}
+      <filter id={LOGO_TINT_ID} x="-25%" y="-25%" width="150%" height="150%" colorInterpolationFilters="sRGB">
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" result="lum" />
+        <feComponentTransfer in="lum" result="body">
+          <feFuncR type="linear" slope="0.85" intercept="0.42" />
+          <feFuncG type="linear" slope="0.85" intercept="0.42" />
+          <feFuncB type="linear" slope="0.85" intercept="0.42" />
+        </feComponentTransfer>
+        <feComponentTransfer in="lum" result="hi">
+          <feFuncR type="linear" slope="2.6" intercept="-1.75" />
+          <feFuncG type="linear" slope="2.6" intercept="-1.75" />
+          <feFuncB type="linear" slope="2.6" intercept="-1.75" />
+        </feComponentTransfer>
+        <feFlood style={{ floodColor: 'var(--eu-accent)' }} result="accent" />
+        <feBlend in="accent" in2="body" mode="multiply" result="tinted" />
+        <feBlend in="tinted" in2="hi" mode="screen" result="lit" />
+        <feComposite in="lit" in2="SourceAlpha" operator="in" />
+      </filter>
+    </svg>
+  );
+}
+
 export type LogoMarkMode = 'static' | 'intro' | 'loop';
 
 export interface LogoMarkProps {

@@ -15,6 +15,8 @@
     flex: none;
     overflow: visible;
     user-select: none;
+    /* Couleur du thème (filtre LogoTintDefs) ; un thème garde le logo d'origine avec --eu-logo-filter: none */
+    filter: var(--eu-logo-filter, url(#eu-logo-tint));
   }
   /* Origines en unités du repère 0–1080 : centre des rubans, centre de l'étoile */
   .eu-mark__body {
@@ -305,7 +307,12 @@
     aspect-ratio: 1;
     translate: -50% -57%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(64 150 255 / 0.3), rgb(110 70 230 / 0.14) 52%, transparent);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--eu-accent) 30%, transparent),
+      color-mix(in srgb, var(--eu-accent) 14%, transparent) 52%,
+      transparent
+    );
     filter: blur(28px);
     animation:
       eu-splash-halo 1500ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both,
@@ -314,7 +321,8 @@
   }
   .eu-splash__mark {
     position: relative;
-    filter: drop-shadow(0 20px 46px rgb(40 70 220 / 0.38));
+    /* Reprend la teinte de .eu-mark (sinon écrasée) puis l'ombre colorée */
+    filter: var(--eu-logo-filter, url(#eu-logo-tint)) drop-shadow(0 20px 46px color-mix(in srgb, var(--eu-accent) 38%, transparent));
   }
   .eu-splash__name {
     position: relative;
