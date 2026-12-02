@@ -200,7 +200,17 @@ export class OutputManager implements OutputService {
     if (this.activeId) this.applyTo(this.activeId, desired);
   }
 
-  /** Libère la sortie active sans la désélectionner (arrêt du serveur). */
+  /** Réactive la sortie active après release() (« Mettre fin à la lecture » puis nouvelle lecture). */
+  reactivate(desired: DesiredOutputState): void {
+    this.lastDesired = desired;
+    const id = this.activeId;
+    if (!id) return;
+    const cast = this.casts.get(id);
+    if (cast) cast.activate(desired);
+    else this.applyTo(id, desired);
+  }
+
+  /** Libère la sortie active sans la désélectionner (arrêt du serveur, « Mettre fin à la lecture »). */
   release(): void {
     if (this.activeId && this.lastDesired) this.releaseOutput(this.activeId, this.lastDesired);
   }

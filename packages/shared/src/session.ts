@@ -211,6 +211,11 @@ export type SessionCommand =
   | { type: 'move'; entryId: ID; toIndex: number }
   /** Vide la file à venir (ne coupe pas le morceau en cours). */
   | { type: 'clear' }
+  /**
+   * Met fin à la lecture : le morceau en cours part dans l'historique, la lecture automatique est retirée de la file
+   * (les ajouts des gens restent), et l'enceinte est libérée (Cast : appli fermée). Permission playback.
+   */
+  | { type: 'stop' }
   /** Joue tout de suite une entrée de la file (celles d'avant restent en file). Permission playNow. */
   | { type: 'jump'; entryId: ID }
   /** Mélange une fois la file à venir. */
@@ -237,6 +242,7 @@ export type SessionEventType =
   | 'playNow'
   | 'played'
   | 'paused'
+  | 'stopped'
   | 'resumed'
   | 'seeked'
   | 'output'

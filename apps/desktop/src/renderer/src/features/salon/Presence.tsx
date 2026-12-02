@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Copy, ListX, MonitorSpeaker, QrCode as QrIcon, Repeat, Save, Settings, Shuffle, Speaker } from 'lucide-react';
+import { CircleStop, Copy, ListX, MonitorSpeaker, QrCode as QrIcon, Repeat, Save, Settings, Shuffle, Speaker } from 'lucide-react';
 import type { ProfileRef } from '@eundem/shared';
 import { Avatar, AvatarStack } from '../../components/Avatar';
 import { Button } from '../../components/Button';
@@ -219,6 +219,18 @@ async function clearQueueInteractive(): Promise<void> {
   }
 }
 
+/** « Mettre fin à la lecture » : plus rien ne joue et l'enceinte est libérée (la file des gens est gardée). */
+async function stopSalonInteractive(): Promise<void> {
+  const choice = await confirmDialog({
+    title: 'Mettre fin à la lecture ?',
+    body: "La musique s'arrête pour tout le monde et l'enceinte est libérée. Les morceaux ajoutés à la file sont gardés pour la prochaine fois ; ceux de la lecture automatique sont retirés.",
+    actions: [{ id: 'stop', label: 'Mettre fin', variant: 'danger' }],
+  });
+  if (choice === 'stop' && (await salonCommand({ type: 'stop' }, 'playback'))) {
+    toast({ message: 'Lecture terminée · tu peux fermer l’appli', kind: 'success' });
+  }
+}
+
 export function salonMenu(anchorEl?: HTMLElement | null): MenuItem[] {
   const session = useSalon.getState().session;
   const s = session?.settings;
@@ -314,6 +326,14 @@ export function salonMenu(anchorEl?: HTMLElement | null): MenuItem[] {
         ]
       : []),
     SEPARATOR,
+    {
+      label: 'Mettre fin à la lecture…',
+      icon: CircleStop,
+      danger: true,
+      disabled: !playback.ok || (!session?.current && !session?.queue.some((e) => e.origin === 'autoplay')),
+      disabledReason: playback.reason,
+      onSelect: () => void stopSalonInteractive(),
+    },
     {
       label: 'Vider la file…',
       icon: ListX,

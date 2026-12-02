@@ -149,7 +149,7 @@ interface Fx {
 }
 
 /** Pourquoi le morceau en cours s'en va (écoute comptée, historique, remise en file en répétition). */
-type LeaveReason = 'skip' | 'vote' | 'ended' | 'removed' | 'error';
+type LeaveReason = 'skip' | 'vote' | 'ended' | 'removed' | 'error' | 'stopped';
 
 function noChange(): EngineResult {
   return { changed: false, sync: false, output: null, events: [], plays: [], reaction: null, errorSkip: null };
@@ -452,6 +452,8 @@ export class SessionEngine {
         return this.cmdMove(actor, cmd.entryId, cmd.toIndex);
       case 'clear':
         return this.cmdClear(actor);
+      case 'stop':
+        return this.cmdStop(actor);
       case 'jump':
         return this.cmdJump(actor, cmd.entryId);
       case 'shuffleQueue':
@@ -696,6 +698,29 @@ export class SessionEngine {
       this.queue = [];
       this.emit('cleared', actor.profile, `${who(actor.profile)} a vidé la file`);
       this.touch();
+    });
+  }
+
+  /**
+   * « Mettre fin à la lecture » : plus de morceau en cours (→ historique, écoute comptée si méritée), la lecture auto
+   * retirée de la file pour qu'elle ne relance rien, les ajouts des gens gardés. La libération de l'enceinte est faite
+   * par le service (SessionService.command), qui la réactive à la prochaine lecture.
+   */
+  private cmdStop(actor: Actor): EngineResult {
+    this.requireWho(actor, 'playback');
+    return this.tx(() => {
+      const autoplayed = this.queue.some((e) => e.origin === 'autoplay');
+      if (!this.current && !this.playing && !autoplayed) return;
+      this.leaveCurrent('stopped');
+      this.queue = this.queue.filter((e) => e.origin !== 'autoplay');
+      this.playing = false;
+      this.resumeDeadline = null;
+      this.anchorPos = 0;
+      this.anchorAt = this.deps.now();
+      this.observed = null;
+      this.markEntry();
+      this.touch();
+      this.emit('stopped', actor.profile, `${who(actor.profile)} a mis fin à la lecture`);
     });
   }
 

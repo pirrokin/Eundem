@@ -74,6 +74,8 @@ export class SessionRuntime implements SessionService {
   private errorSkip: { entryId: string; timer: NodeJS.Timeout } | null = null;
   private started = false;
   private stopped = false;
+  /** Enceinte libérée par « Mettre fin à la lecture » (toujours sélectionnée) : à réactiver à la prochaine lecture. */
+  private outputReleased = false;
 
   constructor(
     private readonly ctx: AppContext,
@@ -129,6 +131,12 @@ export class SessionRuntime implements SessionService {
     // Après stop() : l'état n'est plus persisté et la sortie vient d'être libérée → plus aucune commande.
     if (this.stopped) throw unavailable(STOPPING_MESSAGE);
     this.handle(this.engine.command(actor, cmd));
+    // « Mettre fin à la lecture » : l'enceinte est libérée (Cast : pause puis appli fermée) sans être désélectionnée ;
+    // handle() la réactive dès que la lecture reprend.
+    if (cmd.type === 'stop' && !this.engine.isPlaying) {
+      this.outputs.release();
+      this.outputReleased = true;
+    }
   }
 
   /** Appelé au début de stop() (la passerelle ferme alors les connexions WebSocket). */
@@ -243,12 +251,20 @@ export class SessionRuntime implements SessionService {
     }
     if (result.output) {
       // Transfert : l'ancienne sortie est libérée, la nouvelle reçoit l'état courant (même position).
+      this.outputReleased = false;
       this.outputs.setActive(result.output.to, this.engine.desired());
       this.handle(this.engine.setOutputState(this.outputs.activeState(), { silent: true }));
       // La sortie active n'est pas comptée parmi les auditeurs : le seuil du vote change avec elle.
       this.audienceChanged();
     } else if (result.sync) {
-      this.outputs.apply(this.engine.desired());
+      if (this.outputReleased && this.engine.isPlaying && this.engine.currentEntry) {
+        // Première lecture après « Mettre fin à la lecture » : l'enceinte est reprise.
+        this.outputReleased = false;
+        this.outputs.reactivate(this.engine.desired());
+        this.handle(this.engine.setOutputState(this.outputs.activeState(), { silent: true }));
+      } else {
+        this.outputs.apply(this.engine.desired());
+      }
     }
     if (result.reaction) this.publish({ t: 'reaction', ...result.reaction });
     if (result.errorSkip) this.scheduleErrorSkip(result.errorSkip.entryId);

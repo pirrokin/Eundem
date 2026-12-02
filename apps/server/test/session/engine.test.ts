@@ -233,6 +233,23 @@ describe('moteur du Salon — file', () => {
     expect(t.state().current?.track.id).toBe('t1');
   });
 
+  it('stop : plus de morceau en cours (→ historique), la file des gens gardée, « Lire » reprend la file', () => {
+    const t = withOutput(setup());
+    t.enqueue(LEA, ['t1', 't2']);
+    expect(t.state().current?.track.id).toBe('t1');
+    const r = t.cmd(LEA, { type: 'stop' });
+    expect(r.events[0]!.text).toBe('Léa a mis fin à la lecture');
+    expect(r.sync).toBe(true);
+    expect(t.state().current).toBeNull();
+    expect(t.state().playback.status).toBe('idle');
+    expect(t.state().queue.map((e) => e.track.id)).toEqual(['t2']);
+    expect(t.state().history[0]?.track.id).toBe('t1');
+    // Rien à arrêter : pas d'événement.
+    expect(t.cmd(LEA, { type: 'stop' }).events).toEqual([]);
+    t.cmd(LEA, { type: 'play' });
+    expect(t.state().current?.track.id).toBe('t2');
+  });
+
   it('shuffleQueue : Fisher-Yates sur les ajouts, la lecture auto reste en fin ; « own » → admins', () => {
     const t = withOutput(setup());
     t.lib.autoplayPool = ['t10', 't11', 't12'];

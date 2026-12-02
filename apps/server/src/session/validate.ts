@@ -128,6 +128,7 @@ export function parseSessionCommand(raw: unknown): SessionCommand {
     case 'next':
     case 'previous':
     case 'clear':
+    case 'stop':
     case 'shuffleQueue':
       return { type: raw.type };
     case 'seek':
