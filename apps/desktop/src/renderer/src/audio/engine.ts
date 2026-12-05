@@ -286,6 +286,20 @@ export class AudioEngine {
     this.emitState();
   }
 
+  /**
+   * Vitesse du lecteur actif (recalage fin d'« Écouter aussi ici ») ; 1 = normale. Sans conservation de la hauteur :
+   * à ±2 % l'étirement temporel du navigateur s'entend plus que le léger changement de hauteur.
+   * Le lecteur de réserve reste à 1, donc l'appelant doit la redemander après un changement de morceau.
+   */
+  setPlaybackRate(rate: number): void {
+    const r = Number.isFinite(rate) ? Math.min(1.05, Math.max(0.95, rate)) : 1;
+    for (const s of this.slots) {
+      const want = s === this.active ? r : 1;
+      (s.el as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = false;
+      if (s.el.playbackRate !== want) s.el.playbackRate = want;
+    }
+  }
+
   setCrossfade(ms: number): void {
     this.crossfadeMs = Math.max(0, Math.min(12_000, Math.round(ms)));
   }

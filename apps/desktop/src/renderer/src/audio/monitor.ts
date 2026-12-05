@@ -5,7 +5,8 @@
  *  - moteur audio séparé, sur la sortie de l'écoute perso (`player.sinkId`) et au volume perso ;
  *  - la position du Salon est celle entendue sur l'enceinte (la latence de l'hôte est déjà retranchée) ;
  *    `monitor.latencyMs` compense celle du casque (Bluetooth : ~150–250 ms) ;
- *  - la dérive > 1,5 s est corrigée par un seek ; le morceau suivant est préchargé ;
+ *  - la dérive > 1,5 s est corrigée par un seek ; en dessous, le recalage fin (audio/finesync.ts) la résorbe sans
+ *    coupure en jouant à peine plus vite ou plus lentement ; le morceau suivant est préchargé ;
  *  - l'écoute perso est mise en pause tant que le suivi est actif (un seul son à la fois dans le casque).
  */
 import type { SessionState } from '@eundem/shared';
@@ -17,8 +18,9 @@ import { useSalon } from '../state/salon';
 import { useSpeaker } from '../state/speaker';
 import { toast } from '../state/ui';
 import { AudioEngine } from './engine';
+import { FINE_IDLE, FINE_SYNC, fineRest, fineSync, type FineSyncState } from './finesync';
 import { localEngine } from './local';
-import { EMPTY_MEMORY, reconcile, type DesiredState, type ReconcileMemory, type SpeakerAction } from './reconcile';
+import { desiredPositionMs, EMPTY_MEMORY, reconcile, type DesiredState, type ReconcileMemory, type SpeakerAction } from './reconcile';
 
 const TICK_MS = 1000;
 const RETRY_DELAY_MS = 3000;
@@ -75,6 +77,8 @@ class MonitorController {
   private lastDiscontinuity = 0;
   private offs: Array<() => void> = [];
   private timer: ReturnType<typeof setInterval> | null = null;
+  private fineTimer: ReturnType<typeof setInterval> | null = null;
+  private fine: FineSyncState = FINE_IDLE;
   /**
    * L'état du Salon n'a pas de seekSeq : un ré-ancrage (position ou instant changé) sur la même entrée en compte un,
    * pour que les seeks et reprises soient appliqués tout de suite plutôt qu'à la prochaine correction de dérive.
@@ -142,6 +146,8 @@ class MonitorController {
       }),
     );
     this.timer = setInterval(() => this.reconcileNow(), TICK_MS);
+    this.fine = FINE_IDLE;
+    this.fineTimer = setInterval(() => this.fineTick(), FINE_SYNC.tickMs);
     this.reconcileNow();
   }
 
@@ -151,6 +157,9 @@ class MonitorController {
     this.offs = [];
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    if (this.fineTimer) clearInterval(this.fineTimer);
+    this.fineTimer = null;
+    this.fine = FINE_IDLE;
     this.engine.destroy();
     this.engine = null;
     this.memory = EMPTY_MEMORY;
@@ -212,7 +221,49 @@ class MonitorController {
       now: performance.now(),
     });
     this.memory = memory;
+    // Chargement, saut ou pause décidés ici : la mesure fine repart de zéro.
+    if (actions.some((a) => a.type === 'load' || a.type === 'seek' || a.type === 'stop' || a.type === 'setPaused')) {
+      this.fine = FINE_IDLE;
+      engine.setPlaybackRate(1);
+    }
     for (const a of actions) this.exec(a, latency);
+  }
+
+  /**
+   * Recalage fin : entre deux réconciliations, mesure l'écart avec l'enceinte et le résorbe par la vitesse de lecture.
+   * Hors lecture stable (chargement, pause, fin de morceau, fondu), la vitesse revient à 1 et la mesure repart de zéro.
+   */
+  private fineTick(): void {
+    const engine = this.engine;
+    if (!engine) return;
+    const session = useSalon.getState().session;
+    const d = desiredFromSession(session, this.seekSeq);
+    const snap = engine.snapshot();
+    // `forget` : vrai changement de contexte (pause, autre morceau). Sinon simple attente (mise en tampon, délai après
+    // un saut) : on garde le compte des sauts, pour ne pas sauter en boucle quand un saut ne suffit pas.
+    const rest = (forget: boolean) => {
+      this.fine = fineRest(this.fine, forget);
+      engine.setPlaybackRate(1);
+    };
+    if (!d || !d.playing || snap.itemId !== d.entryId || this.memory.ended) return rest(true);
+    if (snap.status !== 'playing' || performance.now() - this.lastDiscontinuity < FINE_SYNC.graceMs) return rest(false);
+    // État du Salon pas encore passé par la réconciliation (seek ou reprise en cours de traitement) : elle d'abord.
+    const pb = session!.playback;
+    if (!this.anchor || this.anchor.positionMs !== pb.positionMs || this.anchor.at !== pb.positionUpdatedAt) return rest(false);
+    const target = desiredPositionMs(d, serverNow());
+    const duration = d.durationMs > 0 ? d.durationMs : snap.durationMs;
+    // Fin de morceau et fondu enchaîné : on laisse l'enchaînement se faire à vitesse normale.
+    if (duration > 0 && target >= duration - Math.max(3000, d.crossfadeMs + 1000)) return rest(false);
+    const latency = useMonitor.getState().latencyMs;
+    const result = fineSync(snap.positionMs - latency - target, this.fine);
+    this.fine = result.state;
+    if (result.seek) {
+      this.lastDiscontinuity = performance.now();
+      engine.setPlaybackRate(1);
+      engine.seek(Math.max(0, target + latency));
+      return;
+    }
+    engine.setPlaybackRate(result.rate);
   }
 
   private exec(a: SpeakerAction, latency: number): void {

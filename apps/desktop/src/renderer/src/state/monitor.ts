@@ -1,6 +1,7 @@
 /**
  * « Écouter aussi ici » (audio/monitor.ts) : cet appareil suit le Salon en plus de l'enceinte (casque…).
- * Mémorisé par appareil ; `latencyMs` avance la lecture locale pour compenser un casque Bluetooth.
+ * Mémorisé par appareil ; `latencyMs` avance la lecture locale pour compenser un casque Bluetooth (négatif : la
+ * retarde, quand c'est l'enceinte qui est en retard).
  */
 import { create } from 'zustand';
 import type { PlaybackStatus } from '@eundem/shared';
@@ -8,7 +9,7 @@ import { getSettingOr, setSetting } from '../lib/storage';
 
 interface MonitorState {
   enabled: boolean;
-  /** Avance de la lecture locale, ms (0–500). */
+  /** Avance de la lecture locale, ms (−500 à 500). */
   latencyMs: number;
   /** Volume du casque (0–1), indépendant du volume du Salon. */
   volume: number;
@@ -28,7 +29,7 @@ export const useMonitor = create<MonitorState>()((set) => ({
     setSetting('salon.listenHere', on);
   },
   setLatency(ms) {
-    const v = Math.max(0, Math.min(500, Math.round(ms)));
+    const v = Math.max(-500, Math.min(500, Math.round(ms)));
     set({ latencyMs: v });
     setSetting('salon.listenLatencyMs', v);
   },

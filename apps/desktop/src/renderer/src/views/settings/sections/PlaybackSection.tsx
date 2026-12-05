@@ -62,8 +62,8 @@ export function PlaybackSection() {
         <SettingRow label="Volume de cette écoute" help="Indépendant du volume de l'enceinte du Salon." stack>
           <Slider label="Volume de cette écoute" min={0} max={1} step={0.01} value={monitor.volume} valueText={(v) => `${Math.round(v * 100)} %`} bubble={(v) => `${Math.round(v * 100)} %`} onChange={(v) => monitor.setVolume(v)} />
         </SettingRow>
-        <SettingRow label="Avance de cette écoute" help={`${monitor.latencyMs}${NNBSP}ms · à monter si ton casque (Bluetooth) est en retard sur l'enceinte.`} stack>
-          <Slider label="Avance de cette écoute" min={0} max={500} step={10} value={monitor.latencyMs} valueText={(v) => `${v} ms`} bubble={(v) => `${v} ms`} onChange={(v) => monitor.setLatency(v)} />
+        <SettingRow label="Avance de cette écoute" help={`${monitor.latencyMs}${NNBSP}ms · à monter si ton casque est en retard sur l'enceinte (Bluetooth), à descendre sous zéro s'il est en avance. Les petits écarts restants se rattrapent tout seuls.`} stack>
+          <Slider label="Avance de cette écoute" min={-500} max={500} step={10} value={monitor.latencyMs} valueText={(v) => `${v} ms`} bubble={(v) => `${v} ms`} onChange={(v) => monitor.setLatency(v)} />
         </SettingRow>
       </SettingGroup>
     </>

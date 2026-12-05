@@ -101,7 +101,7 @@ export interface SettingsSchema {
   'salon.discreet': boolean;
   /** « Écouter aussi ici » : cet appareil suit le Salon en plus de l'enceinte (casque…). */
   'salon.listenHere': boolean;
-  /** Avance de cette écoute, ms (0–500), pour compenser un casque Bluetooth. */
+  /** Avance de cette écoute, ms (−500 à 500) : positive pour un casque en retard (Bluetooth), négative s'il est en avance. */
   'salon.listenLatencyMs': number;
   /** Volume de cette écoute (0–1), indépendant du volume du Salon. */
   'salon.listenVolume': number;
