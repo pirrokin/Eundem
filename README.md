@@ -20,12 +20,12 @@
 
 | | |
 |---|---|
-| <img src="docs/screenshots/accueil.png" alt="Accueil" /> <br/><sub><b>Accueil</b> : écoutés récemment, ajouts, favoris</sub> | <img src="docs/screenshots/salon.png" alt="Salon" /> <br/><sub><b>Salon</b> : la file commune, qui a ajouté quoi, réactions</sub> |
-| <img src="docs/screenshots/plein-ecran.png" alt="Plein écran et paroles" /> <br/><sub><b>Plein écran</b> : paroles synchronisées</sub> | <img src="docs/screenshots/playlist.png" alt="Playlist" /> <br/><sub><b>Playlists</b> collaboratives</sub> |
+| <img src="docs/screenshots/accueil.png" alt="Accueil" /> <br/><sub><b>Accueil</b> : écoutés récemment, ajouts, favoris</sub> | <img src="docs/screenshots/salon.png" alt="Salon" /> <br/><sub><b>Salon</b> : la file commune sur l'enceinte, lecture automatique, réactions</sub> |
+| <img src="docs/screenshots/plein-ecran.png" alt="Plein écran et paroles" /> <br/><sub><b>Plein écran</b> : pochette, paroles, suite de la file</sub> | <img src="docs/screenshots/playlist.png" alt="Playlist" /> <br/><sub><b>Playlists</b> collaboratives</sub> |
 | <img src="docs/screenshots/theme-pomme.png" alt="Thème Pomme" /> <br/><sub>Thème <b>Pomme</b> (clair, barre en haut)</sub> | <img src="docs/screenshots/apparence.png" alt="Éditeur de thème" /> <br/><sub><b>Apparence</b> : 5 thèmes, éditeur, mods</sub> |
 | <img src="docs/screenshots/stockage.png" alt="Zones de stockage" /> <br/><sub><b>Stockage</b> : zones, scan, envoi de fichiers</sub> | <img src="docs/screenshots/mobile.png" alt="Version mobile" width="45%" /> <br/><sub><b>Téléphone</b> : télécommande du Salon</sub> |
 
-> Les captures utilisent la bibliothèque de démonstration générée par `scripts/demo` : musique synthétique, pochettes dessinées par le script, artistes fictifs.
+> Captures d'une vraie installation (version 0.4.4) : thème perso avec image de fond, bibliothèque du NAS. Elles se régénèrent avec `bash scripts/dev/readme-screenshots.sh --perso` ; sans option, le script utilise la bibliothèque de démonstration de `scripts/demo` (musique synthétique, artistes fictifs).
 
 ## Fonctionnalités
 

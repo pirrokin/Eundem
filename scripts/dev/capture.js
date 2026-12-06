@@ -7,6 +7,8 @@
 //  --before  : JavaScript exécuté après chargement (ex. "location.hash='#/salon'"), suivi d'une nouvelle attente.
 //  --desktop : rendu « appli Windows » : faux window.eundem préchargé (fake-bridge.cjs) ; --storage remplit alors les
 //              réglages du pont (préfixe « eundem. » facultatif) et --server=<url> fixe le serveur (défaut localhost:4747).
+//              --settings-file=<settings.json> part des réglages d'une vraie installation (%APPDATA%/Eundem/settings.json),
+//              --storage ne fait alors que les compléter ; --mods-dir=<dossier> sert les thèmes de ce dossier de mods.
 //  Transitions et animations CSS sont neutralisées (la fenêtre cachée ne rend qu'environ 2 images/s et ne fait pas
 //  avancer les animations lancées après le chargement : sans cela on capture des états intermédiaires, ex. un menu ou un
 //  toast encore à opacité 0) ; --transitions les conserve.
@@ -38,12 +40,17 @@ const fakeBridge = desktop
   ? Buffer.from(
       JSON.stringify({
         server: opt('server', 'http://localhost:4747'),
+        settingsFile: opt('settings-file', ''),
+        modsDir: opt('mods-dir', ''),
+        appVersion: require('../../apps/desktop/package.json').version,
         settings: Object.fromEntries(Object.entries(storage ? JSON.parse(storage) : {}).map(([k, v]) => [k.replace(/^eundem\./, ''), v])),
       }),
     ).toString('base64')
   : '';
 app.commandLine.appendSwitch('force-device-scale-factor', opt('scale', '1'));
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+// Une capture peut lancer la lecture (--before) : jamais de son sur le PC.
+app.commandLine.appendSwitch('mute-audio');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
