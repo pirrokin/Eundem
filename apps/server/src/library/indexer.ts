@@ -8,7 +8,7 @@ import { transaction } from '../db/database.js';
 import { kvGet, kvSet } from '../db/kv.js';
 import { hashId } from './ids.js';
 import type { ParsedTrack } from './metadata.js';
-import { dirOf, normalizeText, normKey, sortKeyFr as sortKey, VARIOUS_ARTISTS } from './text.js';
+import { dirOf, normalizeText, normKey, primaryArtist, sortKeyFr as sortKey, UNKNOWN_ALBUM, VARIOUS_ARTISTS } from './text.js';
 
 export const artistIdFor = (name: string): string => hashId(`artist:${normKey(name)}`);
 export const albumIdFor = (albumArtist: string, title: string): string =>
@@ -39,6 +39,7 @@ interface ExistingRow {
   artist_id: string;
   album_artist_id: string;
   group_key: string | null;
+  album_sort: string;
 }
 
 interface GroupRow {
@@ -57,13 +58,15 @@ export class Indexer {
   private readonly dirtyAlbums = new Set<string>();
   private readonly dirtyArtists = new Set<string>();
   private readonly dirtyGroups = new Set<string>();
+  /** Clés de tri des titres d'albums touchés : candidats au regroupement des morceaux « avec invité ». */
+  private readonly dirtyTitles = new Set<string>();
   private readonly s: Record<string, StatementSync>;
 
   constructor(db: DatabaseSync) {
     const p = (sql: string) => db.prepare(sql);
     this.s = {
-      byId: p('SELECT id, album_id, artist_id, album_artist_id, group_key FROM tracks WHERE id = ?'),
-      byPath: p('SELECT id, album_id, artist_id, album_artist_id, group_key FROM tracks WHERE zone_id = ? AND rel_path = ?'),
+      byId: p('SELECT id, album_id, artist_id, album_artist_id, group_key, album_sort FROM tracks WHERE id = ?'),
+      byPath: p('SELECT id, album_id, artist_id, album_artist_id, group_key, album_sort FROM tracks WHERE zone_id = ? AND rel_path = ?'),
       idExists: p('SELECT 1 AS x FROM tracks WHERE id = ?'),
       artistHasAlbums: p('SELECT 1 AS x FROM albums WHERE artist_id = ? LIMIT 1'),
       insert: p(`INSERT INTO tracks (
@@ -89,6 +92,11 @@ export class Indexer {
                 FROM tracks WHERE group_key = ? ORDER BY rel_path`),
       updateGroupTrack: p(`UPDATE tracks SET album_artist = ?, album_artist_id = ?, album_id = ?, is_compilation = ?,
                            search_norm = ?, updated_at = ? WHERE id = ?`),
+      titleVariants: p(`SELECT id, title, artist, album, album_id, album_artist, album_artist_id, artist_id, primary_artist,
+                               tag_album_artist, year
+                        FROM tracks WHERE album_sort = ? AND is_compilation = 0 ORDER BY rel_path`),
+      updateFeatured: p(`UPDATE tracks SET album_artist = ?, album_artist_id = ?, album_id = ?, primary_artist = ?, artist_id = ?,
+                         search_norm = ?, updated_at = ? WHERE id = ?`),
       albumAgg: p(`SELECT COUNT(*) AS n, COUNT(DISTINCT COALESCE(disc_no, 1)) AS discs, COALESCE(SUM(duration_ms), 0) AS dur,
                           MIN(added_at) AS added, MAX(year) AS year, MAX(is_compilation) AS comp
                    FROM tracks WHERE album_id = ?`),
@@ -131,6 +139,7 @@ export class Indexer {
     this.dirtyArtists.add(row.artist_id);
     this.dirtyArtists.add(row.album_artist_id);
     if (row.group_key) this.dirtyGroups.add(row.group_key);
+    this.dirtyTitles.add(row.album_sort);
   }
 
   /** Crée ou met à jour une piste. `existingId` : piste connue (fichier modifié / relinké). */
@@ -229,6 +238,7 @@ export class Indexer {
     this.dirtyArtists.add(artistId);
     this.dirtyArtists.add(albumArtistId);
     if (groupKey) this.dirtyGroups.add(groupKey);
+    this.dirtyTitles.add(sortKey(m.album));
     return { id, created };
   }
 
@@ -277,6 +287,8 @@ export class Indexer {
   flush(): void {
     for (const key of this.dirtyGroups) this.resolveGroup(key);
     this.dirtyGroups.clear();
+    for (const title of this.dirtyTitles) this.mergeFeatured(title);
+    this.dirtyTitles.clear();
     for (const id of this.dirtyAlbums) this.refreshAlbum(id);
     this.dirtyAlbums.clear();
     for (const id of this.dirtyArtists) this.refreshArtist(id);
@@ -313,6 +325,65 @@ export class Indexer {
       );
       this.dirtyAlbums.add(albumId);
       this.dirtyArtists.add(albumArtistId);
+    }
+  }
+
+  /**
+   * Morceaux « avec invité » d'un album dont le tag « album artist » reprend le crédit complet de la piste
+   * (« Laylow, TH » au lieu de « Laylow ») : chaque invité donnait un album du même nom à lui seul. S'il existe un
+   * album de même titre (et de même année, quand elle est connue des deux côtés) chez l'artiste principal du crédit,
+   * ces morceaux le rejoignent et sont rangés sous cet artiste ; le crédit complet reste affiché sur la piste.
+   * Un vrai duo (« Simon & Garfunkel ») n'est pas touché : pas d'album du même titre signé « Simon » seul.
+   * Tout est recalculé depuis les tags bruts à chaque passage : si l'album de l'artiste principal disparaît, les
+   * morceaux reprennent leur rangement d'origine (le résultat ne dépend pas de l'ordre des scans).
+   */
+  private mergeFeatured(albumSort: string): void {
+    interface Row {
+      id: string;
+      title: string;
+      artist: string;
+      album: string;
+      album_id: string;
+      album_artist: string;
+      album_artist_id: string;
+      artist_id: string;
+      primary_artist: string;
+      tag_album_artist: string | null;
+      year: number | null;
+    }
+    if (albumSort === sortKey(UNKNOWN_ALBUM)) return;
+    const rows = this.s.titleVariants.all(albumSort) as unknown as Row[];
+    /** Crédit composé posé en « album artist » par le tag de la piste (null sinon). */
+    const credit = (r: Row): string | null =>
+      r.tag_album_artist !== null && normKey(primaryArtist(r.tag_album_artist)) !== normKey(r.tag_album_artist) ? r.tag_album_artist : null;
+    const slot = (album: string, artist: string) => `${normKey(album)}\u0000${normKey(artist)}`;
+    /** Albums « à soi » : pistes dont l'artiste d'album n'est pas un crédit composé. → nom affiché et années vues. */
+    const owners = new Map<string, { name: string; years: Set<number> }>();
+    for (const r of rows) {
+      if (credit(r) !== null) continue;
+      const k = slot(r.album, r.album_artist);
+      const o = owners.get(k) ?? { name: r.album_artist, years: new Set<number>() };
+      if (r.year !== null) o.years.add(r.year);
+      owners.set(k, o);
+    }
+    const now = Date.now();
+    for (const r of rows) {
+      const full = credit(r);
+      if (full === null) continue;
+      const found = owners.get(slot(r.album, primaryArtist(full)));
+      const owner = found && (r.year === null || found.years.size === 0 || found.years.has(r.year)) ? found.name : null;
+      // Rangement voulu : chez l'artiste principal s'il a cet album, sinon celui des tags bruts.
+      const albumArtist = owner ?? full;
+      const albumArtistId = artistIdFor(albumArtist);
+      const albumId = albumIdFor(albumArtist, r.album);
+      // Piste rangée sous son crédit complet (identique à l'« album artist » du tag) : elle suit l'album.
+      const follows = normKey(full) === normKey(r.artist);
+      const primary = follows ? (owner ?? r.artist) : r.primary_artist;
+      const artistId = follows ? artistIdFor(primary) : r.artist_id;
+      if (r.album_id === albumId && r.album_artist_id === albumArtistId && r.artist_id === artistId) continue;
+      for (const id of [r.album_id, albumId]) this.dirtyAlbums.add(id);
+      for (const id of [r.album_artist_id, r.artist_id, albumArtistId, artistId]) this.dirtyArtists.add(id);
+      this.s.updateFeatured.run(albumArtist, albumArtistId, albumId, primary, artistId, normalizeText(`${r.title} ${r.artist} ${r.album} ${albumArtist}`), now, r.id);
     }
   }
 
