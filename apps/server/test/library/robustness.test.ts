@@ -357,9 +357,10 @@ describe.skipIf(!HAS_FFMPEG)('envois : simultanés, interrompus, refusés par le
   });
 
   it('deux envois homonymes simultanés : deux fichiers distincts, deux pistes, rien d’écrasé', async () => {
-    const tags = { title: 'Jumeau', artist: 'Duo', album: 'Miroir', track: 1 };
-    const a = await h.tone(path.join(c.dir, 'fixtures', 'a.mp3'), tags);
-    const b = await h.tone(path.join(c.dir, 'fixtures', 'b.mp3'), tags);
+    // Même dossier et même nom de fichier (artiste de l'album, album, n°, titre), mais deux artistes : pas des doublons.
+    const tags = { title: 'Jumeau', album_artist: 'Duo', album: 'Miroir', track: 1 };
+    const a = await h.tone(path.join(c.dir, 'fixtures', 'a.mp3'), { ...tags, artist: 'Duo' });
+    const b = await h.tone(path.join(c.dir, 'fixtures', 'b.mp3'), { ...tags, artist: 'Sosie' });
     const [ra, rb] = await Promise.all([h.upload([h.filePart('a.mp3', a)]), h.upload([h.filePart('b.mp3', b)])]);
     const results = [ra, rb].map((r) => (r.json() as { results: UploadResult[] }).results[0]!);
     expect(results.map((r) => r.status)).toEqual(['added', 'added']);
@@ -370,6 +371,17 @@ describe.skipIf(!HAS_FFMPEG)('envois : simultanés, interrompus, refusés par le
     expect(contents.some((x) => x.equals(a))).toBe(true);
     expect(contents.some((x) => x.equals(b))).toBe(true);
     expect(h.trackCount(zoneId)).toBe(2);
+    expect(await readdir(path.join(zoneDir, UPLOAD_TMP_DIR))).toEqual([]);
+  });
+
+  it('deux fichiers différents du même morceau envoyés en même temps : un seul est gardé', async () => {
+    const tags = { title: 'Reflet', artist: 'Duo', album: 'Miroir', track: 2 };
+    const a = await h.tone(path.join(c.dir, 'fixtures', 'r1.mp3'), tags);
+    const b = await h.tone(path.join(c.dir, 'fixtures', 'r2.mp3'), { ...tags, title: 'REFLET' });
+    const [ra, rb] = await Promise.all([h.upload([h.filePart('r1.mp3', a)]), h.upload([h.filePart('r2.mp3', b)])]);
+    const statuses = [ra, rb].map((r) => (r.json() as { results: UploadResult[] }).results[0]!.status).sort();
+    expect(statuses).toEqual(['added', 'duplicate']);
+    expect((await readdir(path.join(zoneDir, 'Duo', 'Miroir'))).filter((n) => /reflet/i.test(n))).toHaveLength(1);
     expect(await readdir(path.join(zoneDir, UPLOAD_TMP_DIR))).toEqual([]);
   });
 

@@ -44,7 +44,12 @@ describe.skipIf(!HAS_FFMPEG)('envois', () => {
     };
     await make('premier.mp3', { freq: 600, cover, tags: { title: 'Premier: essai?', artist: 'Artiste Test feat. Invité', album: 'Album/Test', track: 1 } });
     await make('second.mp3', { freq: 610, tags: { title: 'Second', artist: 'Artiste Test', album: 'Album/Test', track: 2 } });
-    await make('homonyme.mp3', { freq: 620, tags: { title: 'Premier: essai?', artist: 'Artiste Test', album: 'Album/Test', track: 1 } });
+    // Même titre, même dossier de destination (artiste de l'album), mais un autre artiste : ce n'est pas un doublon.
+    await make('homonyme.mp3', { freq: 620, tags: { title: 'Premier: essai?', artist: 'Autre Voix', album_artist: 'Artiste Test', album: 'Album/Test', track: 1 } });
+    // Autre fichier (autre encodage) du même morceau du même artiste, titre écrit un peu différemment.
+    await make('redite.mp3', { freq: 650, tags: { title: 'premier essai', artist: 'ARTISTE TEST', album: 'Single', track: 1 } });
+    // Même titre, même artiste, mais nettement plus long : une autre version, pas un doublon.
+    await make('longue.mp3', { freq: 660, seconds: 30, tags: { title: 'Premier: essai?', artist: 'Artiste Test', album: 'Concert', track: 1 } });
     await make('libre.mp3', { freq: 630, noTags: true });
     await make('gros.wav', { format: 'wav', freq: 640, seconds: 15 });
     files['notes.txt'] = Buffer.from('pas de la musique');
@@ -97,6 +102,25 @@ describe.skipIf(!HAS_FFMPEG)('envois', () => {
     expect(results[0]!.message).toMatch(/déjà/);
     expect(results[1]!.status).toBe('added');
     expect(existsSync(path.join(zoneDir, 'Artiste Test', 'Album-Test', '01 Premier - essai (2).mp3'))).toBe(true);
+  });
+
+  it('refuse un autre fichier du même morceau (même titre, même artiste) et supprime le fichier reçu', async () => {
+    const before = (await server.app.inject({ method: 'GET', url: '/api/tracks' })).json() as { total: number };
+    const res = await upload(fileParts('redite.mp3'));
+    const result = (res.json() as { results: UploadResult[] }).results[0]!;
+    expect(result.status).toBe('duplicate');
+    expect(result.trackId).toBeTruthy();
+    expect(result.message).toMatch(/Premier: essai\?.*Artiste Test.*déjà/);
+    expect(existsSync(path.join(zoneDir, 'Artiste Test', 'Single'))).toBe(false);
+    expect(await readdir(path.join(zoneDir, '.eundem-tmp'))).toEqual([]);
+    const after = (await server.app.inject({ method: 'GET', url: '/api/tracks' })).json() as { total: number };
+    expect(after.total).toBe(before.total);
+  });
+
+  it('accepte le même titre du même artiste quand la durée est nettement différente', async () => {
+    const res = await upload(fileParts('longue.mp3'));
+    expect((res.json() as { results: UploadResult[] }).results[0]!.status).toBe('added');
+    expect(existsSync(path.join(zoneDir, 'Artiste Test', 'Concert', '01 Premier - essai.mp3'))).toBe(true);
   });
 
   it('zone choisie sans rangement : Envois/AAAA-MM/<nom>', async () => {

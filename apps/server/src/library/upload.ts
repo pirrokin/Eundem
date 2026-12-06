@@ -1,5 +1,6 @@
 /**
- * Envois (ARCHITECTURE §3.4) : écriture en flux dans `<zone>/.eundem-tmp/`, lecture des tags, empreinte → doublon ?
+ * Envois (ARCHITECTURE §3.4) : écriture en flux dans `<zone>/.eundem-tmp/`, lecture des tags, doublon ? (même
+ * fichier d'après l'empreinte, ou même titre du même artiste : le nouveau fichier est supprimé, rien n'est ajouté)
  * sinon rangement en `Artiste/Album/NN Titre.ext` (noms assainis Windows/SMB) ou `Envois/AAAA-MM/<nom>`,
  * indexation immédiate.
  *
@@ -23,16 +24,18 @@ import type { CoverStore } from './covers.js';
 import { quickFingerprint } from './fingerprint.js';
 import { errorCode, errorMessage, isSameOrInside, joinRel, type KeyedMutex, zoneWriteError } from './fsutil.js';
 import { randomId } from './ids.js';
-import type { Indexer } from './indexer.js';
+import { artistIdFor, type Indexer } from './indexer.js';
 import { AUDIO_EXTENSIONS, audioMime, readTrackMetadata, type ParsedTrack } from './metadata.js';
 import type { SettingsStore } from './settings.js';
-import { baseNameNoExt, dirOf, sanitizeSegment, UNKNOWN_ALBUM, UNKNOWN_ARTIST, UPLOADS_DIR, VARIOUS_ARTISTS } from './text.js';
+import { baseNameNoExt, dirOf, normKey, sanitizeSegment, UNKNOWN_ALBUM, UNKNOWN_ARTIST, UPLOADS_DIR, VARIOUS_ARTISTS } from './text.js';
 import { inspectDir } from './walker.js';
 import type { ZoneManager, ZoneRow } from './zones.js';
 
 export const UPLOAD_TMP_DIR = '.eundem-tmp';
 const STALE_TMP_MS = 24 * 60 * 60 * 1000;
 const MAX_NAME_ATTEMPTS = 999;
+/** Écart de durée toléré entre deux fichiers du même morceau (encodages, silences de début/fin différents). */
+export const SAME_SONG_DURATION_MS = 15_000;
 /** Codes de link() voulant dire « pas de liens physiques ici » (CIFS, FAT, autre volume…) : repli sur une copie exclusive. */
 const LINK_UNSUPPORTED = new Set(['EXDEV', 'EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EMLINK']);
 
@@ -59,6 +62,24 @@ interface Target {
   tmpDir: string;
   /** Témoin de zone conforme (sinon : zone sans piste, le témoin est écrit après le premier fichier déposé). */
   verified: boolean;
+}
+
+/**
+ * Piste déjà en bibliothèque portant le même titre chez le même artiste (casse, accents et ponctuation ignorés :
+ * « Été Indien » = « ete indien! ») et de durée voisine. Un titre différent (« … (Live) », « … - Remix ») ou une durée
+ * nettement différente (deux « Intro » d'albums différents, une version longue) n'est pas un doublon.
+ * Sans artiste connu, pas de comparaison : « Piste 01 » d'« Artiste inconnu » ne désigne rien de précis.
+ */
+export function findSameSong(db: DatabaseSync, meta: Pick<ParsedTrack, 'title' | 'artist' | 'primaryArtist' | 'durationMs'>): { id: string; title: string; artist: string } | null {
+  const title = normKey(meta.title);
+  const names = [meta.primaryArtist, meta.artist].filter((n) => n && normKey(n) !== normKey(UNKNOWN_ARTIST));
+  if (!title || names.length === 0) return null;
+  // L'indexeur range la piste sous l'artiste principal ou, parfois, sous le crédit complet : on regarde les deux.
+  const ids = [...new Set(names.map(artistIdFor))];
+  const rows = db
+    .prepare(`SELECT id, title, primary_artist AS artist, duration_ms FROM tracks WHERE artist_id IN (${ids.map(() => '?').join(', ')})`)
+    .all(...ids) as Array<{ id: string; title: string; artist: string; duration_ms: number }>;
+  return rows.find((r) => normKey(r.title) === title && Math.abs(r.duration_ms - meta.durationMs) <= SAME_SONG_DURATION_MS) ?? null;
 }
 
 /** Nom de fichier affichable (sans dossier, sans caractères de contrôle). */
@@ -293,6 +314,17 @@ async function storeOne(part: MultipartFile, fileName: string, ext: string, targ
       await rm(tmp, { force: true });
       return duplicate(known.id);
     }
+    const sameSongResult = (song: { id: string; title: string; artist: string }): UploadResult => ({
+      fileName,
+      status: 'duplicate',
+      trackId: song.id,
+      message: `« ${song.title} » de ${song.artist} est déjà dans la bibliothèque (même artiste, même durée) : ce fichier n'a pas été ajouté.`,
+    });
+    const sameSong = findSameSong(deps.db, meta);
+    if (sameSong) {
+      await rm(tmp, { force: true });
+      return sameSongResult(sameSong);
+    }
     let coverId: string | null = null;
     let coverSource: string | null = null;
     if (meta.picture) {
@@ -308,6 +340,12 @@ async function storeOne(part: MultipartFile, fileName: string, ext: string, targ
       if (dup) {
         await rm(tmp, { force: true });
         return duplicate(dup.id);
+      }
+      // Idem pour deux fichiers différents du même morceau envoyés en même temps.
+      const twin = findSameSong(deps.db, meta);
+      if (twin) {
+        await rm(tmp, { force: true });
+        return sameSongResult(twin);
       }
       const relPath = await placeWithoutOverwrite(tmp, target.root, wanted);
       const abs = joinRel(target.root, relPath);
